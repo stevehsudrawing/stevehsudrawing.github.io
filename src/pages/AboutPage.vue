@@ -11,12 +11,9 @@ import TypeAwareLink from "../components/links/TypeAwareLink.vue";
 import PageChainNav from "../components/nav/PageChainNav.vue";
 import HeroSection from "../components/ui/HeroSection.vue";
 import SectionHeading from "../components/ui/SectionHeading.vue";
-import SequenceStatusBar from "../components/ui/SequenceStatusBar.vue";
 import StickerSection from "../components/ui/StickerSection.vue";
 import { useLinkCards } from "../composables/content/useLinkCards";
 import { useI18n } from "../composables/core/useI18n";
-import { useMajorColorSequence } from "../composables/core/useMajorColorSequence";
-import { useStickerModal } from "../composables/modals/useStickerModal";
 import { usePictureRegistry } from "../composables/pictures/usePictureRegistry";
 import { ARTICLES_CHARACTER_STORY } from "../configs/sub-sites";
 
@@ -27,30 +24,10 @@ import { ARTICLES_CHARACTER_STORY } from "../configs/sub-sites";
 const { locale } = useI18n();
 const { pictureProps } = usePictureRegistry();
 const { groups, pagePath } = useLinkCards(ref("about"));
-const { openStickerModal } = useStickerModal();
-const majorColorSequence = useMajorColorSequence();
-
 /** The character-story article lives on the articles sub-site (per language). */
 const characterStoryHref = computed(
   () => ARTICLES_CHARACTER_STORY[locale.value],
 );
-
-// =========================================================================
-// Actions
-// =========================================================================
-
-/**
- * Record a click on a major-color button (copying still happens via the
- * inner CopyButton).  When the sequence completes, open the sticker modal
- * (the modal celebrates behind itself on show).
- */
-function onMajorColorClick(event: Event): void {
-  const el = event.currentTarget as HTMLElement;
-  const color = el.dataset.majorColor ?? "";
-  if (majorColorSequence.record(color)) {
-    openStickerModal();
-  }
-}
 </script>
 
 <template>
@@ -120,28 +97,24 @@ function onMajorColorClick(event: Event): void {
             <th scope="row" class="pe-2 align-top">🎨</th>
             <td>
               <span>{{ $t("text-profile-6") }}</span>
-              <span data-major-color="#47c4ee" @click="onMajorColorClick">
-                <CopyButton
-                  class="link text-nowrap"
-                  copy-text="#47c4ee"
-                  style="color: #47c4ee"
-                >
-                  <MaterialSymbol name="square" fill />
-                  <span class="font-monospace">#47c4ee</span>
-                  <MaterialSymbol name="content_copy" />
-                </CopyButton> </span
+              <CopyButton
+                class="link text-nowrap"
+                copy-text="#47c4ee"
+                style="color: #47c4ee"
+              >
+                <MaterialSymbol name="square" fill />
+                <span class="font-monospace">#47c4ee</span>
+                <MaterialSymbol name="content_copy" /> </CopyButton
               >,&nbsp;
-              <span data-major-color="#3c96ff" @click="onMajorColorClick">
-                <CopyButton
-                  class="link text-nowrap"
-                  copy-text="#3c96ff"
-                  style="color: #3c96ff"
-                >
-                  <MaterialSymbol name="square" fill />
-                  <span class="font-monospace">#3c96ff</span>
-                  <MaterialSymbol name="content_copy" />
-                </CopyButton>
-              </span>
+              <CopyButton
+                class="link text-nowrap"
+                copy-text="#3c96ff"
+                style="color: #3c96ff"
+              >
+                <MaterialSymbol name="square" fill />
+                <span class="font-monospace">#3c96ff</span>
+                <MaterialSymbol name="content_copy" />
+              </CopyButton>
             </td>
           </tr>
           <tr class="pb-1">
@@ -175,7 +148,4 @@ function onMajorColorClick(event: Event): void {
     sticker-id="thanks"
     :caption="$t('text-thanks-for-your-visiting')"
   />
-
-  <!-- ==== Easter-egg sequence status bar (fixed overlay) ==== -->
-  <SequenceStatusBar />
 </template>

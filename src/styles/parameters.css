@@ -72,7 +72,6 @@
      5     on-image        controls drawn on top of a picture
      1005  card-hover      a lifted card, above its neighbors only
      1050  dropdown        a menu opened from the fixed navbar
-     1055  status-bar      the page-sequence bar, level with a modal
      1100  overlay         the theme wipe, the loading bar, the skip link
      1200  loading-screen  the first-load screen, above everything else
 
@@ -81,7 +80,6 @@
   --shlh-z-on-image: 5;
   --shlh-z-card-hover: 1005;
   --shlh-z-dropdown: 1050;
-  --shlh-z-status-bar: 1055;
   --shlh-z-overlay: 1100;
   --shlh-z-loading-screen: 1200;
 }

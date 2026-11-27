@@ -1,11 +1,10 @@
 /**
  * Easter-egg config — the two profile "major colors" and the secret
- * sticker-trigger hashes.  Single source of truth: consumed by
- * useMajorColorSequence (unlock pattern) and App.vue (secret-hash
- * sticker trigger).
+ * sticker-trigger hashes.  Single source of truth: consumed by App.vue
+ * (secret-hash sticker trigger).
  */
 
-/** The two profile major colors (About page), in click order. */
+/** The two profile major colors shown on the About page. */
 export const MAJOR_COLORS = ["#47c4ee", "#3c96ff"] as const;
 
 /**
