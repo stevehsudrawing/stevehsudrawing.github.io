@@ -16,7 +16,7 @@
 
 *::selection {
   color: var(--shlh-primary-contrast);
-  background: var(--shlh-primary-500);
+  background: var(--shlh-primary-400);
 }
 
 /* ==========================================================================
@@ -249,7 +249,7 @@ h6,
 
 .dropdown-menu {
   --bs-dropdown-zindex: var(--shlh-z-dropdown);
-  --bs-dropdown-link-active-bg: var(--shlh-primary-500);
+  --bs-dropdown-link-active-bg: var(--shlh-primary-400);
   --bs-dropdown-link-active-color: var(--shlh-primary-contrast);
 }
 
@@ -438,11 +438,11 @@ h6,
    moves. */
 
 a {
-  --shlh-link-color: var(--shlh-primary-500);
-  --shlh-link-color-rgb: var(--shlh-primary-500-rgb);
+  --shlh-link-color: var(--shlh-primary-text);
+  --shlh-link-color-rgb: var(--shlh-primary-text-rgb);
   --shlh-link-hover-on-background-color: var(--shlh-primary-contrast);
-  --shlh-link-hover-color: var(--shlh-primary-600);
-  --shlh-link-active-color: var(--shlh-primary-700);
+  --shlh-link-hover-color: var(--shlh-primary-700);
+  --shlh-link-active-color: var(--shlh-primary-800);
 
   color: var(--shlh-link-color);
 }
@@ -456,8 +456,8 @@ a:active {
 }
 
 [data-bs-theme="dark"] a {
-  --shlh-link-hover-color: var(--shlh-primary-400);
-  --shlh-link-active-color: var(--shlh-primary-300);
+  --shlh-link-hover-color: var(--shlh-primary-300);
+  --shlh-link-active-color: var(--shlh-primary-200);
 }
 
 /* --- Secondary Link --- */
@@ -481,20 +481,20 @@ a:active {
 .footer a {
   --shlh-link-color: var(--bs-body-color);
   --shlh-link-color-rgb: var(--bs-body-color-rgb);
-  --shlh-link-hover-color: var(--shlh-primary-600);
-  --shlh-link-active-color: var(--shlh-primary-700);
+  --shlh-link-hover-color: var(--shlh-primary-700);
+  --shlh-link-active-color: var(--shlh-primary-800);
 }
 
 [data-bs-theme="dark"] .footer a {
-  --shlh-link-hover-color: var(--shlh-primary-400);
-  --shlh-link-active-color: var(--shlh-primary-300);
+  --shlh-link-hover-color: var(--shlh-primary-300);
+  --shlh-link-active-color: var(--shlh-primary-200);
 }
 
 /* --- Buttons --- */
 
 .btn-outline-primary {
-  --bs-btn-color: var(--bs-primary);
-  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-color: var(--shlh-primary-text);
+  --bs-btn-border-color: var(--shlh-primary-text);
   --bs-btn-hover-color: var(--shlh-primary-contrast);
   --bs-btn-hover-bg: var(--bs-primary);
   --bs-btn-hover-border-color: var(--bs-primary);
@@ -502,8 +502,8 @@ a:active {
   --bs-btn-active-color: var(--shlh-primary-contrast);
   --bs-btn-active-bg: var(--bs-primary);
   --bs-btn-active-border-color: var(--bs-primary);
-  --bs-btn-disabled-color: var(--bs-primary);
-  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-disabled-color: var(--shlh-primary-text);
+  --bs-btn-disabled-border-color: var(--shlh-primary-text);
 }
 
 .btn-outline-secondary {
@@ -519,29 +519,19 @@ a:active {
 }
 
 .btn-primary {
-  --bs-btn-bg: var(--shlh-primary-500);
-  --bs-btn-border-color: var(--shlh-primary-500);
-  --bs-btn-hover-bg: var(--shlh-primary-600);
-  --bs-btn-hover-border-color: var(--shlh-primary-600);
-  --bs-btn-focus-shadow-rgb: var(--shlh-primary-600-rgb);
-  --bs-btn-active-bg: var(--shlh-primary-700);
-  --bs-btn-active-border-color: var(--shlh-primary-700);
-  --bs-btn-disabled-bg: var(--shlh-primary-500);
-  --bs-btn-disabled-border-color: var(--shlh-primary-500);
+  --bs-btn-bg: var(--shlh-primary-400);
+  --bs-btn-border-color: var(--shlh-primary-400);
+  --bs-btn-hover-bg: var(--shlh-primary-300);
+  --bs-btn-hover-border-color: var(--shlh-primary-300);
+  --bs-btn-focus-shadow-rgb: var(--shlh-primary-400-rgb);
+  --bs-btn-active-bg: var(--shlh-primary-200);
+  --bs-btn-active-border-color: var(--shlh-primary-200);
+  --bs-btn-disabled-bg: var(--shlh-primary-400);
+  --bs-btn-disabled-border-color: var(--shlh-primary-400);
   --bs-btn-color: var(--shlh-primary-contrast);
   --bs-btn-hover-color: var(--shlh-primary-contrast);
   --bs-btn-active-color: var(--shlh-primary-contrast);
   --bs-btn-disabled-color: var(--shlh-primary-contrast);
-}
-
-/* In dark the label is `#212529`, so the fill steps lighter: 600 and 700 walk
-   it toward the ink (5.60 and 3.35 against AA's 4.5), while 400 and 300 give
-   9.77 and 11.00. The light block already steps darker under a white label. */
-[data-bs-theme="dark"] .btn-primary {
-  --bs-btn-hover-bg: var(--shlh-primary-400);
-  --bs-btn-hover-border-color: var(--shlh-primary-400);
-  --bs-btn-active-bg: var(--shlh-primary-300);
-  --bs-btn-active-border-color: var(--shlh-primary-300);
 }
 
 /* The text sits on a fill of the same gray family, so it takes the page
@@ -551,11 +541,23 @@ a:active {
   --bs-btn-active-color: var(--bs-body-bg);
 }
 
+/* --- Primary Text ---
+   Bootstrap paints `.text-primary` with `--bs-primary`, which is the fill step.
+   The hero's name and the loading spinners are text, so they read the text
+   step instead. The utility carries `!important` in the framework's own sheet,
+   so the one declaration that outranks it has to carry it too. */
+
+.text-primary {
+  color: var(--shlh-primary-text) !important;
+}
+
 /* --- Form Items --- */
 
 .form-check-input:checked {
-  background-color: var(--shlh-primary-500);
-  border-color: var(--shlh-primary-500);
+  --bs-form-check-bg-image: var(--shlh-form-check-bg);
+
+  background-color: var(--shlh-primary-400);
+  border-color: var(--shlh-primary-400);
 }
 
 .form-select:focus {
@@ -563,7 +565,7 @@ a:active {
 }
 
 .form-check-input:focus {
-  border-color: var(--shlh-primary-500);
+  border-color: var(--shlh-primary-400);
 }
 
 /* The knob's fill is a color, so the theme sheet owns it: both tokens are
@@ -601,7 +603,7 @@ a:active {
 }
 
 .form-range::-webkit-slider-thumb:active {
-  background-color: var(--shlh-primary-400);
+  background-color: var(--shlh-primary-300);
 }
 
 .form-range:focus::-webkit-slider-thumb {
@@ -627,7 +629,7 @@ a:active {
 }
 
 .form-range::-moz-range-thumb:active {
-  background-color: var(--shlh-primary-400);
+  background-color: var(--shlh-primary-300);
 }
 
 .form-range:focus::-moz-range-thumb {

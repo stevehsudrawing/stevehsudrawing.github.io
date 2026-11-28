@@ -8,22 +8,27 @@
 @import "bootstrap/scss/variables";
 
 /* --- Scale Generation ---
-   One mixin emits both a step and its `-rgb` twin, so a hex and the rgb that
+   One mixin emits both a step and its `-rgb` twin, so a color and the rgb that
    Bootstrap blends against can no longer drift apart. `to-rgb()` and
    `escape-svg()` come from the two imports above; `$grays` is the framework's
-   own map, which is why the gray twins are generated rather than listed. */
+   own map, which is why the gray twins are generated rather than listed.
 
-@mixin accent-scale($scale) {
-  @each $step, $value in $scale {
-    --shlh-primary-#{$step}: #{$value};
-    --shlh-primary-#{$step}-rgb: #{to-rgb($value)};
+   The nine steps are spelled out rather than taken from the map, because the map
+   is longer than the family: `0` and `1000` are paper and ink, and the
+   high-contrast variants read one step past its ends. */
+
+@mixin accent-scale($ramp, $offset: 0) {
+  @each $step in 100, 200, 300, 400, 500, 600, 700, 800, 900 {
+    --shlh-primary-#{$step}: #{map-get($ramp, $step + $offset)};
+    --shlh-primary-#{$step}-rgb: #{to-rgb(map-get($ramp, $step + $offset))};
   }
 }
 
-/* The switch knob is a data-URI SVG, so its fill has to be a literal inside
-   the string. Building it from the map keeps the literal from drifting, and
-   `escape-svg()` produces the same percent encoding the sheet used to spell
-   out by hand. */
+/* The switch knob and the checkbox tick are data-URI SVGs, so their fill has to
+   be a literal inside the string. Building it from the map keeps the literal from
+   drifting, and `escape-svg()` produces the same percent encoding the sheet used
+   to spell out by hand. */
+
 @mixin switch-tokens($accent, $ink) {
   --shlh-form-switch-bg-focus: #{escape-svg(
       url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$accent}'/></svg>")
@@ -33,8 +38,25 @@
     )};
 }
 
-/* --- Both --- */
+@mixin check-token($ink) {
+  --shlh-form-check-bg: #{escape-svg(
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$ink}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>")
+    )};
+}
+
+/* --- Both ---
+   One hue serves both themes, so the ramp is declared once. The ink a fill
+   carries, the two switch fills and the checkbox tick do not vary either: they
+   are that same ink. What a theme decides is which step its *text* reads, which
+   is the `--shlh-primary-text` pair below. */
+
 :root {
+  @include accent-scale($shlh-accent);
+
+  --shlh-primary-contrast: #212529;
+  @include switch-tokens(map-get($shlh-accent, 400), #212529);
+  @include check-token(#212529);
+
   @each $step, $value in $grays {
     --bs-gray-#{$step}-rgb: #{to-rgb($value)};
   }
@@ -46,12 +68,9 @@
 [data-bs-theme="light"] {
   --bs-card-border-color: var(--bs-gray-300);
 
-  @include accent-scale($shlh-accent-light);
-
   --shlh-focus-ring-color: #000;
-  --shlh-primary-contrast: #fff;
-
-  @include switch-tokens(map-get($shlh-accent-light, 500), #fff);
+  --shlh-primary-text: var(--shlh-primary-600);
+  --shlh-primary-text-rgb: var(--shlh-primary-600-rgb);
 }
 
 /* --- Dark Theme --- */
@@ -59,20 +78,22 @@
 [data-bs-theme="dark"] {
   --bs-card-border-color: var(--bs-gray-500);
 
-  @include accent-scale($shlh-accent-dark);
-
   --shlh-focus-ring-color: #fff;
-  --shlh-primary-contrast: #212529;
-
-  @include switch-tokens(map-get($shlh-accent-dark, 500), #212529);
+  --shlh-primary-text: var(--shlh-primary-400);
+  --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
 }
 
-/* --- High Contrast Theme --- */
+/* --- High Contrast Theme ---
+   One step, not a second palette: light reads the ramp one step darker and its
+   darkest step is the ink, dark reads it one step lighter and its lightest is
+   the paper. The role names above point at step *names*, so they follow the
+   shift without a second copy. */
+
 @media (prefers-contrast: more) {
   /* Light Theme - Darker */
   :root,
   [data-bs-theme="light"] {
-    @include accent-scale($shlh-accent-light-contrast);
+    @include accent-scale($shlh-accent, 100);
 
     --bs-body-font-weight: 500;
     --bs-secondary-color: #000;
@@ -88,7 +109,7 @@
 
   /* Dark Theme - Lighter */
   [data-bs-theme="dark"] {
-    @include accent-scale($shlh-accent-dark-contrast);
+    @include accent-scale($shlh-accent, -100);
 
     --bs-body-bg: #000;
     --bs-body-bg-rgb: 0, 0, 0;
@@ -106,19 +127,21 @@
 
 /* --- Base --- */
 
-/* Both */
+/* Both. The fill step and the text step are separate names, so Bootstrap's
+   `--bs-primary` (a fill) and `--bs-link-color` (text) can stop sharing one. */
+
 :root {
-  --bs-primary: var(--shlh-primary-500);
-  --bs-link-color: var(--shlh-primary-500);
-  --bs-primary-rgb: var(--shlh-primary-500-rgb);
-  --bs-link-color-rgb: var(--shlh-primary-500-rgb);
+  --bs-primary: var(--shlh-primary-400);
+  --bs-primary-rgb: var(--shlh-primary-400-rgb);
+  --bs-link-color: var(--shlh-primary-text);
+  --bs-link-color-rgb: var(--shlh-primary-text-rgb);
   --bs-focus-ring-color: var(--shlh-focus-ring-color);
 }
 
 /* Light */
 [data-bs-theme="light"] {
-  --bs-link-hover-color: var(--shlh-primary-600);
-  --bs-link-hover-color-rgb: var(--shlh-primary-600-rgb);
+  --bs-link-hover-color: var(--shlh-primary-700);
+  --bs-link-hover-color-rgb: var(--shlh-primary-700-rgb);
   --bs-primary-text-emphasis: var(--shlh-primary-800);
   --bs-primary-bg-subtle: var(--shlh-primary-100);
   --bs-primary-border-subtle: var(--shlh-primary-200);
@@ -128,9 +151,9 @@
 
 /* Dark */
 [data-bs-theme="dark"] {
-  --bs-link-hover-color: var(--shlh-primary-400);
-  --bs-link-hover-color-rgb: var(--shlh-primary-400-rgb);
-  --bs-primary-text-emphasis: var(--shlh-primary-500);
+  --bs-link-hover-color: var(--shlh-primary-300);
+  --bs-link-hover-color-rgb: var(--shlh-primary-300-rgb);
+  --bs-primary-text-emphasis: var(--shlh-primary-300);
   --bs-primary-bg-subtle: var(--shlh-primary-900);
   --bs-primary-border-subtle: var(--shlh-primary-800);
   --bs-secondary: var(--bs-gray-500);
