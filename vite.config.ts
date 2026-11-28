@@ -8,6 +8,7 @@ import { contentInjectionPlugin } from "./build/content-injection-plugin.ts";
 import { domainInjectionPlugin } from "./build/domain-injection-plugin.ts";
 import { headTagsPlugin } from "./build/head-tags-plugin.ts";
 import { iconSubsetPlugin } from "./build/icon-subset-plugin.ts";
+import { legacyCssPlugin } from "./build/legacy-css-plugin.ts";
 import { llmsTxtPlugin } from "./build/llms-txt-plugin.ts";
 import { minifyPlugin } from "./build/minify-plugin.ts";
 import { sitemapPlugin } from "./build/sitemap-plugin.ts";
@@ -33,6 +34,7 @@ export default defineConfig({
     minifyPlugin(),
     sitemapPlugin(),
     llmsTxtPlugin(),
+    legacyCssPlugin(),
     swScopePlugin(),
   ],
 

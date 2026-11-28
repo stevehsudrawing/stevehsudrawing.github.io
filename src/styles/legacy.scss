@@ -1,6 +1,35 @@
-/* ========================================================================
+/* ==========================================================================
+   Legacy Stylesheet - Broad-compatibility CSS for the static error pages
+   ========================================================================== */
+/*
+ * The sheets in this folder serve the Vue app. This one serves the pages that
+ * still have to render when nothing else does: 403, 404, the two offline and
+ * JavaScript-disabled notices, the copyright notice and the worldview draft.
+ *
+ * It is compiled to /legacy/base.css by build/legacy-css-plugin.ts, which is
+ * why no accent is written here: the palette below is the site's own map, and
+ * a value is typed once. The output carries no custom properties, because the
+ * browsers that see these pages are the ones that failed the feature gate.
+ */
+
+@use "sass:map";
+@use "palette" as *;
+
+/**
+ * Read one step of the accent ramp.
+ *
+ * @param {Number} $step - A step key of the map (100 through 900).
+ * @returns {Color} The step's value.
+ */
+@function accent($step) {
+  @return map.get($shlh-accent, $step);
+}
+
+/* The two body inks are Bootstrap's --bs-body-color values, not the ramp. */
+
+/* ==========================================================================
    CSS Reset - Normalize browser defaults for consistent rendering
-   ======================================================================== */
+   ========================================================================== */
 
 * {
   margin-top: 0;
@@ -25,9 +54,9 @@ body {
   min-height: 100vh;
 }
 
-/* ========================================================================
+/* ==========================================================================
    Bootstrap-compatible Utilities - Self-implemented for IE 11 compatibility
-   ======================================================================== */
+   ========================================================================== */
 
 /* --- Typography --- */
 
@@ -118,24 +147,25 @@ body {
   transition: background-color 0.2s ease-in-out;
 }
 
+/* The label is the ink, so one pair of fills serves both themes. */
 .btn-primary {
-  background-color: #3c96ff;
-  color: #ffffff;
+  background-color: accent(400);
+  color: #212529;
 }
 
 .btn-primary:hover {
-  background-color: #3078cc;
-  color: #ffffff;
+  background-color: accent(300);
+  color: #212529;
 }
 
 .btn-primary:active {
-  background-color: #245a99;
-  color: #ffffff;
+  background-color: accent(200);
+  color: #212529;
 }
 
-/* ========================================================================
+/* ==========================================================================
    Custom Selectors - Project-specific styles for error pages
-   ======================================================================== */
+   ========================================================================== */
 
 /* --- CSS-based Copy Protection --- */
 
@@ -151,18 +181,18 @@ body {
 /* --- Selection --- */
 
 *::selection {
-  color: #ffffff;
-  background: #3c96ff;
+  color: #212529;
+  background: accent(400);
 }
 
 /* --- Base Link Styles --- */
 
 a {
-  color: #3c96ff;
+  color: accent(600);
 }
 
 a:hover {
-  color: #3078cc;
+  color: accent(700);
 }
 
 /* --- Page Layout --- */
@@ -215,49 +245,24 @@ a:hover {
   margin-bottom: 4px;
 }
 
-/* ========================================================================
+/* ==========================================================================
    Dark Mode - prefers-color-scheme: dark overrides (IE 11 ignores this)
-   ======================================================================== */
+   ========================================================================== */
+
+/* Only the surface and the ink change: the fills and the selection already
+   carry the ink label, so they read the same in either theme. */
 
 @media (prefers-color-scheme: dark) {
-  /* --- Base --- */
-
   body {
     color: #dee2e6;
     background-color: #212529;
   }
 
-  /* --- Selection --- */
-
-  *::selection {
-    color: #212529;
-    background: #47c4ee;
-  }
-
-  /* --- Links --- */
-
   a {
-    color: #47c4ee;
+    color: accent(400);
   }
 
   a:hover {
-    color: #89d9f4;
-  }
-
-  /* --- Buttons --- */
-
-  .btn-primary {
-    background-color: #47c4ee;
-    color: #212529;
-  }
-
-  .btn-primary:hover {
-    background-color: #89d9f4;
-    color: #212529;
-  }
-
-  .btn-primary:active {
-    background-color: #a7e3f7;
-    color: #212529;
+    color: accent(300);
   }
 }
