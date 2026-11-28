@@ -1,0 +1,232 @@
+{
+  "screens": [
+    {
+      "w": 2064,
+      "h": 2752,
+      "pw": 1032,
+      "ph": 1376,
+      "r": 2,
+      "devices": ["iPad Pro 13-inch"]
+    },
+    {
+      "w": 2048,
+      "h": 2732,
+      "pw": 1024,
+      "ph": 1366,
+      "r": 2,
+      "devices": ["iPad Pro 12.9-inch", "iPad Air 13-inch"]
+    },
+    {
+      "w": 1668,
+      "h": 2420,
+      "pw": 834,
+      "ph": 1210,
+      "r": 2,
+      "devices": ["iPad Pro 11-inch (5th-6th gen)"]
+    },
+    {
+      "w": 1668,
+      "h": 2388,
+      "pw": 834,
+      "ph": 1194,
+      "r": 2,
+      "devices": ["iPad Pro 11-inch (1st-4th gen)"]
+    },
+    {
+      "w": 1668,
+      "h": 2224,
+      "pw": 834,
+      "ph": 1112,
+      "r": 2,
+      "devices": ["iPad Pro 10.5-inch", "iPad Air 10.5-inch"]
+    },
+    {
+      "w": 1640,
+      "h": 2360,
+      "pw": 820,
+      "ph": 1180,
+      "r": 2,
+      "devices": ["iPad Air 11-inch", "iPad Air 10.9-inch", "iPad 11-inch"]
+    },
+    {
+      "w": 1620,
+      "h": 2160,
+      "pw": 810,
+      "ph": 1080,
+      "r": 2,
+      "devices": ["iPad 10.2-inch"]
+    },
+    {
+      "w": 1536,
+      "h": 2048,
+      "pw": 768,
+      "ph": 1024,
+      "r": 2,
+      "devices": [
+        "iPad Pro 9.7-inch",
+        "iPad Air 9.7-inch",
+        "iPad 9.7-inch",
+        "iPad mini 7.9-inch"
+      ]
+    },
+    {
+      "w": 1488,
+      "h": 2266,
+      "pw": 744,
+      "ph": 1133,
+      "r": 2,
+      "devices": ["iPad mini 8.3-inch"]
+    },
+    {
+      "w": 1878,
+      "h": 2670,
+      "pw": 626,
+      "ph": 890,
+      "r": 3,
+      "devices": ["iPhone Duo (inner display, unfolded and half-folded)"]
+    },
+    {
+      "w": 1398,
+      "h": 2034,
+      "pw": 466,
+      "ph": 678,
+      "r": 3,
+      "devices": ["iPhone Duo (outer display, folded)"]
+    },
+    {
+      "w": 1320,
+      "h": 2868,
+      "pw": 440,
+      "ph": 956,
+      "r": 3,
+      "devices": ["iPhone 17 Pro Max", "iPhone 18 Pro Max", "iPhone 16 Pro Max"]
+    },
+    {
+      "w": 1290,
+      "h": 2796,
+      "pw": 430,
+      "ph": 932,
+      "r": 3,
+      "devices": [
+        "iPhone 16 Plus",
+        "iPhone 15 Pro Max",
+        "iPhone 15 Plus",
+        "iPhone 14 Pro Max"
+      ]
+    },
+    {
+      "w": 1284,
+      "h": 2778,
+      "pw": 428,
+      "ph": 926,
+      "r": 3,
+      "devices": ["iPhone 14 Plus", "iPhone 13 Pro Max", "iPhone 12 Pro Max"]
+    },
+    {
+      "w": 1260,
+      "h": 2736,
+      "pw": 420,
+      "ph": 912,
+      "r": 3,
+      "devices": ["iPhone Air"]
+    },
+    {
+      "w": 1242,
+      "h": 2688,
+      "pw": 414,
+      "ph": 896,
+      "r": 3,
+      "devices": ["iPhone 11 Pro Max", "iPhone XS Max"]
+    },
+    {
+      "w": 1206,
+      "h": 2622,
+      "pw": 402,
+      "ph": 874,
+      "r": 3,
+      "devices": ["iPhone 17 Pro", "iPhone 17", "iPhone 18 Pro"]
+    },
+    {
+      "w": 1179,
+      "h": 2556,
+      "pw": 393,
+      "ph": 852,
+      "r": 3,
+      "devices": ["iPhone 16", "iPhone 15 Pro", "iPhone 15", "iPhone 14 Pro"]
+    },
+    {
+      "w": 1170,
+      "h": 2532,
+      "pw": 390,
+      "ph": 844,
+      "r": 3,
+      "devices": [
+        "iPhone 16e",
+        "iPhone 14",
+        "iPhone 13 Pro",
+        "iPhone 13",
+        "iPhone 12 Pro",
+        "iPhone 12"
+      ]
+    },
+    {
+      "w": 1125,
+      "h": 2436,
+      "pw": 375,
+      "ph": 812,
+      "r": 3,
+      "devices": ["iPhone 11 Pro", "iPhone XS", "iPhone X"]
+    },
+    {
+      "w": 1080,
+      "h": 2340,
+      "pw": 360,
+      "ph": 780,
+      "r": 3,
+      "devices": ["iPhone 13 mini", "iPhone 12 mini"]
+    },
+    {
+      "w": 1080,
+      "h": 1920,
+      "pw": 414,
+      "ph": 736,
+      "r": 3,
+      "devices": [
+        "iPhone 8 Plus",
+        "iPhone 7 Plus",
+        "iPhone 6s Plus",
+        "iPhone 6 Plus"
+      ]
+    },
+    {
+      "w": 828,
+      "h": 1792,
+      "pw": 414,
+      "ph": 896,
+      "r": 2,
+      "devices": ["iPhone 11", "iPhone XR"]
+    },
+    {
+      "w": 750,
+      "h": 1334,
+      "pw": 375,
+      "ph": 667,
+      "r": 2,
+      "devices": [
+        "iPhone 8",
+        "iPhone 7",
+        "iPhone 6s",
+        "iPhone 6",
+        "iPhone SE 4.7-inch"
+      ]
+    },
+    {
+      "w": 640,
+      "h": 1136,
+      "pw": 320,
+      "ph": 568,
+      "r": 2,
+      "devices": ["iPhone SE 4-inch", "iPod touch (5th gen and later)"]
+    }
+  ]
+}
