@@ -40,8 +40,11 @@ const STICKER_POOL = [
   "low-battery",
 ] as const;
 
-/** Celebration confetti colors — the profile major colors. */
-const STICKER_COLORS = ["#47c4ee", "#3c96ff"];
+/**
+ * Celebration confetti colors — the brand step and the step that reads as
+ * text on a light surface, so the burst stays legible in both themes.
+ */
+const STICKER_COLORS = ["#47c4ee", "#1780a0"];
 
 /**
  * Terminal "output" title — `<` marks system output (language-neutral,

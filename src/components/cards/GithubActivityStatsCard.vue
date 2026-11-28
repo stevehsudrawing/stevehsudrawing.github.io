@@ -208,7 +208,7 @@ function createBarChart(
   canvas: HTMLCanvasElement,
   data: ActivityStat[],
 ): Chart {
-  const primary = cssVar("shlh-primary-500", "#3c96ff");
+  const primary = cssVar("shlh-primary-text", "#1780a0");
   const textColor = cssVar("bs-body-color", "#212529");
   const gridColor = cssVar("bs-border-color", "#dee2e6");
 
@@ -269,8 +269,8 @@ function createBarChart(
 
 /** Build a Chart.js line chart (time-series, daily frequency). */
 function createLineChart(canvas: HTMLCanvasElement, data: DailyStat[]): Chart {
-  const primary = cssVar("shlh-primary-500", "#3c96ff");
-  const primaryRgb = cssVar("shlh-primary-500-rgb", "60,150,255");
+  const primary = cssVar("shlh-primary-text", "#1780a0");
+  const primaryRgb = cssVar("shlh-primary-text-rgb", "23, 128, 160");
   const gridColor = cssVar("bs-border-color", "#dee2e6");
   const textColor = cssVar("bs-body-color", "#212529");
 

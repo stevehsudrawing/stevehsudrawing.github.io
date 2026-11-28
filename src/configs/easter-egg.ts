@@ -1,11 +1,12 @@
 /**
- * Easter-egg config — the two profile "major colors" and the secret
+ * Easter-egg config — the profile's "major color" and the secret
  * sticker-trigger hashes.  Single source of truth: consumed by App.vue
- * (secret-hash sticker trigger).
+ * (secret-hash sticker trigger) and by the About page, which shows and
+ * copies the same value.
  */
 
-/** The two profile major colors shown on the About page. */
-export const MAJOR_COLORS = ["#47c4ee", "#3c96ff"] as const;
+/** The profile's major color, shown on the About page. */
+export const MAJOR_COLORS = ["#47c4ee"] as const;
 
 /**
  * URL hashes that directly open the sticker modal (shareable easter-egg

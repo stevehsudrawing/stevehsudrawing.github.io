@@ -151,13 +151,13 @@ provide(SHOW_TOAST_KEY, (type: "success" | "error", message: string) => {
   toastStackRef.value?.showToast(type, message);
 });
 
-// ---- Secret-hash sticker trigger (#47c4ee / #3c96ff) ----
+// ---- Secret-hash sticker trigger (#47c4ee) ----
 
 /**
- * Open the sticker modal directly when the URL hash is one of the two
- * major colors (shareable easter-egg link), then clear the hash so a
- * refresh does not re-trigger and the router does not try to scroll to
- * it.  The modal's @shown handler fires the confetti burst as usual.
+ * Open the sticker modal directly when the URL hash is the profile's major
+ * color (a shareable easter-egg link), then clear the hash so a refresh does
+ * not re-trigger and the router does not try to scroll to it.  The modal's
+ * @shown handler fires the confetti burst as usual.
  *
  * `route.hash` includes the leading "#" (e.g. "#47c4ee"), so it is
  * compared directly against STICKER_TRIGGER_HASHES.

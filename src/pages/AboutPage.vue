@@ -15,6 +15,7 @@ import StickerSection from "../components/ui/StickerSection.vue";
 import { useLinkCards } from "../composables/content/useLinkCards";
 import { useI18n } from "../composables/core/useI18n";
 import { usePictureRegistry } from "../composables/pictures/usePictureRegistry";
+import { MAJOR_COLORS } from "../configs/easter-egg";
 import { ARTICLES_CHARACTER_STORY } from "../configs/sub-sites";
 
 // =========================================================================
@@ -99,20 +100,11 @@ const characterStoryHref = computed(
               <span>{{ $t("text-profile-6") }}</span>
               <CopyButton
                 class="link text-nowrap"
-                copy-text="#47c4ee"
-                style="color: #47c4ee"
+                :copy-text="MAJOR_COLORS[0]"
+                style="color: var(--shlh-primary-400)"
               >
                 <MaterialSymbol name="square" fill />
-                <span class="font-monospace">#47c4ee</span>
-                <MaterialSymbol name="content_copy" /> </CopyButton
-              >,&nbsp;
-              <CopyButton
-                class="link text-nowrap"
-                copy-text="#3c96ff"
-                style="color: #3c96ff"
-              >
-                <MaterialSymbol name="square" fill />
-                <span class="font-monospace">#3c96ff</span>
+                <span class="font-monospace">{{ MAJOR_COLORS[0] }}</span>
                 <MaterialSymbol name="content_copy" />
               </CopyButton>
             </td>
