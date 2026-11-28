@@ -37,7 +37,7 @@ const nav = computed(() => getPageNavLinks(props.pageName));
       v-if="nav.prev"
       type="internal"
       :href="nav.prev"
-      class="link link-hover-change-background link-secondary fw-semibold"
+      class="link link-secondary fw-semibold"
     >
       <MaterialSymbol name="arrow_back" class="me-1" />
       <span>{{ $t("text-previous-page") }}</span>
@@ -49,7 +49,7 @@ const nav = computed(() => getPageNavLinks(props.pageName));
       v-if="nav.next"
       type="internal"
       :href="nav.next"
-      class="link link-hover-change-background link-primary fw-semibold"
+      class="link fw-semibold"
     >
       <span>{{ $t("text-next-page") }}</span>
       <MaterialSymbol name="arrow_forward" class="ms-1" />

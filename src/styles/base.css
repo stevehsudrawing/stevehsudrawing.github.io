@@ -140,9 +140,7 @@ hr {
    Typography
    ========================================================================== */
 
-/* Colors only — other link affordances animate with their own classes
-   (the `.link` underline sweep below; `.link-hover-change-background` in
-   Custom Link / Button Features owns its transition set). */
+/* Colors only — the `.link` underline sweep below animates its own. */
 a {
   text-decoration: none;
   transition: color var(--shlh-duration-fast) linear;
@@ -439,8 +437,6 @@ h6,
 
 a {
   --shlh-link-color: var(--shlh-primary-text);
-  --shlh-link-color-rgb: var(--shlh-primary-text-rgb);
-  --shlh-link-hover-on-background-color: var(--shlh-primary-contrast);
   --shlh-link-hover-color: var(--shlh-primary-700);
   --shlh-link-active-color: var(--shlh-primary-800);
 
@@ -464,14 +460,12 @@ a:active {
 
 .link-secondary {
   --shlh-link-color: var(--bs-gray-600);
-  --shlh-link-color-rgb: var(--bs-gray-600-rgb);
   --shlh-link-hover-color: var(--bs-gray-700);
   --shlh-link-active-color: var(--bs-gray-800);
 }
 
 [data-bs-theme="dark"] .link-secondary {
   --shlh-link-color: var(--bs-gray-500);
-  --shlh-link-color-rgb: var(--bs-gray-500-rgb);
   --shlh-link-hover-color: var(--bs-gray-400);
   --shlh-link-active-color: var(--bs-gray-300);
 }
@@ -480,7 +474,6 @@ a:active {
 
 .footer a {
   --shlh-link-color: var(--bs-body-color);
-  --shlh-link-color-rgb: var(--bs-body-color-rgb);
   --shlh-link-hover-color: var(--shlh-primary-700);
   --shlh-link-active-color: var(--shlh-primary-800);
 }
@@ -717,31 +710,6 @@ a:active {
 
 .btn-same-padding {
   --bs-btn-padding-x: var(--bs-btn-padding-y);
-}
-
-/* --- Hover Effect of Changing Background ---
-   Owns its transition set: the base `a` rule animates the color only. */
-
-.link-hover-change-background {
-  outline: 0.2rem solid rgba(var(--shlh-link-color-rgb), 0);
-  transition:
-    color var(--shlh-duration-fast) linear,
-    background-color var(--shlh-duration-fast) linear,
-    outline var(--shlh-duration-fast) linear;
-}
-
-.link-hover-change-background:hover,
-.link-hover-change-background:active {
-  text-decoration: none !important;
-  color: var(--shlh-link-hover-on-background-color) !important;
-  background-color: var(--shlh-link-color) !important;
-  outline: 0.2rem solid rgba(var(--shlh-link-color-rgb), 1) !important;
-}
-
-/* The sweeping `.link::after` underline never applies to a background-swap
-   link. */
-.link.link-hover-change-background::after {
-  content: none;
 }
 
 /* ==========================================================================

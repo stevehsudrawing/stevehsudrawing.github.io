@@ -207,7 +207,6 @@ defineExpose({
         >
           <TypeAwareLink
             type="internal"
-            class="link-hover-change-background"
             href="/index.html"
             :aria-label="$t('text-homepage-of-steve-hsu-s-link-hub')"
           >
@@ -433,6 +432,25 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+  outline: 0.2rem solid transparent;
+  transition:
+    color var(--shlh-duration-fast) linear,
+    background-color var(--shlh-duration-fast) linear,
+    outline-color var(--shlh-duration-fast) linear;
+}
+
+/* The logo block inverts on a fixed pair — ink over the brand step — in both
+   themes, because the effect belongs to the brand rather than to the theme's
+   link color. The outline pads the 32 px logo into the same block. */
+#navbar-brand-logo-slide a:hover {
+  color: var(--shlh-primary-contrast);
+  background-color: var(--shlh-primary-400);
+  outline-color: var(--shlh-primary-400);
+}
+
+/* The sweeping `.link::after` underline never applies to the logo. */
+#navbar-brand-logo-slide a::after {
+  content: none;
 }
 
 #navbar-brand-page-slide {

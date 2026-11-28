@@ -199,7 +199,7 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
     <TypeAwareLink
       type="internal"
       href="/about.html"
-      class="link link-hover-change-background link-secondary fw-semibold mt-3"
+      class="link link-secondary fw-semibold mt-3"
     >
       <span>{{ $t("text-about-me-and-my-emails") }}</span>
       <MaterialSymbol name="arrow_forward" />
