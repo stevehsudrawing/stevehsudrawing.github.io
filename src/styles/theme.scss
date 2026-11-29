@@ -89,44 +89,6 @@
   --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
 }
 
-/* --- High Contrast Theme ---
-   One step, not a second palette: light reads the ramp one step darker and its
-   darkest step is the ink, dark reads it one step lighter and its lightest is
-   the paper. The role names above point at step *names*, so they follow the
-   shift without a second copy. */
-
-@media (prefers-contrast: more) {
-  /* Light Theme - Darker */
-  :root,
-  [data-bs-theme="light"] {
-    @include accent-scale($shlh-accent, 100);
-
-    --bs-body-font-weight: 500;
-    --bs-secondary-color: #000;
-    --bs-secondary-color-rgb: 0, 0, 0;
-    --bs-border-color-translucent: #000;
-    --bs-border-color: var(--bs-body-color);
-    --bs-tertiary-bg: #fff;
-    --bs-tertiary-bg-rgb: 255, 255, 255;
-    --bs-box-shadow: 0 0 0 2px var(--bs-body-color);
-    --bs-box-shadow-sm: 0 0 0 2px var(--bs-body-color);
-    --bs-box-shadow-lg: 0 0 0 2px var(--bs-body-color);
-  }
-
-  /* Dark Theme - Lighter */
-  [data-bs-theme="dark"] {
-    @include accent-scale($shlh-accent, -100);
-
-    --bs-body-bg: #000;
-    --bs-body-bg-rgb: 0, 0, 0;
-    --bs-secondary-color: #fff;
-    --bs-secondary-color-rgb: 255, 255, 255;
-    --bs-border-color-translucent: #fff;
-    --bs-tertiary-bg: #000;
-    --bs-tertiary-bg-rgb: 0, 0, 0;
-  }
-}
-
 /* ==========================================================================
    Bootstrap Overrides
    ========================================================================== */
@@ -164,4 +126,50 @@
   --bs-primary-border-subtle: var(--shlh-primary-800);
   --bs-secondary: var(--bs-gray-500);
   --bs-secondary-rgb: var(--bs-gray-500-rgb);
+}
+
+/* --- High Contrast Theme ---
+   One step, not a second palette: light reads the ramp one step darker and its
+   darkest step is the ink, dark reads it one step lighter and its lightest is
+   the paper. The role names above point at step *names*, so they follow the
+   shift without a second copy. It closes the file because `--bs-secondary`
+   and its twin are declared further down: a query block that came before them
+   lost the cascade and moved nothing. */
+
+@media (prefers-contrast: more) {
+  /* Light Theme - Darker */
+  :root,
+  [data-bs-theme="light"] {
+    @include accent-scale($shlh-accent, 100);
+
+    --bs-body-font-weight: 500;
+    --bs-secondary-color: #000;
+    --bs-secondary-color-rgb: 0, 0, 0;
+    /* Both names follow the ink: the solid paints control geometry and the
+       twin paints type and washes, so leaving one behind deepens half a role. */
+    --bs-secondary: var(--bs-body-color);
+    --bs-secondary-rgb: var(--bs-body-color-rgb);
+    --bs-border-color-translucent: #000;
+    --bs-border-color: var(--bs-body-color);
+    --bs-tertiary-bg: #fff;
+    --bs-tertiary-bg-rgb: 255, 255, 255;
+    --bs-box-shadow: 0 0 0 2px var(--bs-body-color);
+    --bs-box-shadow-sm: 0 0 0 2px var(--bs-body-color);
+    --bs-box-shadow-lg: 0 0 0 2px var(--bs-body-color);
+  }
+
+  /* Dark Theme - Lighter */
+  [data-bs-theme="dark"] {
+    @include accent-scale($shlh-accent, -100);
+
+    --bs-body-bg: #000;
+    --bs-body-bg-rgb: 0, 0, 0;
+    --bs-secondary-color: #fff;
+    --bs-secondary-color-rgb: 255, 255, 255;
+    --bs-secondary: var(--bs-body-color);
+    --bs-secondary-rgb: var(--bs-body-color-rgb);
+    --bs-border-color-translucent: #fff;
+    --bs-tertiary-bg: #000;
+    --bs-tertiary-bg-rgb: 0, 0, 0;
+  }
 }
