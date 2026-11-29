@@ -521,6 +521,12 @@ defineExpose({
 
   .navbar .navbar-nav.flex-grow-1 {
     min-width: 0;
+    /* The strip clips on both axes, so the space the focus ring needs is given
+       back here rather than cut off. The negative margin keeps the box the same
+       size, so no item on the bar moves. */
+    padding: 4px;
+    margin: -4px;
+    scroll-padding: 4px;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;

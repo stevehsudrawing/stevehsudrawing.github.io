@@ -68,7 +68,11 @@
 [data-bs-theme="light"] {
   --bs-card-border-color: var(--bs-gray-300);
 
-  --shlh-focus-ring-color: #000;
+  /* The ring is the accent, not the ink: it is drawn on the page rather than
+     on the control, so one step reads against every fill. The contrast query
+     shifts the scale, so the ring deepens with everything else. */
+
+  --shlh-focus-ring-color: var(--shlh-primary-600);
   --shlh-primary-text: var(--shlh-primary-600);
   --shlh-primary-text-rgb: var(--shlh-primary-600-rgb);
 }
@@ -78,7 +82,7 @@
 [data-bs-theme="dark"] {
   --bs-card-border-color: var(--bs-gray-500);
 
-  --shlh-focus-ring-color: #fff;
+  --shlh-focus-ring-color: var(--shlh-primary-400);
   --shlh-primary-text: var(--shlh-primary-400);
   --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
 }

@@ -87,10 +87,15 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .btn-group {
+  /* `overflow-x: auto` clips the vertical axis too, so the space the focus ring
+     needs is given back here instead of being cut off at the top and bottom. */
+
   max-width: 100%;
   overflow-x: auto;
   flex-wrap: nowrap;
   -webkit-overflow-scrolling: touch;
+  padding: 4px;
+  margin: -4px;
 }
 
 /* ==== Scroll Hint ==== */
