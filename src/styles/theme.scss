@@ -25,37 +25,36 @@
 }
 
 /* The switch knob and the checkbox tick are data-URI SVGs, so their fill has to
-   be a literal inside the string. Building it from the map keeps the literal from
-   drifting, and `escape-svg()` produces the same percent encoding the sheet used
-   to spell out by hand. */
+   be a literal inside the string. All three now name a theme color: the box
+   under the checked mark is the body ink, so the mark is the page, and the knob
+   an empty switch shows on focus is the ink one step past it. That is why the
+   block is emitted once per theme rather than once for both. */
 
-@mixin switch-tokens($accent, $ink) {
+@mixin mark-tokens($page, $emphasis) {
   --shlh-form-switch-bg-focus: #{escape-svg(
-      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$accent}'/></svg>")
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$emphasis}'/></svg>")
     )};
   --shlh-form-switch-bg-checked: #{escape-svg(
-      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$ink}'/></svg>")
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$page}'/></svg>")
     )};
-}
-
-@mixin check-token($ink) {
   --shlh-form-check-bg: #{escape-svg(
-      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$ink}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>")
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$page}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>")
     )};
 }
 
 /* --- Both ---
-   One hue serves both themes, so the ramp is declared once. The ink a fill
-   carries, the two switch fills and the checkbox tick do not vary either: they
-   are that same ink. What a theme decides is which step its *text* reads, which
-   is the `--shlh-primary-text` pair below. */
+   One hue serves both themes, so the ramp is declared once. What a theme
+   decides is which step its *text* reads — the `--shlh-primary-text` pair below
+   — and the color of the marks it paints inside a control: those follow the
+   page, because the box under them is the ink. */
 
 :root {
   @include accent-scale($shlh-accent);
 
   --shlh-primary-contrast: #212529;
-  @include switch-tokens(map-get($shlh-accent, 400), #212529);
-  @include check-token(#212529);
+  /* The light page and its emphasis ink, written out because a data URI cannot
+     read a custom property; the dark block re-emits both. */
+  @include mark-tokens(#fff, #000);
 
   @each $step, $value in $grays {
     --bs-gray-#{$step}-rgb: #{to-rgb($value)};
@@ -80,6 +79,9 @@
 /* --- Dark Theme --- */
 
 [data-bs-theme="dark"] {
+  /* The dark page and its emphasis ink. */
+  @include mark-tokens(#212529, #fff);
+
   --bs-card-border-color: var(--bs-gray-500);
 
   --shlh-focus-ring-color: var(--shlh-primary-400);

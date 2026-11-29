@@ -249,8 +249,10 @@ h6,
 
 .dropdown-menu {
   --bs-dropdown-zindex: var(--shlh-z-dropdown);
-  --bs-dropdown-link-active-bg: var(--shlh-primary-400);
-  --bs-dropdown-link-active-color: var(--shlh-primary-contrast);
+  /* The chosen item is the page inverted, the same block as the primary
+     button: the body ink fills it and the page is the label. */
+  --bs-dropdown-link-active-bg: var(--bs-body-color);
+  --bs-dropdown-link-active-color: var(--bs-body-bg);
 }
 
 /* --- Close Button --- */
@@ -550,23 +552,33 @@ a:active {
 
 /* --- Form Items --- */
 
-.form-check-input:checked {
+/* A checked control is the page inverted, like the primary button: the body
+   ink is the box and the page is the mark inside it, so the accent keeps one
+   meaning and the box clears the 3:1 a control boundary asks for. The type
+   attribute is part of the selector because Bootstrap's own tick rule carries
+   it, and without it the mark would stay the white the framework ships. */
+.form-check-input:checked[type="checkbox"] {
   --bs-form-check-bg-image: var(--shlh-form-check-bg);
 
-  background-color: var(--shlh-primary-400);
-  border-color: var(--shlh-primary-400);
+  background-color: var(--bs-body-color);
+  border-color: var(--bs-body-color);
 }
 
 .form-select:focus {
   border-color: var(--shlh-primary-300);
 }
 
+/* The empty switch's track is the page, so its focused border is the ink:
+   that edge is the only boundary the control has, and the accent measured
+   2.02:1 against the light page. The ring still paints the accent, and a
+   checked control keeps its own border because that rule is more specific. */
 .form-check-input:focus {
-  border-color: var(--shlh-primary-400);
+  border-color: var(--bs-emphasis-color);
 }
 
-/* The knob's fill is a color, so the theme sheet owns it: both tokens are
-   generated from the accent map. */
+/* The knob's fill is a color, so the theme sheet owns it: the focus knob is
+   the emphasis ink and the checked knob is the page, which is why the pair is
+   emitted once per theme. */
 .form-switch .form-check-input:focus {
   --bs-form-switch-bg: var(--shlh-form-switch-bg-focus);
 }
