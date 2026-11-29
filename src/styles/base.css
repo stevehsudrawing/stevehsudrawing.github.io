@@ -542,9 +542,9 @@ a:active {
 
 /* --- Primary Text ---
    Bootstrap paints `.text-primary` with `--bs-primary`, which is the fill step.
-   The hero's name and the loading spinners are text, so they read the text
-   step instead. The utility carries `!important` in the framework's own sheet,
-   so the one declaration that outranks it has to carry it too. */
+   The loading spinners are text, so they read the text step instead. The
+   utility carries `!important` in the framework's own sheet, so the one
+   declaration that outranks it has to carry it too. */
 
 .text-primary {
   color: var(--shlh-primary-text) !important;
