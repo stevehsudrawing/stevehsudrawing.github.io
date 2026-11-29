@@ -1,0 +1,19 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  viewBox="0 0 16 16"
+>
+  <rect fill="#212529" width="16" height="16" />
+  <path
+    fill-rule="evenodd"
+    fill="#47c4ee"
+    d="
+      M 5, 2  h 3  v 3  h -3  Z
+      M 11, 2  h 3  v 3  h -3  Z
+      M 8, 5  h 3  v 3  h -3  Z
+      M 11, 5  h 3  v 3  h -3  Z
+      M 5, 8  h 3  v 3  h -3  Z
+      M 2, 11  h 3  v 3  h -3  Z
+    "
+  />
+</svg>

@@ -69,7 +69,7 @@ function commonTags(): HtmlTagDescriptor[] {
       tag: "link",
       attrs: {
         rel: "icon",
-        href: "/images/svg/favicons/general.svg",
+        href: "/images/svg/favicons/small.svg",
         type: "image/svg+xml",
       },
     },

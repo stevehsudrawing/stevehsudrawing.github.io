@@ -132,7 +132,7 @@ function updateAutoThemeOnSystemChange(): void {
 /**
  * Apply the current theme's favicon to a single <link rel="icon"> element.
  * Swaps the href between light and dark variants using file-naming convention:
- * general.svg / general-dark.svg, general.png / general-dark.png.
+ * small.svg / small-dark.svg and general.png / general-dark.png.
  * @param link - The favicon link element to update.
  */
 function applyFaviconTheme(link: HTMLLinkElement): void {
@@ -142,14 +142,14 @@ function applyFaviconTheme(link: HTMLLinkElement): void {
   const currentTheme = htmlElement.getAttribute("data-bs-theme");
 
   if (currentTheme === "dark") {
-    // Switch to dark variant: general.ext -> general-dark.ext
-    const darkHref = href.replace(/general(?=\.[a-z]+$)/, "general-dark");
+    // Switch to dark variant: <stem>.ext -> <stem>-dark.ext
+    const darkHref = href.replace(/(general|small)(?=\.[a-z]+$)/, "$1-dark");
     if (darkHref !== href) {
       link.setAttribute("href", darkHref);
     }
   } else {
-    // Switch to light variant: general-dark.ext -> general.ext
-    const lightHref = href.replace(/general-dark(?=\.[a-z]+$)/, "general");
+    // Switch to light variant: <stem>-dark.ext -> <stem>.ext
+    const lightHref = href.replace(/(general|small)-dark(?=\.[a-z]+$)/, "$1");
     if (lightHref !== href) {
       link.setAttribute("href", lightHref);
     }
