@@ -199,6 +199,7 @@ defineExpose({
         <div
           class="navbar-brand-slide"
           id="navbar-brand-logo-slide"
+          :inert="breakpoint === 'mobile' && brandProgress >= 0.5"
           :style="
             breakpoint === 'mobile'
               ? { transform: `translateY(-${brandProgress * 100}%)` }
@@ -221,6 +222,7 @@ defineExpose({
         <div
           class="navbar-brand-slide"
           id="navbar-brand-page-slide"
+          :inert="breakpoint === 'mobile' && brandProgress < 0.5"
           :style="
             breakpoint === 'mobile'
               ? {
@@ -428,28 +430,39 @@ defineExpose({
   justify-content: center;
 }
 
-#navbar-brand-logo-slide a {
+/* Both brand links draw one block instead of a link: the outline is its
+   padding, and the block answers every way of reaching the link. */
+#navbar-brand-logo-slide a,
+#navbar-brand-page-slide a {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
   outline: 0.2rem solid transparent;
+  outline-offset: 0;
   transition:
     color var(--shlh-duration-fast) linear,
     background-color var(--shlh-duration-fast) linear,
     outline-color var(--shlh-duration-fast) linear;
 }
 
-/* The logo block inverts on a fixed pair — ink over the brand step — in both
+/* The brand block inverts on a fixed pair — ink over the brand step — in both
    themes, because the effect belongs to the brand rather than to the theme's
-   link color. The outline pads the 32 px logo into the same block. */
-#navbar-brand-logo-slide a:hover {
+   link color. Focus and press are the same block, so no ring is drawn on top
+   of it. */
+#navbar-brand-logo-slide a:hover,
+#navbar-brand-logo-slide a:focus-visible,
+#navbar-brand-logo-slide a:active,
+#navbar-brand-page-slide a:hover,
+#navbar-brand-page-slide a:focus-visible,
+#navbar-brand-page-slide a:active {
   color: var(--shlh-primary-contrast);
   background-color: var(--shlh-primary-400);
   outline-color: var(--shlh-primary-400);
 }
 
-/* The sweeping `.link::after` underline never applies to the logo. */
-#navbar-brand-logo-slide a::after {
+/* The sweeping `.link::after` underline never applies to the brand block. */
+#navbar-brand-logo-slide a::after,
+#navbar-brand-page-slide a::after {
   content: none;
 }
 
@@ -458,7 +471,6 @@ defineExpose({
 }
 
 #navbar-brand-page-slide a {
-  text-decoration: none;
   color: var(--bs-body-color);
 }
 
@@ -479,12 +491,16 @@ defineExpose({
     position: relative;
   }
 
+  /* The container is the window the two slides swap through, so it clips. The
+     inline padding mirrors the block's outline width, so the outline stays
+     inside that window. */
   #navbar-brand-container {
     display: grid;
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
     margin: 0;
+    padding-inline: 0.2rem;
     overflow: hidden;
   }
 
@@ -565,6 +581,24 @@ defineExpose({
     .navbar .navbar-nav.flex-grow-1:hover::-webkit-scrollbar-thumb {
       background: rgba(112, 112, 112, 0.55);
     }
+  }
+}
+/* Forced colors repaints every outline in the browser's own link color and
+   drops the fill, so a resting block would wear a frame that focus could not
+   change. The frame is attached to the three states instead. */
+@media (forced-colors: active) {
+  #navbar-brand-logo-slide a,
+  #navbar-brand-page-slide a {
+    outline-style: none;
+  }
+
+  #navbar-brand-logo-slide a:hover,
+  #navbar-brand-logo-slide a:focus-visible,
+  #navbar-brand-logo-slide a:active,
+  #navbar-brand-page-slide a:hover,
+  #navbar-brand-page-slide a:focus-visible,
+  #navbar-brand-page-slide a:active {
+    outline-style: solid;
   }
 }
 </style>
