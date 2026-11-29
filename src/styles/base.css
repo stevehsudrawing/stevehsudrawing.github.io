@@ -43,6 +43,14 @@
   outline-offset: -2px;
 }
 
+/* The ink ring would disappear on the one control whose fill is the ink, so
+   this class draws the page color instead. Same geometry, same rule; its
+   position alone outranks `.btn:focus-visible` above at equal specificity. */
+
+.btn-primary:focus-visible {
+  outline-color: var(--bs-body-bg);
+}
+
 /* ==========================================================================
    Motion
    ========================================================================== */
@@ -491,7 +499,6 @@ a:active {
   --bs-btn-hover-color: var(--shlh-primary-contrast);
   --bs-btn-hover-bg: var(--bs-primary);
   --bs-btn-hover-border-color: var(--bs-primary);
-  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
   --bs-btn-active-color: var(--shlh-primary-contrast);
   --bs-btn-active-bg: var(--bs-primary);
   --bs-btn-active-border-color: var(--bs-primary);
@@ -504,27 +511,30 @@ a:active {
   --bs-btn-border-color: var(--bs-secondary);
   --bs-btn-hover-bg: var(--bs-secondary);
   --bs-btn-hover-border-color: var(--bs-secondary);
-  --bs-btn-focus-shadow-rgb: var(--bs-secondary-rgb);
   --bs-btn-active-bg: var(--bs-secondary);
   --bs-btn-active-border-color: var(--bs-secondary);
   --bs-btn-disabled-color: var(--bs-secondary);
   --bs-btn-disabled-border-color: var(--bs-secondary);
 }
 
+/* The primary button is the page inverted, not a filled link: the body ink is
+   the fill and the page is the label, so the accent keeps one meaning and the
+   pair cannot leave the theme's contrast budget. Hover and press share the
+   emphasis ink because the family has no step beyond it. */
+
 .btn-primary {
-  --bs-btn-bg: var(--shlh-primary-400);
-  --bs-btn-border-color: var(--shlh-primary-400);
-  --bs-btn-hover-bg: var(--shlh-primary-300);
-  --bs-btn-hover-border-color: var(--shlh-primary-300);
-  --bs-btn-focus-shadow-rgb: var(--shlh-primary-400-rgb);
-  --bs-btn-active-bg: var(--shlh-primary-200);
-  --bs-btn-active-border-color: var(--shlh-primary-200);
-  --bs-btn-disabled-bg: var(--shlh-primary-400);
-  --bs-btn-disabled-border-color: var(--shlh-primary-400);
-  --bs-btn-color: var(--shlh-primary-contrast);
-  --bs-btn-hover-color: var(--shlh-primary-contrast);
-  --bs-btn-active-color: var(--shlh-primary-contrast);
-  --bs-btn-disabled-color: var(--shlh-primary-contrast);
+  --bs-btn-bg: var(--bs-body-color);
+  --bs-btn-border-color: var(--bs-body-color);
+  --bs-btn-color: var(--bs-body-bg);
+  --bs-btn-hover-bg: var(--bs-emphasis-color);
+  --bs-btn-hover-border-color: var(--bs-emphasis-color);
+  --bs-btn-hover-color: var(--bs-body-bg);
+  --bs-btn-active-bg: var(--bs-emphasis-color);
+  --bs-btn-active-border-color: var(--bs-emphasis-color);
+  --bs-btn-active-color: var(--bs-body-bg);
+  --bs-btn-disabled-bg: var(--bs-body-color);
+  --bs-btn-disabled-border-color: var(--bs-body-color);
+  --bs-btn-disabled-color: var(--bs-body-bg);
 }
 
 /* The text sits on a fill of the same gray family, so it takes the page

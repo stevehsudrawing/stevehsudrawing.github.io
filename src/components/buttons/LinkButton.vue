@@ -44,10 +44,10 @@ const btnClass = computed(() =>
 // ---- Display icon (primary tint transform) ----
 
 /**
- * For primary buttons, the icon is displayed as a colored mask tinted
- * with shlh-primary-contrast (visible on the btn-primary background).
- * Non-primary buttons use the icon as-is.  The id-derived alt is always
- * injected (ColoredImg requires alt).
+ * For primary buttons, the icon is displayed as a colored mask tinted with
+ * the page background, the value the button's own label takes: the fill is
+ * the body ink. Non-primary buttons use the icon as-is.  The id-derived alt
+ * is always injected (ColoredImg requires alt).
  */
 const displayIcon = computed<TypeAwareImageProps>(() => {
   const icon = props.button.icon;
@@ -57,7 +57,7 @@ const displayIcon = computed<TypeAwareImageProps>(() => {
       type: "colored-img",
       imgProps: {
         src: icon.imgProps.src ?? "",
-        colorVar: "shlh-primary-contrast",
+        colorVar: "bs-body-bg",
         alt: baseAlt,
       },
     };
