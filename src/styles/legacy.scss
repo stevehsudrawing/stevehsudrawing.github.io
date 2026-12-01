@@ -48,7 +48,7 @@ body {
 }
 
 body {
-  color: #212529;
+  color: #222;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -150,17 +150,17 @@ body {
 /* The label is the ink, so one pair of fills serves both themes. */
 .btn-primary {
   background-color: accent(400);
-  color: #212529;
+  color: #222;
 }
 
 .btn-primary:hover {
   background-color: accent(300);
-  color: #212529;
+  color: #222;
 }
 
 .btn-primary:active {
   background-color: accent(200);
-  color: #212529;
+  color: #222;
 }
 
 /* ==========================================================================
@@ -181,7 +181,7 @@ body {
 /* --- Selection --- */
 
 *::selection {
-  color: #212529;
+  color: #222;
   background: accent(400);
 }
 
@@ -254,8 +254,8 @@ a:hover {
 
 @media (prefers-color-scheme: dark) {
   body {
-    color: #dee2e6;
-    background-color: #212529;
+    color: #eeeeee;
+    background-color: #222222;
   }
 
   a {

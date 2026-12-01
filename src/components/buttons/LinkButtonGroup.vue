@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
 .scroll-hint {
   text-align: center;
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--bs-secondary-color, #6e6e6e);
   margin-top: 0.375rem;
   user-select: none;
   animation: scrollHintFadeIn 0.3s ease;

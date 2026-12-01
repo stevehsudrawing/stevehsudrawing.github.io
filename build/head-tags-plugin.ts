@@ -99,7 +99,7 @@ function commonTags(): HtmlTagDescriptor[] {
       attrs: {
         rel: "mask-icon",
         href: "/images/svg/favicons/safari-pinned-tab.svg",
-        color: "#212529",
+        color: "#222",
       },
     },
 
@@ -163,7 +163,7 @@ function fullPageTags(): HtmlTagDescriptor[] {
       tag: "meta",
       attrs: {
         name: "theme-color",
-        content: "#212529",
+        content: "#222",
         media: "(prefers-color-scheme: dark)",
       },
     },
