@@ -14,9 +14,11 @@
   overflow-wrap: break-word;
 }
 
+/* The highlight is an accent fill, so it takes the fill and the label the fill
+   carries in this theme. */
 *::selection {
   color: var(--shlh-primary-contrast);
-  background: var(--shlh-primary-400);
+  background: var(--bs-primary);
 }
 
 /* ==========================================================================
@@ -538,16 +540,6 @@ a:active {
 [data-bs-theme="dark"] .btn-outline-secondary {
   --bs-btn-hover-color: var(--bs-body-bg);
   --bs-btn-active-color: var(--bs-body-bg);
-}
-
-/* --- Primary Text ---
-   Bootstrap paints `.text-primary` with `--bs-primary`, which is the fill step.
-   The loading spinners are text, so they read the text step instead. The
-   utility carries `!important` in the framework's own sheet, so the one
-   declaration that outranks it has to carry it too. */
-
-.text-primary {
-  color: var(--shlh-primary-text) !important;
 }
 
 /* --- Form Items --- */

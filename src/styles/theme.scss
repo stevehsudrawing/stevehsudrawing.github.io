@@ -47,8 +47,6 @@
   @each $step, $value in $grays {
     --bs-gray-#{$step}-rgb: #{to-rgb($value)};
   }
-
-  --shlh-primary-contrast: #212529;
 }
 
 /* ==========================================================================
@@ -59,10 +57,10 @@
    dark at `-400`. The light roles also sit on `:root`, because a page whose
    theme script never ran carries no attribute at all and must still be light.
 
-   The fill step and the text step are separate names: a fill is paired with a
-   label and takes `-400`, whose ink step is the label, while a text step
-   carries itself on the page and takes the first step that clears 4.5:1 on
-   white. One name cannot serve both.
+   The fill and the text read the same step in each theme: light fills `-600`
+   and writes the page on it, dark fills `-400` and writes the ink, and each
+   step clears 4.5:1 against the page as well as under its label. A fill takes
+   the page rather than a fixed ink, which is what lets one step serve both.
 
    The marks a control paints follow the page, because the box under them is the
    ink: `mark-tokens` receives the page and the ink of its theme.
@@ -82,9 +80,12 @@
   --shlh-focus-ring-color: var(--shlh-primary-600);
   --shlh-primary-text: var(--shlh-primary-600);
   --shlh-primary-text-rgb: var(--shlh-primary-600-rgb);
+  /* The fill's label is the page: this theme fills with the dark step, so the
+     label is white. */
+  --shlh-primary-contrast: #fff;
 
-  --bs-primary: var(--shlh-primary-400);
-  --bs-primary-rgb: var(--shlh-primary-400-rgb);
+  --bs-primary: var(--shlh-primary-600);
+  --bs-primary-rgb: var(--shlh-primary-600-rgb);
   --bs-link-color: var(--shlh-primary-text);
   --bs-link-color-rgb: var(--shlh-primary-text-rgb);
   --bs-focus-ring-color: var(--shlh-focus-ring-color);
@@ -107,6 +108,13 @@
   --shlh-focus-ring-color: var(--shlh-primary-400);
   --shlh-primary-text: var(--shlh-primary-400);
   --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
+  /* This theme fills with the light step, so the label is the ink. */
+  --shlh-primary-contrast: #212529;
+
+  /* The light block declares both names too, and `:root` matches this theme as
+     well, so the dark fill restates its own step. */
+  --bs-primary: var(--shlh-primary-400);
+  --bs-primary-rgb: var(--shlh-primary-400-rgb);
 
   --bs-link-hover-color: var(--shlh-primary-300);
   --bs-link-hover-color-rgb: var(--shlh-primary-300-rgb);

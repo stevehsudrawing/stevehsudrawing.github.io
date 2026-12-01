@@ -445,10 +445,9 @@ defineExpose({
     outline-color var(--shlh-duration-fast) linear;
 }
 
-/* The brand block inverts on a fixed pair — ink over the brand step — in both
-   themes, because the effect belongs to the brand rather than to the theme's
-   link color. Focus and press are the same block, so no ring is drawn on top
-   of it. */
+/* The brand block inverts on the accent fill — the page over the theme's fill
+   step — so it reads like the framework's own filled button. Focus and press
+   are the same block, so no ring is drawn on top of it. */
 #navbar-brand-logo-slide a:hover,
 #navbar-brand-logo-slide a:focus-visible,
 #navbar-brand-logo-slide a:active,
@@ -456,8 +455,8 @@ defineExpose({
 #navbar-brand-page-slide a:focus-visible,
 #navbar-brand-page-slide a:active {
   color: var(--shlh-primary-contrast);
-  background-color: var(--shlh-primary-400);
-  outline-color: var(--shlh-primary-400);
+  background-color: var(--bs-primary);
+  outline-color: var(--bs-primary);
 }
 
 /* The sweeping `.link::after` underline never applies to the brand block. */
