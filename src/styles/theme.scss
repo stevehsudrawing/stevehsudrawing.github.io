@@ -9,8 +9,10 @@
 
 /* One mixin emits both a step and its `-rgb` twin, so a color and the rgb that
    Bootstrap blends against can no longer drift apart. `to-rgb()` and
-   `escape-svg()` come from the two imports above; `$grays` is the framework's
-   own map, which is why the gray twins are generated rather than listed.
+   `escape-svg()` come from the two imports above; the gray twins read
+   `$shlh-gray` rather than the framework's `$grays`, because this file imports
+   Bootstrap's variables directly and would otherwise describe the scale the
+   framework shipped instead of the one assigned in `bootstrap.scss`.
 
    The nine steps are spelled out rather than taken from the map, because the map
    is longer than the family: `0` and `1000` are paper and ink, and the
@@ -44,8 +46,10 @@
 :root {
   @include accent-scale($shlh-accent);
 
-  @each $step, $value in $grays {
-    --bs-gray-#{$step}-rgb: #{to-rgb($value)};
+  @each $step, $value in $shlh-gray {
+    @if $step != 0 and $step != 1000 {
+      --bs-gray-#{$step}-rgb: #{to-rgb($value)};
+    }
   }
 }
 
@@ -70,7 +74,7 @@
 [data-bs-theme="light"] {
   /* The page and the ink, written out because a data URI cannot read a custom
      property; the dark block re-emits the pair. */
-  @include mark-tokens(#fff, #212529);
+  @include mark-tokens(#fff, map-get($shlh-gray, 900));
 
   --bs-card-border-color: var(--bs-gray-300);
 
@@ -101,7 +105,7 @@
 
 [data-bs-theme="dark"] {
   /* The dark page and the ink. */
-  @include mark-tokens(#212529, #fff);
+  @include mark-tokens(map-get($shlh-gray, 900), map-get($shlh-gray, 200));
 
   --bs-card-border-color: var(--bs-gray-500);
 
@@ -109,7 +113,7 @@
   --shlh-primary-text: var(--shlh-primary-400);
   --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
   /* This theme fills with the light step, so the label is the ink. */
-  --shlh-primary-contrast: #212529;
+  --shlh-primary-contrast: #{map-get($shlh-gray, 900)};
 
   /* The light block declares both names too, and `:root` matches this theme as
      well, so the dark fill restates its own step. */

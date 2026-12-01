@@ -29,3 +29,37 @@ $shlh-accent: (
   900: #002b39,
   1000: #000,
 );
+
+/* The gray scale: one neutral at eleven entries, the accent ramp's twin in
+   shape and its counterpart in meaning. Bootstrap names nine of these steps in
+   its own Sass and the roles in `theme.scss` name the rest, so the scale is
+   declared once here and handed to the framework above its import.
+
+   The steps are neutral rather than Bootstrap's blue-tinted grays: a colored
+   element should be the accent, and a gray one should be gray. `600` is
+   `#6e6e6e` rather than the neutral midpoint `#767676`, because the light
+   secondary text reads it against the tertiary surface: 4.24 there for the
+   midpoint and 5.10 for this step.
+
+   `0` and `1000` are not steps a role names. They are the page and a black,
+   the two absolutes a role needs when it paints one color over the other: the
+   marks a switch draws, the selection's label, the accent's label. They never
+   become `--bs-gray-0` or `-1000`. */
+
+$shlh-gray: (
+  0: #ffffff,
+  100: #f7f7f7,
+  200: #eeeeee,
+  300: #e2e2e2,
+  400: #c6c6c6,
+  500: #9c9c9c,
+  600: #6e6e6e,
+  700: #4f4f4f,
+  800: #333333,
+  900: #222222,
+  1000: #000000,
+);
+
+/* The dark theme's raised surface: it sits between two steps on purpose, so it
+   is a surface constant rather than a rung of the scale. */
+$shlh-raised-dark: #2d2d2d;

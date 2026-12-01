@@ -1,6 +1,9 @@
 /* ==========================================================================
    Bootstrap - compiled from source
    ========================================================================== */
+@use "sass:map";
+@use "palette" as *;
+
 /* The whole framework is imported rather than a hand-picked module list, so no
    class the markup can name is missing. A bare specifier resolves through the
    `loadPaths` entry in vite.config.ts. This file is also where the framework's
@@ -24,5 +27,28 @@ $input-btn-focus-width: 0;
 // The select writes its ring out as its own shadow instead of defaulting to
 // the one above.
 $form-select-focus-box-shadow: none;
+
+// The framework's gray scale, replaced before it is read. Bootstrap names these
+// nine steps in its own Sass and reads its own custom properties for them not at
+// all, so assigning the scalars here reaches every value it derives at compile
+// time: the surfaces, the borders, the secondary text, the table stripes and the
+// code blocks.
+$gray-100: map.get($shlh-gray, 100);
+$gray-200: map.get($shlh-gray, 200);
+$gray-300: map.get($shlh-gray, 300);
+$gray-400: map.get($shlh-gray, 400);
+$gray-500: map.get($shlh-gray, 500);
+$gray-600: map.get($shlh-gray, 600);
+$gray-700: map.get($shlh-gray, 700);
+$gray-800: map.get($shlh-gray, 800);
+$gray-900: map.get($shlh-gray, 900);
+
+// The two roles the scale cannot decide. A dark page wants its text near the top
+// of the ladder rather than one step above its surface, so the value is written
+// here instead of left to the default.
+$body-color-dark: map.get($shlh-gray, 200);
+
+// The raised dark surface sits between two steps rather than on one.
+$body-tertiary-bg-dark: $shlh-raised-dark;
 
 @import "bootstrap/scss/bootstrap";
