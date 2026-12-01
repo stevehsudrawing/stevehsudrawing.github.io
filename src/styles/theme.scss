@@ -7,8 +7,7 @@
 @import "bootstrap/scss/functions";
 @import "bootstrap/scss/variables";
 
-/* --- Scale Generation ---
-   One mixin emits both a step and its `-rgb` twin, so a color and the rgb that
+/* One mixin emits both a step and its `-rgb` twin, so a color and the rgb that
    Bootstrap blends against can no longer drift apart. `to-rgb()` and
    `escape-svg()` come from the two imports above; `$grays` is the framework's
    own map, which is why the gray twins are generated rather than listed.
@@ -26,13 +25,13 @@
 
 /* The switch knob and the checkbox tick are data-URI SVGs, so their fill has to
    be a literal inside the string. All three now name a theme color: the box
-   under the checked mark is the body ink, so the mark is the page, and the knob
-   an empty switch shows on focus is the ink one step past it. That is why the
-   block is emitted once per theme rather than once for both. */
+   under the checked mark is the ink, so the mark is the page, and the knob an
+   empty switch shows on focus is that same ink. That is why the block is
+   emitted once per theme rather than once for both. */
 
-@mixin mark-tokens($page, $emphasis) {
+@mixin mark-tokens($page, $ink) {
   --shlh-form-switch-bg-focus: #{escape-svg(
-      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$emphasis}'/></svg>")
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$ink}'/></svg>")
     )};
   --shlh-form-switch-bg-checked: #{escape-svg(
       url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$page}'/></svg>")
@@ -42,72 +41,54 @@
     )};
 }
 
-/* --- Both ---
-   One hue serves both themes, so the ramp is declared once. What a theme
-   decides is which step its *text* reads — the `--shlh-primary-text` pair below
-   — and the color of the marks it paints inside a control: those follow the
-   page, because the box under them is the ink. */
-
 :root {
   @include accent-scale($shlh-accent);
-
-  --shlh-primary-contrast: #212529;
-  /* The light page and its emphasis ink, written out because a data URI cannot
-     read a custom property; the dark block re-emits both. */
-  @include mark-tokens(#fff, #000);
 
   @each $step, $value in $grays {
     --bs-gray-#{$step}-rgb: #{to-rgb($value)};
   }
+
+  --shlh-primary-contrast: #212529;
 }
 
-/* --- Light Theme --- */
+/* ==========================================================================
+   Roles and the Bootstrap bridge
+
+   One hue serves both themes, so the ramp is declared once on `:root`, and what
+   a theme decides is which step its roles read: light starts text at `-600`,
+   dark at `-400`. The light roles also sit on `:root`, because a page whose
+   theme script never ran carries no attribute at all and must still be light.
+
+   The fill step and the text step are separate names: a fill is paired with a
+   label and takes `-400`, whose ink step is the label, while a text step
+   carries itself on the page and takes the first step that clears 4.5:1 on
+   white. One name cannot serve both.
+
+   The marks a control paints follow the page, because the box under them is the
+   ink: `mark-tokens` receives the page and the ink of its theme.
+   ========================================================================== */
 
 :root,
 [data-bs-theme="light"] {
+  /* The page and the ink, written out because a data URI cannot read a custom
+     property; the dark block re-emits the pair. */
+  @include mark-tokens(#fff, #212529);
+
   --bs-card-border-color: var(--bs-gray-300);
 
   /* The ring is the accent, not the ink: it is drawn on the page rather than
      on the control, so one step reads against every fill. The contrast query
      shifts the scale, so the ring deepens with everything else. */
-
   --shlh-focus-ring-color: var(--shlh-primary-600);
   --shlh-primary-text: var(--shlh-primary-600);
   --shlh-primary-text-rgb: var(--shlh-primary-600-rgb);
-}
 
-/* --- Dark Theme --- */
-
-[data-bs-theme="dark"] {
-  /* The dark page and its emphasis ink. */
-  @include mark-tokens(#212529, #fff);
-
-  --bs-card-border-color: var(--bs-gray-500);
-
-  --shlh-focus-ring-color: var(--shlh-primary-400);
-  --shlh-primary-text: var(--shlh-primary-400);
-  --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
-}
-
-/* ==========================================================================
-   Bootstrap Overrides
-   ========================================================================== */
-
-/* --- Base --- */
-
-/* Both. The fill step and the text step are separate names, so Bootstrap's
-   `--bs-primary` (a fill) and `--bs-link-color` (text) can stop sharing one. */
-
-:root {
   --bs-primary: var(--shlh-primary-400);
   --bs-primary-rgb: var(--shlh-primary-400-rgb);
   --bs-link-color: var(--shlh-primary-text);
   --bs-link-color-rgb: var(--shlh-primary-text-rgb);
   --bs-focus-ring-color: var(--shlh-focus-ring-color);
-}
 
-/* Light */
-[data-bs-theme="light"] {
   --bs-link-hover-color: var(--shlh-primary-700);
   --bs-link-hover-color-rgb: var(--shlh-primary-700-rgb);
   --bs-primary-text-emphasis: var(--shlh-primary-800);
@@ -117,8 +98,16 @@
   --bs-secondary-rgb: var(--bs-gray-600-rgb);
 }
 
-/* Dark */
 [data-bs-theme="dark"] {
+  /* The dark page and the ink. */
+  @include mark-tokens(#212529, #fff);
+
+  --bs-card-border-color: var(--bs-gray-500);
+
+  --shlh-focus-ring-color: var(--shlh-primary-400);
+  --shlh-primary-text: var(--shlh-primary-400);
+  --shlh-primary-text-rgb: var(--shlh-primary-400-rgb);
+
   --bs-link-hover-color: var(--shlh-primary-300);
   --bs-link-hover-color-rgb: var(--shlh-primary-300-rgb);
   --bs-primary-text-emphasis: var(--shlh-primary-300);
@@ -128,16 +117,18 @@
   --bs-secondary-rgb: var(--bs-gray-500-rgb);
 }
 
-/* --- High Contrast Theme ---
+/* ==========================================================================
+   High Contrast Theme
+
    One step, not a second palette: light reads the ramp one step darker and its
    darkest step is the ink, dark reads it one step lighter and its lightest is
    the paper. The role names above point at step *names*, so they follow the
-   shift without a second copy. It closes the file because `--bs-secondary`
-   and its twin are declared further down: a query block that came before them
-   lost the cascade and moved nothing. */
+   shift without a second copy. It closes the file so it always follows the
+   theme blocks it overrides: placed before them, the same declarations lost
+   the cascade and moved nothing.
+   ========================================================================== */
 
 @media (prefers-contrast: more) {
-  /* Light Theme - Darker */
   :root,
   [data-bs-theme="light"] {
     @include accent-scale($shlh-accent, 100);
@@ -158,7 +149,6 @@
     --bs-box-shadow-lg: 0 0 0 2px var(--bs-body-color);
   }
 
-  /* Dark Theme - Lighter */
   [data-bs-theme="dark"] {
     @include accent-scale($shlh-accent, -100);
 
