@@ -76,8 +76,6 @@
      property; the dark block re-emits the pair. */
   @include mark-tokens(#fff, map-get($shlh-gray, 900));
 
-  --bs-card-border-color: var(--bs-gray-300);
-
   /* The ring is the accent, not the ink: it is drawn on the page rather than
      on the control, so one step reads against every fill. The contrast query
      shifts the scale, so the ring deepens with everything else. */
@@ -106,8 +104,6 @@
 [data-bs-theme="dark"] {
   /* The dark page and the ink. */
   @include mark-tokens(map-get($shlh-gray, 900), map-get($shlh-gray, 200));
-
-  --bs-card-border-color: var(--bs-gray-500);
 
   --shlh-focus-ring-color: var(--shlh-primary-400);
   --shlh-primary-text: var(--shlh-primary-400);

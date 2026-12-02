@@ -413,19 +413,16 @@ h6,
 
 /* --- Cards --- */
 
-.card {
-  border: none;
-  margin: calc(var(--bs-card-border-width) / 2);
-  outline: var(--bs-card-border-width) solid var(--bs-card-border-color);
-  transition:
-    background-color var(--shlh-duration-fast) ease-in-out,
-    outline var(--shlh-duration-fast) ease-in-out;
+/* The row keeps Bootstrap's inline gutter: its negative margin cancels the
+   container's padding, which is what puts the first card on the text's rail and
+   what keeps the row inside the viewport on a phone. A wider gutter would hang
+   the row past both, so only the row gap is ours. */
+.cards-grid-wrapper {
+  margin-top: 1.25rem;
 }
 
-.card:hover {
-  background-color: rgba(var(--bs-secondary-rgb), 0.05);
-  z-index: var(--shlh-z-card-hover);
-  outline: calc(var(--bs-card-border-width) * 2) solid var(--bs-secondary);
+.cards-grid {
+  --bs-gutter-y: 1.25rem;
 }
 
 /* --- Tooltip --- */

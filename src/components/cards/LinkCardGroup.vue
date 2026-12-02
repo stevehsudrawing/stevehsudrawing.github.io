@@ -56,19 +56,14 @@ const hasCards = computed(() => props.group.contents.length > 0);
     </p>
 
     <!-- Cards grid -->
-    <div v-if="hasCards" class="row g-0">
-      <LinkCard
-        v-for="(cardData, idx) in props.group.contents"
-        :key="idx"
-        :card="cardData"
-      />
+    <div v-if="hasCards" class="cards-grid-wrapper">
+      <div class="row cards-grid">
+        <LinkCard
+          v-for="(cardData, idx) in props.group.contents"
+          :key="idx"
+          :card="cardData"
+        />
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-/*
- * Migrated from base.css — Title Link Anchors section.
- * Heading/anchor styles moved to SectionHeading.vue.
- */
-</style>

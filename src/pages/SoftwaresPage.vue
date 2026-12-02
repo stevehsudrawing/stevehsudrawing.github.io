@@ -44,12 +44,14 @@ const { groups, pagePath } = useLinkCards(ref("softwares"));
       :title="$t('text-my-github-profile')"
       :page-path="'softwares.html'"
     />
-    <div class="row g-0">
-      <div class="col-lg-6">
-        <GithubUserCard variant="full" />
-      </div>
-      <div class="col-lg-6">
-        <GithubActivityStatsCard />
+    <div class="cards-grid-wrapper">
+      <div class="row cards-grid">
+        <div class="col-lg-6">
+          <GithubUserCard variant="full" />
+        </div>
+        <div class="col-lg-6">
+          <GithubActivityStatsCard />
+        </div>
       </div>
     </div>
     <hr />

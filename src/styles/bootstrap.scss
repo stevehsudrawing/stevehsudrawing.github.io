@@ -28,6 +28,15 @@ $input-btn-focus-width: 0;
 // the one above.
 $form-select-focus-box-shadow: none;
 
+// A card draws no frame: the grid's gutter spaces the cells and the type carries
+// the structure, so the border, the card's own padding and the text spacer are
+// all zero. The border width stays a value because `calc()` reads it.
+$card-border-width: 0;
+$card-spacer-x: 0;
+$card-spacer-y: 0;
+$card-cap-padding-x: 0;
+$card-cap-padding-y: 0;
+
 // The framework's gray scale, replaced before it is read. Bootstrap names these
 // nine steps in its own Sass and reads its own custom properties for them not at
 // all, so assigning the scalars here reaches every value it derives at compile
