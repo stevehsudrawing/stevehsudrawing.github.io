@@ -258,9 +258,54 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  text-align: center;
   padding: 16px;
+}
+
+/* --- Error Panel --- */
+
+/* The panel is a wrapping row of the sticker and the message: side by side when
+   the row can hold both, stacked when it cannot. The column above keeps the
+   vertical centering, so the layout never needs align-content. */
+
+/* Stacked until Bootstrap's `md` breakpoint, then a row. The column is
+   explicit because wrapping alone only moves the picture above once the two
+   halves no longer fit, which left a third layout in between. */
+
+.error-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.error-panel > picture {
+  flex: 0 0 auto;
+  margin: 0 0 16px;
+}
+
+.error-body {
+  /* `flex-basis` follows the main axis: in a column the `320px` the row gives
+     this column would become a height, and the body would keep 184px of empty
+     space under its button. */
+
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  /* From `md` up the row reverses, so the picture sits outside the reading
+     order: the document keeps it first, the row shows it last. */
+
+  .error-panel {
+    flex-direction: row-reverse;
+  }
+
+  .error-panel > picture {
+    margin: 0 0 0 24px;
+  }
+
+  .error-body {
+    flex: 1 1 320px;
+  }
 }
 
 .centered-container table {
@@ -275,8 +320,6 @@ a:hover {
 /* --- Notice Container --- */
 
 .notice-container {
-  text-align: center;
-  padding: 0 16px;
   padding-bottom: 8px;
 }
 

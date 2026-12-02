@@ -81,79 +81,61 @@
   <body>
     <main id="page-content" class="container">
       <div class="centered-container">
-        <picture>
-          <source
-            type="image/avif"
-            media="(prefers-color-scheme: dark)"
-            srcset="/images/avif/stickers/dark/observing.avif"
-          />
-          <source
-            type="image/avif"
-            srcset="/images/avif/stickers/light/observing.avif"
-          />
-          <source
-            type="image/webp"
-            media="(prefers-color-scheme: dark)"
-            srcset="/images/webp/stickers/dark/observing.webp"
-          />
-          <source
-            type="image/webp"
-            srcset="/images/webp/stickers/light/observing.webp"
-          />
-          <source
-            type="image/png"
-            media="(prefers-color-scheme: dark)"
-            srcset="/images/png/stickers/dark/observing.png"
-          />
-          <img
-            alt="A sticker of Kato peeking through a magnifying glass."
-            src="/images/png/stickers/light/observing.png"
-            width="150"
-            height="150"
-            class="no-copy"
-          />
-        </picture>
-        <h1 class="h3">HTTP 404</h1>
-        <div class="notice-container">
-          <p>Page not found.</p>
-          <p class="opacity-75">
-            Please check whether the URL has been entered correctly.
-          </p>
+        <div class="error-panel">
+          <picture>
+            <source
+              type="image/avif"
+              media="(prefers-color-scheme: dark)"
+              srcset="/images/avif/stickers/dark/observing.avif"
+            />
+            <source
+              type="image/avif"
+              srcset="/images/avif/stickers/light/observing.avif"
+            />
+            <source
+              type="image/webp"
+              media="(prefers-color-scheme: dark)"
+              srcset="/images/webp/stickers/dark/observing.webp"
+            />
+            <source
+              type="image/webp"
+              srcset="/images/webp/stickers/light/observing.webp"
+            />
+            <source
+              type="image/png"
+              media="(prefers-color-scheme: dark)"
+              srcset="/images/png/stickers/dark/observing.png"
+            />
+            <img
+              alt="A sticker of Kato peeking through a magnifying glass."
+              src="/images/png/stickers/light/observing.png"
+              width="150"
+              height="150"
+              class="no-copy"
+            />
+          </picture>
+          <div class="error-body">
+            <h1 class="h3">HTTP 404</h1>
+            <div class="notice-container">
+              <p>Page not found.</p>
+              <p class="opacity-75">
+                Please check whether the URL has been entered correctly.
+              </p>
+            </div>
+            <a class="btn btn-primary internal-link" href="/index.html"
+              >Go to Homepage</a
+            >
+          </div>
         </div>
-        <a class="btn btn-primary internal-link" href="/index.html"
-          >Go to Homepage</a
-        >
       </div>
     </main>
 
     <footer class="container">
-      <div class="d-flex gap-1 footer align-items-center">
-        <div class="flex-grow-1 d-flex gap-1 align-items-center flex-wrap">
-          <div class="flex-grow-1">
-            <b>Steve Hsu (什五)'s Link-Hub</b>
-          </div>
-          <div>
-            Copyright &copy; 2024 - 2026&nbsp;<a
-              class="external-link"
-              href="https://github.com/stevehsudrawing"
-              >Steve Hsu</a
-            >. All rights reserved.
-          </div>
+      <div class="d-flex flex-wrap gap-1 footer align-items-center">
+        <div class="flex-grow-1">
+          Copyright &copy; 2024 - 2026 Steve Hsu. All rights reserved.
         </div>
-        <div class="d-flex align-items-center ps-2">
-          <picture>
-            <source
-              media="(prefers-color-scheme: dark)"
-              srcset="/images/png/favicons/mono-white.png"
-            />
-            <img
-              alt="Steve Hsu (什五)"
-              src="/images/png/favicons/mono-black.png"
-              width="30"
-              height="30"
-            />
-          </picture>
-        </div>
+        <div><b>Steve Hsu (什五)'s Link-Hub</b></div>
       </div>
     </footer>
   </body>
