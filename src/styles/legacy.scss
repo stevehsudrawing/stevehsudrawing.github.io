@@ -25,7 +25,15 @@
   @return map.get($shlh-accent, $step);
 }
 
-/* The two body inks are Bootstrap's --bs-body-color values, not the ramp. */
+/**
+ * Read one step of the gray ramp.
+ *
+ * @param {Number} $step - A step key of the map (100 through 900).
+ * @returns {Color} The step's value.
+ */
+@function gray($step) {
+  @return map.get($shlh-gray, $step);
+}
 
 /* ==========================================================================
    CSS Reset - Normalize browser defaults for consistent rendering
@@ -35,9 +43,37 @@
   margin-top: 0;
   box-sizing: border-box;
   font-family:
-    "Inter Variable Text", "Inter", "Roboto", "SF Pro", "SF Text",
-    "San Francisco Pro", "San Francisco Text", "San Francisco", "Segoe UI",
-    sans-serif, "Tahoma", "Geneva", "Verdana", "Helvetica", "Arial";
+    "Inter Variable",
+    "Inter",
+    "Roboto",
+    "Segoe UI",
+    "更紗ゴシック J",
+    "Sarasa Gothic J",
+    "ヒラギノ角ゴシック",
+    "Hiragino Kaku Gothic Pro",
+    "Hiragino Sans",
+    "Noto Sans JP",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK",
+    "源ノ角ゴシック",
+    "Source Han Sans",
+    "Meiryo UI",
+    "メイリオ",
+    "Meiryo",
+    BlinkMacSystemFont,
+    -apple-system,
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    "Tahoma",
+    "Geneva",
+    "Verdana",
+    "Helvetica",
+    "Arial",
+    "Apple Color Emoji",
+    "Noto Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol";
 }
 
 html,
@@ -48,7 +84,8 @@ body {
 }
 
 body {
-  color: #222;
+  color: gray(900);
+  background-color: gray(0);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -147,20 +184,21 @@ body {
   transition: background-color 0.2s ease-in-out;
 }
 
-/* The label is the ink, so one pair of fills serves both themes. */
+/* The page inverted: the ink is the fill and the page is the label, so the
+   block reads the same in either theme. */
 .btn-primary {
-  background-color: accent(400);
-  color: #222;
+  background-color: gray(900);
+  color: gray(0);
 }
 
 .btn-primary:hover {
-  background-color: accent(300);
-  color: #222;
+  background-color: gray(1000);
+  color: gray(0);
 }
 
 .btn-primary:active {
-  background-color: accent(200);
-  color: #222;
+  background-color: gray(1000);
+  color: gray(0);
 }
 
 /* ==========================================================================
@@ -181,8 +219,8 @@ body {
 /* --- Selection --- */
 
 *::selection {
-  color: #222;
-  background: accent(400);
+  color: gray(0);
+  background: accent(600);
 }
 
 /* --- Base Link Styles --- */
@@ -198,6 +236,7 @@ a:hover {
 /* --- Page Layout --- */
 
 #page-content {
+  /* The header height, read as --shlh-header-height on the app's pages. */
   margin-top: 64px;
   margin-bottom: 16px;
   flex: 1;
@@ -249,20 +288,102 @@ a:hover {
    Dark Mode - prefers-color-scheme: dark overrides (IE 11 ignores this)
    ========================================================================== */
 
-/* Only the surface and the ink change: the fills and the selection already
-   carry the ink label, so they read the same in either theme. */
-
 @media (prefers-color-scheme: dark) {
   body {
-    color: #eeeeee;
-    background-color: #222222;
+    color: gray(200);
+    background-color: gray(900);
   }
 
   a {
     color: accent(400);
   }
 
+  *::selection {
+    color: gray(900);
+    background: accent(400);
+  }
+
   a:hover {
     color: accent(300);
+  }
+
+  .btn-primary {
+    background-color: gray(200);
+    color: gray(900);
+  }
+
+  .btn-primary:hover {
+    background-color: gray(0);
+    color: gray(900);
+  }
+
+  .btn-primary:active {
+    background-color: gray(0);
+    color: gray(900);
+  }
+}
+
+/* ==========================================================================
+   More Contrast - the same shift the app makes, after both theme blocks
+   ========================================================================== */
+
+/* The ink moves to the ends of the ramp and the accent one step away from the
+   page. The dark pair follows in a combined query, so the two blocks cannot
+   depend on which one is later in the file. */
+@media (prefers-contrast: more) {
+  body {
+    color: gray(1000);
+    background-color: gray(0);
+  }
+
+  a {
+    color: accent(700);
+  }
+
+  a:hover {
+    color: accent(800);
+  }
+
+  *::selection {
+    color: gray(0);
+    background: accent(700);
+  }
+
+  .btn-primary,
+  .btn-primary:hover,
+  .btn-primary:active {
+    background-color: gray(1000);
+    color: gray(0);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  body {
+    color: gray(200);
+    background-color: gray(1000);
+  }
+
+  a {
+    color: accent(300);
+  }
+
+  a:hover {
+    color: accent(200);
+  }
+
+  *::selection {
+    color: gray(1000);
+    background: accent(300);
+  }
+
+  .btn-primary {
+    background-color: gray(200);
+    color: gray(1000);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:active {
+    background-color: gray(0);
+    color: gray(1000);
   }
 }
