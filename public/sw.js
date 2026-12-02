@@ -28,7 +28,7 @@
  * `shlh-*` caches are deleted on activate.
  */
 
-const CACHE_VERSION = "2026.12.02.05";
+const CACHE_VERSION = "2026.12.02.06";
 const HTML_CACHE = `shlh-html-${CACHE_VERSION}`;
 const STATIC_CACHE = `shlh-static-${CACHE_VERSION}`;
 
@@ -65,8 +65,6 @@ const PRECACHE = [
   "/images/webp/stickers/dark/system-crash.webp",
   "/images/png/stickers/light/system-crash.png",
   "/images/png/stickers/dark/system-crash.png",
-  "/images/png/favicons/mono-black.png",
-  "/images/png/favicons/mono-white.png",
 ];
 
 // =========================================================================
