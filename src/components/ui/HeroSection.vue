@@ -4,7 +4,7 @@
   responsive flex layout (text left/bottom, image right/top).
 
   Layout is driven by the shared useBreakpoint() composable:
-    - mobile:        image top-right, text below
+    - mobile:        image top-left, text below
     - tablet+ / wide: text left, image right
 
   The image box is always reserved before load (zero CLS): 240×240 on
@@ -102,7 +102,10 @@ const isDesktop = computed(
   min-width: 0;
 }
 
-/* Mobile: image top-right, content below */
+/* Mobile: the image starts the column on the same rail as the text.
+   `flex-start` rather than dropping the alignment: the column's default,
+   `stretch`, would widen the box to the layout and leave the square floating
+   inside it. */
 .hero-layout--mobile {
   flex-direction: column;
 }
@@ -113,7 +116,7 @@ const isDesktop = computed(
 
 .hero-layout--mobile .hero-img-wrapper {
   order: 1;
-  align-self: flex-end;
+  align-self: flex-start;
 }
 
 /* Fixed 240×240 square box (mobile / tablet) — reserved dimensions
