@@ -28,7 +28,6 @@ import type { PanzoomObject } from "@panzoom/panzoom";
 import Panzoom from "@panzoom/panzoom";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { setSwipeTrackingEnabled } from "../../composables/core/useGesture";
 import { useI18n } from "../../composables/core/useI18n";
 import {
   useModalStack,
@@ -535,8 +534,6 @@ function onRelatedLinkClick(): void {
 }
 
 function onShown(): void {
-  // Fullscreen lightbox: suppress offcanvas edge-swipes while open.
-  setSwipeTrackingEnabled(false);
   // Capture-phase listener — see onKeydown().
   window.addEventListener("keydown", onKeydown, true);
   window.addEventListener("resize", syncStageHeightVar);
@@ -552,14 +549,12 @@ function onShown(): void {
 }
 
 function onHidden(): void {
-  setSwipeTrackingEnabled(true);
   window.removeEventListener("keydown", onKeydown, true);
   window.removeEventListener("resize", syncStageHeightVar);
   cancelWheelSmoothing();
 }
 
 onBeforeUnmount(() => {
-  setSwipeTrackingEnabled(true);
   window.removeEventListener("keydown", onKeydown, true);
   window.removeEventListener("resize", syncStageHeightVar);
   cancelWheelSmoothing();

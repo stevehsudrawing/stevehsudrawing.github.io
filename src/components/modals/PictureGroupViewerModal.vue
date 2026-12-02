@@ -36,7 +36,6 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDragState } from "../../composables/core/useDragState";
-import { setSwipeTrackingEnabled } from "../../composables/core/useGesture";
 import { useI18n } from "../../composables/core/useI18n";
 import { useSwiperMode } from "../../composables/core/useSwiperMode";
 import {
@@ -487,8 +486,6 @@ function onShown(): void {
   // branch keeps this window listener.
   if (!isSwiper.value) window.addEventListener("keydown", onKeydown);
   window.addEventListener("resize", syncStageHeightVar);
-  // Fullscreen lightbox: suppress offcanvas edge-swipes while open.
-  setSwipeTrackingEnabled(false);
   void nextTick(syncStageHeightVar);
   // Initial sampling for the Swiper branch (the setup-time watch fires
   // before the modal DOM exists).
@@ -501,17 +498,11 @@ function onShown(): void {
 function onHidden(): void {
   window.removeEventListener("keydown", onKeydown);
   window.removeEventListener("resize", syncStageHeightVar);
-  // A viewer stacked on top (the nested single viewer) owns the
-  // suppression while IT is open — this modal merely hid underneath it.
-  if (!stack.value.some((item) => item.id === "picture-viewer")) {
-    setSwipeTrackingEnabled(true);
-  }
 }
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
   window.removeEventListener("resize", syncStageHeightVar);
-  setSwipeTrackingEnabled(true);
 });
 </script>
 

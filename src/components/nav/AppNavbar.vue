@@ -13,7 +13,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useBreakpoint } from "../../composables/core/useBreakpoint";
-import { useGesture } from "../../composables/core/useGesture";
 import { useI18n } from "../../composables/core/useI18n";
 import { useTheme } from "../../composables/core/useTheme";
 import { useSettingsModal } from "../../composables/modals/useSettingsModal";
@@ -38,9 +37,6 @@ const props = defineProps<{
 
 /** Offcanvas visibility (shared with OffcanvasNav via v-model). */
 const showOffcanvas = ref(false);
-
-// Edge-swipe gestures: left-edge right-swipe to open, right-edge left-swipe to close
-useGesture(showOffcanvas);
 
 import { LANGUAGE_LIST } from "../../configs/language-list";
 import { ARTICLES_SUB_SITE_ROOT } from "../../configs/sub-sites";
