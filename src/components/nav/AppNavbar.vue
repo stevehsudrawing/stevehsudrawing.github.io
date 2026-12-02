@@ -234,17 +234,6 @@ defineExpose({
         </div>
       </div>
 
-      <!-- ==== Toggler ==== -->
-      <button
-        class="navbar-toggler"
-        type="button"
-        @click="showOffcanvas = !showOffcanvas"
-        :aria-expanded="showOffcanvas"
-        :aria-label="$t('text-toggle-navigation')"
-      >
-        <MaterialSymbol name="menu" class="navbar-toggler-icon-font" />
-      </button>
-
       <!-- ==== Desktop nav ==== -->
       <div
         v-if="breakpoint !== 'mobile'"
@@ -322,7 +311,7 @@ defineExpose({
       </div>
 
       <!-- ==== Settings gear (always visible) ==== -->
-      <ul class="navbar-nav">
+      <ul class="navbar-nav navbar-actions">
         <li class="nav-item dropdown">
           <a
             class="nav-link"
@@ -334,6 +323,17 @@ defineExpose({
           </a>
         </li>
       </ul>
+
+      <!-- ==== Toggler (last, so the DOM order is the reading order) ==== -->
+      <button
+        class="navbar-toggler"
+        type="button"
+        @click="showOffcanvas = !showOffcanvas"
+        :aria-expanded="showOffcanvas"
+        :aria-label="$t('text-toggle-navigation')"
+      >
+        <MaterialSymbol name="menu" class="navbar-toggler-icon-font" />
+      </button>
     </div>
 
     <!-- ==== Mobile offcanvas ==== -->
@@ -419,11 +419,13 @@ defineExpose({
   height: 100%;
 }
 
+/* A left rail fixes the block's left edge: the two slides differ in width, so
+   centring them would move the block sideways at the swap. */
 .navbar-brand-slide {
   height: inherit;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* Both brand links draw one block instead of a link: the outline is its
@@ -483,20 +485,24 @@ defineExpose({
 
 @media (max-width: 767.98px) {
   .navbar .container {
-    position: relative;
+    justify-content: flex-start;
   }
 
   /* The container is the window the two slides swap through, so it clips. The
      inline padding mirrors the block's outline width, so the outline stays
-     inside that window. */
+     inside that window. In the flow it sits on the row's start, which is the
+     content's left rail. */
   #navbar-brand-container {
     display: grid;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
     margin: 0;
     padding-inline: 0.2rem;
     overflow: hidden;
+  }
+
+  /* The gear and the toggle travel together to the right edge; the markup puts
+     the toggle last, so the tab order runs gear then menu, left to right. */
+  .navbar-actions {
+    margin-left: auto;
   }
 
   .navbar-brand-slide {
@@ -505,12 +511,12 @@ defineExpose({
   }
 
   .navbar-toggler {
+    margin-left: 0.375rem;
     padding-top: 8px;
     padding-bottom: 8px;
     padding-left: 0;
     padding-right: 0;
     border: none;
-    z-index: 2;
   }
 
   .navbar-toggler-icon-font {

@@ -45,7 +45,7 @@ watch(
   <BOffcanvas
     v-model="model"
     id="navbar-offcanvas"
-    placement="start"
+    placement="end"
     class="d-lg-none"
     :title="$t('text-steve-hsu-s-link-hub')"
     :header-close-label="$t('text-close')"
@@ -79,7 +79,9 @@ watch(
   background-color: var(--bs-tertiary-bg);
 }
 
-.offcanvas .offcanvas-start {
+/* The panel carries both classes itself, so the selector is compound: a
+   descendant form would match no element and the width would never apply. */
+.offcanvas.offcanvas-end {
   width: min(320px, 80vw);
   top: 0;
   bottom: 0;
@@ -88,7 +90,7 @@ watch(
 }
 
 @supports not (width: min(320px, 80vw)) {
-  .offcanvas .offcanvas-start {
+  .offcanvas.offcanvas-end {
     width: 320px;
   }
 }
