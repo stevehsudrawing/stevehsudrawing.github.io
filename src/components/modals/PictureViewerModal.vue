@@ -33,6 +33,7 @@ import {
   useModalStack,
   useStackModal,
 } from "../../composables/modals/useModalStack";
+import { isSamePagePictureLink } from "../../composables/modals/usePictureViewerUrl";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
 import { isImageEdgeDark } from "../../platform/image-luminance";
 import type { FeatureAwarePictureProps } from "../../types/app";
@@ -513,11 +514,13 @@ function close(): void {
 }
 
 /**
- * Related-link click — only INTERNAL links dismiss the overlay: the
- * picture is about to be replaced by its destination page, so the whole
- * stack is cleared and the navigation is pushed on the next tick (the
- * close bookkeeping runs in the same flush and would otherwise cancel a
- * synchronous push).
+ * Related-link click — a same-page bare `?picId=` link is another picture,
+ * not another page: `TypeAwareLink` pushes it and the URL owner swaps this
+ * viewer's picture in place, so the stack keeps its single entry.
+ *
+ * Every other INTERNAL link leaves the page: the stack is cleared and the
+ * navigation is pushed on the next tick (the close bookkeeping runs in the
+ * same flush and would otherwise cancel a synchronous push).
  *
  * Every other type keeps the stack intact: `TypeAwareLink`'s own handler
  * (which runs first) pushes the confirmation modal for external links —
@@ -529,6 +532,7 @@ function close(): void {
 function onRelatedLinkClick(): void {
   const link = relatedLink.value;
   if (!link || link.type !== "internal") return;
+  if (isSamePagePictureLink(link.href)) return;
   clear();
   nextTick(() => router.push(link.href));
 }

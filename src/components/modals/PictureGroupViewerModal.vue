@@ -43,6 +43,7 @@ import {
   useStackModal,
 } from "../../composables/modals/useModalStack";
 import { usePictureViewerModal } from "../../composables/modals/usePictureViewerModal";
+import { isSamePagePictureLink } from "../../composables/modals/usePictureViewerUrl";
 import { useQRCodeModal } from "../../composables/modals/useQRCodeModal";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
 import { preserveLangParam } from "../../core/utils";
@@ -427,11 +428,14 @@ function close(): void {
 }
 
 /**
- * Related-link click — only INTERNAL links dismiss the overlay: the
- * viewer is about to be replaced by its destination page, so the whole
- * stack is cleared and the navigation is deferred to the next tick (the
- * viewer-close URL cleanup (the URL owner rewrites `router.replace`), runs in the
- * same flush and would otherwise cancel a synchronous push).
+ * Related-link click — a same-page bare `?picId=` link is another lightbox,
+ * not another page: `TypeAwareLink` pushes it and the URL owner stacks the
+ * single viewer over this one, so Close still reveals the group.
+ *
+ * Every other INTERNAL link leaves the page: the stack is cleared and the
+ * navigation is deferred to the next tick (the URL cleanup that the stack
+ * change schedules runs in the same flush and would otherwise cancel a
+ * synchronous push).
  *
  * External / email / anchor links keep the stack intact:
  * `TypeAwareLink`'s own handler (which runs first) pushes the
@@ -441,6 +445,7 @@ function close(): void {
 function onRelatedLinkClick(): void {
   const link = relatedLink.value;
   if (!link || link.type !== "internal") return;
+  if (isSamePagePictureLink(link.href)) return;
   clear();
   nextTick(() => router.push(link.href));
 }

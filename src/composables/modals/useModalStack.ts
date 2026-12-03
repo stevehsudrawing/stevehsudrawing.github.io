@@ -11,6 +11,7 @@
  * Semantics:
  * - push(item) — open a modal on top of the current one
  * - pop()      — close the top modal, revealing the one below
+ * - replace()  — swap the last entry's props in place (same position)
  * - clear()    — dismiss all modals (backdrop click / Esc)
  *
  * Modal components use useStackModal(id) to obtain:
@@ -71,6 +72,8 @@ export function useModalStack(): {
   push: (item: ModalStackItem) => void;
   /** Pop the top modal (reveals the previous one, if any). */
   pop: () => void;
+  /** Swap the LAST entry with `id`'s props in place, keeping its position. */
+  replace: (id: ModalId, props: ModalStackItem["props"]) => boolean;
   /** Clear the whole stack (dismiss everything). */
   clear: () => void;
 } {
@@ -82,11 +85,39 @@ export function useModalStack(): {
     stack.value.pop();
   }
 
+  /**
+   * Replace the props of the LAST open modal with `id`.
+   *
+   * A new entry object is written, so `top` changes identity and every
+   * `useStackModal` watcher adopts the props exactly as after a push;
+   * mutating the old entry would leave those watchers silent.  The position
+   * is kept, so closing the modal still reveals whatever was beneath — a
+   * same-page swap, not a reopen.
+   *
+   * @param id - Stack id whose last entry is updated.
+   * @param props - The new props payload for that entry.
+   * @returns True when an entry was found and replaced.
+   */
+  function replace(id: ModalId, props: ModalStackItem["props"]): boolean {
+    // The last match, found by a backwards scan: the sibling modals stay
+    // one per id, so this is the entry the top-level watchers see.
+    let index = -1;
+    for (let i = stack.value.length - 1; i >= 0; i -= 1) {
+      if (stack.value[i].id === id) {
+        index = i;
+        break;
+      }
+    }
+    if (index < 0) return false;
+    stack.value[index] = { ...stack.value[index], props } as ModalStackItem;
+    return true;
+  }
+
   function clear(): void {
     stack.value = [];
   }
 
-  return { stack, top, push, pop, clear };
+  return { stack, top, push, pop, replace, clear };
 }
 
 /**
