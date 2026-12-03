@@ -144,11 +144,14 @@ const hintsVisible = computed(() =>
 // Per-picture display props (identity comes from the registry)
 // -------------------------------------------------------------------------
 
-/** Stage props for one picture — registry identity + stage display keys. */
+/**
+ * Stage props for one picture — registry identity + stage display keys.
+ *
+ * The registry ratio is deliberately absent: it sizes the SLIDE's box (see
+ * `slideRatio`), and the image fills that box, so passing it on would
+ * duplicate a decision made one level up.
+ */
 function picturePropsOf(pictureId: string): FeatureAwarePictureProps {
-  // `aspectRatio` is a card-layer loading placeholder — the viewer
-  // stage owns the displayed size (max-width: 72% + height: 100% +
-  // object-fit: contain), so an inline aspect-ratio must not leak in.
   const { aspectRatio: _ignored, ...rest } = resolvePicture(pictureId);
   return {
     ...rest,
@@ -158,6 +161,22 @@ function picturePropsOf(pictureId: string): FeatureAwarePictureProps {
     showAltButton: pictureId === current.value,
     previewable: false,
   } as FeatureAwarePictureProps;
+}
+
+/**
+ * Width-to-height ratio reserved for one slide's box.
+ *
+ * Swiper measures the slides when it mounts, before their images have
+ * decoded.  A slide whose width is `auto` measures zero at that moment and
+ * corrupts the loop maths (the initial slide maps onto the last picture), so
+ * the box reserves its width from the stage height and the registry ratio.
+ * A picture without a declared ratio is treated as square.
+ *
+ * @param pictureId - Registry id of the picture on the slide.
+ * @returns The ratio the slide's box reserves.
+ */
+function slideRatio(pictureId: string): number {
+  return resolvePicture(pictureId).aspectRatio ?? 1;
 }
 
 /** Enlarged poster props of the CURRENT picture (fallback branch). */
@@ -529,6 +548,7 @@ onBeforeUnmount(() => {
           v-for="pictureId in contents"
           :key="pictureId"
           class="picture-viewer-slide"
+          :style="{ aspectRatio: String(slideRatio(pictureId)) }"
         >
           <FeatureAwarePicture
             v-bind="picturePropsOf(pictureId)"
