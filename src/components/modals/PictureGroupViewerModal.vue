@@ -64,7 +64,7 @@ import ModalHeader from "../ui/ModalHeader.vue";
 // =========================================================================
 
 const { visible, props: stackProps } = useStackModal("picture-group-viewer");
-const { pop, clear, stack } = useModalStack();
+const { pop, clear, stack, replace } = useModalStack();
 const { openQRCodeModal } = useQRCodeModal();
 const { openPictureViewerModal } = usePictureViewerModal();
 const { isDragging, onPointerDown } = useDragState();
@@ -364,10 +364,25 @@ const shareUrl = computed(() => {
 // Actions
 // =========================================================================
 
-/** Sync the `?picGroupId=` / `?picId=` deep link with the current picture. */
+/**
+ * Sync the `?picGroupId=` / `?picId=` deep link AND the stack entry with the
+ * current picture.  The entry is the group's state: the nested single
+ * viewer's Close restores the group parameters from `currentId`, and a
+ * re-mounted Swiper starts from `index`, which is derived from it — so a
+ * navigation that only moved the URL would come back to the opening picture.
+ */
 function syncViewerParams(): void {
   const id = current.value;
   if (!id) return;
+  // Guarded: `replace` mints a new entry object (that is what wakes `top`),
+  // so a no-op write would churn the entry on every call.
+  if (stackProps.value?.currentId !== id) {
+    replace("picture-group-viewer", {
+      groupId: groupId.value,
+      contents: contents.value,
+      currentId: id,
+    });
+  }
   router.replace({
     query: preserveLangParam({
       ...route.query,
