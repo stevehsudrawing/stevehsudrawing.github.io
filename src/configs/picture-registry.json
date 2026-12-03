@@ -63,7 +63,7 @@
       "aspectRatio": 1,
       "relatedLink": {
         "type": "internal",
-        "href": "/gallery.html?picGroupId=sticker-collections&picId=sticker-collection-series-1-vol-1"
+        "href": "?picId=sticker-collection-series-1-vol-1"
       }
     }
   },
@@ -79,7 +79,7 @@
       "aspectRatio": 1,
       "relatedLink": {
         "type": "internal",
-        "href": "/gallery.html?picGroupId=sticker-collections&picId=sticker-collection-series-2-vol-2"
+        "href": "?picId=sticker-collection-series-2-vol-2"
       }
     }
   },

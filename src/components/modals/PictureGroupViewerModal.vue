@@ -4,7 +4,7 @@
   PictureViewerModal.vue).  Uses the standard BModal chrome (consistent
   with QRCodeModal): the header title shows the picture description; the
   footer has zoom (the single-viewer hand-off) / QR-share /
-  related-link / Back (conditional) / Close.  The dialog fills the
+  related-link / Close.  The dialog fills the
   whole viewport (shared `.full-bleed-dialog` rules in base.css —
   both axes, zero margin) and the stage stretches the Swiper /
   fallback image.
@@ -45,7 +45,7 @@ import {
 import { usePictureViewerModal } from "../../composables/modals/usePictureViewerModal";
 import { useQRCodeModal } from "../../composables/modals/useQRCodeModal";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
-import { normalizeInternalPath, preserveLangParam } from "../../core/utils";
+import { preserveLangParam } from "../../core/utils";
 import { isImageEdgeDark } from "../../platform/image-luminance";
 import type {
   FeatureAwarePictureProps,
@@ -327,31 +327,6 @@ const relatedLink = computed<TypeAwareLinkProps | null>(() =>
   current.value ? (resolvePicture(current.value).relatedLink ?? null) : null,
 );
 
-/**
- * Whether the viewer was entered via a cross-page navigation.  Vue Router
- * stores the previous entry's URL in `history.state.back`; comparing its
- * normalized path with the current page tells us whether a "Back" button
- * makes sense (returns to the original page) vs a plain Close (stay).
- *
- * `history.state` is NOT reactive — the computed re-evaluates whenever the
- * viewer (de)activates (`visible`), at which point `state.back` already
- * reflects the entry we were opened from.
- */
-const cameFromAnotherPage = computed(() => {
-  if (!visible.value) return false;
-  const back = history.state?.back;
-  if (typeof back !== "string" || !back) return false;
-  try {
-    const backPath = new URL(back, window.location.origin).pathname;
-    return (
-      normalizeInternalPath(backPath) !==
-      normalizeInternalPath(window.location.pathname)
-    );
-  } catch {
-    return false;
-  }
-});
-
 // -------------------------------------------------------------------------
 // QR share URL: canonical deep link of the current picture
 // -------------------------------------------------------------------------
@@ -430,14 +405,6 @@ function openSingleViewer(): void {
 /** Close the viewer: pop it and stay on the gallery page. */
 function close(): void {
   pop();
-}
-
-/**
- * Back: return to the page we came from (only reachable when the viewer
- * was entered via a cross-page navigation — see `cameFromAnotherPage`).
- */
-function goBack(): void {
-  router.back();
 }
 
 /**
@@ -714,15 +681,6 @@ onBeforeUnmount(() => {
           </TypeAwareLink>
         </TooltipTrigger>
         <div class="ms-auto">
-          <button
-            v-if="cameFromAnotherPage"
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            :aria-label="$t('text-back')"
-            @click="goBack()"
-          >
-            {{ $t("text-back") }}
-          </button>
           <button
             type="button"
             class="btn btn-outline-primary btn-no-border"
