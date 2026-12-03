@@ -247,7 +247,7 @@ const rows = computed<EventRow[]>(() =>
   <BModal
     v-model="visible"
     :title="title"
-    header-class="h5 modal-title"
+    header-class="h5 modal-title modal-header-meta"
     size="lg"
     no-header-close
     centered
@@ -255,7 +255,13 @@ const rows = computed<EventRow[]>(() =>
     @shown="onShown"
   >
     <template #header="{ id }">
-      <ModalHeader :id="id" :title="title" />
+      <ModalHeader :id="id" :title="title">
+        <template #meta>
+          <span class="text-body-secondary">
+            {{ $t("text-x-activities", [String(events.length)]) }}
+          </span>
+        </template>
+      </ModalHeader>
     </template>
     <ul class="list-unstyled mb-0 github-events-list">
       <li
@@ -292,9 +298,6 @@ const rows = computed<EventRow[]>(() =>
     </ul>
 
     <template #footer>
-      <span class="text-body-secondary small">
-        {{ $t("text-x-activities", [String(events.length)]) }}
-      </span>
       <TooltipTrigger :title="$t('text-refresh')">
         <button
           type="button"
