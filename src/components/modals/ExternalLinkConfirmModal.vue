@@ -95,11 +95,18 @@ function confirm(): void {
   pop();
 }
 
+/**
+ * Show the QR code for this URL.
+ *
+ * The QR opens directly on top of this confirmation.  `hideOpenLink` is
+ * set because the confirmation is right below it: the QR's Close pops
+ * back here, so an Open Link on the QR would stack a second confirmation.
+ */
 function showQR(): void {
   openQRCodeModal({
     url: url.value,
     icon: icon.value,
-    hideOpenLink: false,
+    hideOpenLink: true,
   });
 }
 </script>

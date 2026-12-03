@@ -325,15 +325,17 @@ async function copyImage(): Promise<void> {
 }
 
 /**
- * Open the external-link confirmation for the QR URL (forward push).
- * Mirrors the pre-stack behavior: Open Link always switches to
- * ExternalLinkConfirmModal, regardless of how this modal was opened.
+ * Open the confirmation for this QR's URL.
+ *
+ * The confirmation opens directly on top of this QR.  `hideQR` is set
+ * because the QR is right below it: the confirmation's Close pops back
+ * here, so a Show QR button on it would stack a second QR.
  */
 function openLink(): void {
   openExternalLinkConfirmModal({
     url: url.value,
     icon: icon.value,
-    hideQR: false,
+    hideQR: true,
   });
 }
 </script>
