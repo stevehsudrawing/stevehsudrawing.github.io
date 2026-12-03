@@ -22,7 +22,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import InlineSvg from "../ui/InlineSvg.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -345,13 +345,11 @@ function openLink(): void {
     v-model="visible"
     :title="$t('text-qr-code')"
     header-class="h5 modal-title"
-    title-tag="span"
     no-header-close
     centered
-    hide-footer
   >
-    <template #title>
-      <TruncatedTitle :text="$t('text-qr-code')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="$t('text-qr-code')" />
     </template>
     <div class="d-flex justify-content-center">
       <!-- ==== QR share card (exact DOM structure for html-to-image) ==== -->

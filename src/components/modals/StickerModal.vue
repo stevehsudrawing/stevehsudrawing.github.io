@@ -21,6 +21,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // Constants
@@ -112,15 +113,17 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
     v-model="visible"
     :title="STICKER_MODAL_TITLE"
     header-class="sticker-modal-header"
-    title-class="font-monospace"
-    title-tag="span"
     no-header-close
     centered
-    hide-footer
     @shown="onShown"
   >
-    <template #title>
-      {{ STICKER_MODAL_TITLE }}
+    <template #header="{ id }">
+      <ModalHeader
+        :id="id"
+        :title="STICKER_MODAL_TITLE"
+        :truncate="false"
+        class="font-monospace"
+      />
     </template>
     <div class="sticker-modal-body">
       <FeatureAwarePicture

@@ -32,7 +32,7 @@ import {
   setStoredOpenInNewTab,
 } from "../../platform/storage";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -140,7 +140,6 @@ function openResetWarning(): void {
     v-model="visible"
     :title="$t('text-settings')"
     header-class="h5 modal-title"
-    title-tag="span"
     no-header-close
     centered
     ok-only
@@ -149,8 +148,8 @@ function openResetWarning(): void {
     cancel-variant="outline-secondary"
     @shown="onShown"
   >
-    <template #title>
-      <TruncatedTitle :text="$t('text-settings')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="$t('text-settings')" />
     </template>
     <div class="d-flex flex-column gap-3">
       <!-- Language -->

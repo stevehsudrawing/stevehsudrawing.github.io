@@ -31,7 +31,7 @@ import type { IconName } from "../../types/icons";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -248,16 +248,14 @@ const rows = computed<EventRow[]>(() =>
     v-model="visible"
     :title="title"
     header-class="h5 modal-title"
-    title-tag="span"
     size="lg"
     no-header-close
     centered
-    hide-footer
     scrollable
     @shown="onShown"
   >
-    <template #title>
-      <TruncatedTitle :text="title" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="title" />
     </template>
     <ul class="list-unstyled mb-0 github-events-list">
       <li

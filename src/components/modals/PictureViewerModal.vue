@@ -40,7 +40,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -566,26 +566,24 @@ onBeforeUnmount(() => {
   <BModal
     v-model="visible"
     :title="title"
-    header-class="h5 modal-title picture-license-header"
-    title-tag="span"
+    header-class="h5 modal-title modal-header-meta"
     no-header-close
     dialog-class="full-bleed-dialog"
     @shown="onShown"
     @hidden="onHidden"
   >
     <template #header="{ id }">
-      <span :id="`${id}-label`" class="modal-title">
-        <TruncatedTitle :text="title" />
-      </span>
-      <div class="picture-license-link-wrapper">
-        <TypeAwareLink
-          v-if="licenseLink"
-          v-bind="licenseLink"
-          class="picture-license-link fw-normal"
-        >
-          {{ licenseLink.label }}
-        </TypeAwareLink>
-      </div>
+      <ModalHeader :id="id" :title="title">
+        <template #meta>
+          <TypeAwareLink
+            v-if="licenseLink"
+            v-bind="licenseLink"
+            class="picture-license-link fw-normal"
+          >
+            {{ licenseLink.label }}
+          </TypeAwareLink>
+        </template>
+      </ModalHeader>
     </template>
     <!-- ==== Single-image stage (pan / zoom) ==== -->
     <div

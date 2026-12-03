@@ -40,7 +40,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // Types
@@ -463,7 +463,6 @@ onBeforeUnmount(() => {
     v-model="visible"
     :title="t('text-skin-viewer-title')"
     header-class="h5 modal-title"
-    title-tag="span"
     size="lg"
     no-header-close
     centered
@@ -471,8 +470,8 @@ onBeforeUnmount(() => {
     @shown="onShown"
     @hidden="onHidden"
   >
-    <template #title>
-      <TruncatedTitle :text="t('text-skin-viewer-title')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="t('text-skin-viewer-title')" />
     </template>
 
     <!-- ==== Stage: square viewer + loading / error overlay ==== -->

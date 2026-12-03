@@ -29,7 +29,7 @@ import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import InlineSvg from "../ui/InlineSvg.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // Types
@@ -163,15 +163,14 @@ function openRefresh(): void {
     v-model="visible"
     :title="t('text-site-changelog')"
     header-class="h5 modal-title"
-    title-tag="span"
     size="lg"
     no-header-close
     centered
     scrollable
     @shown="handleShown"
   >
-    <template #title>
-      <TruncatedTitle :text="t('text-site-changelog')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="t('text-site-changelog')" />
     </template>
     <!-- ==== Loading / error / empty ==== -->
     <LoadingPlaceholder

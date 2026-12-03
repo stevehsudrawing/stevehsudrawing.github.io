@@ -326,8 +326,8 @@ h6,
   outline: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
 }
 
-/* Titles clamp to one line; the overflow logic and the tooltip live in
-   `TruncatedTitle`.  The direct-child selector matters — `header-class`
+/* Titles clamp to one line; `ModalHeader` owns the overflow logic, the
+   tooltip and the label.  The direct-child selector matters — `header-class`
    puts its classes on the header DIV, so a bare `.modal-title` rule
    would also hit the header. */
 .modal-header > .modal-title {
@@ -337,29 +337,29 @@ h6,
   text-overflow: ellipsis;
 }
 
-/* The picture lightboxes name the displayed picture's license at the
-   header's right edge; on a narrow dialog the name takes its own line under
-   the title instead of leaving the title a few characters.  Only those two
-   modals pass `picture-license-header` to `header-class`.
+/* The header's right edge: the picture lightboxes name the displayed
+   picture's license there and the events modal counts its entries, both
+   through `ModalHeader`'s `#meta` slot.  On a narrow dialog the item takes
+   its own line under the title instead of leaving the title a few characters.
 
-   The name is wrapped rather than styled on the anchor itself: under `md`
+   The item is wrapped rather than styled on the anchor itself: under `md`
    the wrapper takes the whole row, and an anchor that wide would underline
    on hover from anywhere in the row.  The anchor keeps its text width
    inside, so only the words trigger it.  `0.875rem` is the fine print's
    step — the title owns the header's size. */
-.picture-license-header {
+.modal-header-meta {
   flex-wrap: wrap;
   row-gap: 0.25rem;
 }
 
-.picture-license-header > .picture-license-link-wrapper {
+.modal-header-meta > .modal-header-meta-item {
   font-size: 0.875rem;
   line-height: inherit;
   margin-left: auto;
 }
 
 @media (max-width: 767.98px) {
-  .picture-license-header > .picture-license-link-wrapper {
+  .modal-header-meta > .modal-header-meta-item {
     flex-basis: 100%;
     margin-left: 0;
   }

@@ -23,7 +23,7 @@ import {
   setStoredLang,
   setStoredOpenInNewTab,
 } from "../../platform/storage";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -79,14 +79,12 @@ function resetAll(): void {
     v-model="visible"
     :title="$t('text-warning')"
     header-class="h5 modal-title"
-    title-tag="span"
     no-header-close
     centered
-    hide-footer
     @shown="onShown"
   >
-    <template #title>
-      <TruncatedTitle :text="$t('text-warning')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="$t('text-warning')" />
     </template>
     <p>
       {{ $t("text-warning-reset-description") }}

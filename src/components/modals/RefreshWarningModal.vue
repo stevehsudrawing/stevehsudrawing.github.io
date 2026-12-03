@@ -20,7 +20,7 @@ import { resolveLanguageAwareString } from "../../core/utils";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -103,14 +103,12 @@ async function confirmRefresh(): Promise<void> {
     v-model="visible"
     :title="$t('text-refresh-title')"
     header-class="h5 modal-title"
-    title-tag="span"
     no-header-close
     centered
-    hide-footer
     @shown="onShown"
   >
-    <template #title>
-      <TruncatedTitle :text="$t('text-refresh-title')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="$t('text-refresh-title')" />
     </template>
 
     <p class="mb-2">

@@ -25,7 +25,7 @@ import CopyButton from "../buttons/CopyButton.vue";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import TruncatedTitle from "../ui/TruncatedTitle.vue";
+import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
 // State
@@ -116,14 +116,12 @@ function showQR(): void {
     v-model="visible"
     :title="$t('text-external-link')"
     header-class="h5 modal-title"
-    title-tag="span"
     no-header-close
     centered
-    hide-footer
     @shown="onShown"
   >
-    <template #title>
-      <TruncatedTitle :text="$t('text-external-link')" />
+    <template #header="{ id }">
+      <ModalHeader :id="id" :title="$t('text-external-link')" />
     </template>
     <p class="mb-2">
       {{ $t("text-you-are-about-to-leave") }}
