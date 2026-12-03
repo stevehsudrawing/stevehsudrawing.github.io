@@ -230,6 +230,28 @@ export function filterEventsByOther(events: GithubEvent[]): GithubEvent[] {
  * const { events, stats, isLoading } = useGithubActivity();
  * // stats.value → [{ eventType: "PushEvent", count: 20, percentage: 67 }, ...]
  */
+/**
+ * Parse a `YYYY-MM-DD` day key into that day's local midnight.
+ *
+ * @param day - The key, as GitHub reports it (a UTC date).
+ * @returns A date at 00:00 in the visitor's zone.
+ */
+function toLocalMidnight(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
+}
+
+/**
+ * Format a date as a `YYYY-MM-DD` day key from its local fields.
+ *
+ * @param date - Any date.
+ * @returns The key `toLocalMidnight` parses back.
+ */
+function toDayKey(date: Date): string {
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function useGithubActivity(): {
   /** Events of the last 30 days — the raw feed trimmed to the
    *  rolling window, or null if not yet fetched. */
@@ -304,20 +326,26 @@ export function useGithubActivity(): {
     if (keys.length === 0) return [];
 
     // Build the full date range so days with zero events are
-    // represented as { x, y: 0 } — Chart.js then dips to 0 instead
-    // of connecting across the gap.
-    const first = new Date(keys[0] + "T00:00:00Z");
-    const last = new Date(keys[keys.length - 1] + "T00:00:00Z");
+    // represented as { day, x, y: 0 } — Chart.js then dips to 0
+    // instead of connecting across the gap. Each point sits at its
+    // day's LOCAL midnight: the time scale rounds ticks to local
+    // midnights and formats both the tick and the tooltip in local
+    // time, so a UTC stamp would draw every point beside its label.
+    const first = toLocalMidnight(keys[0]);
+    const last = toLocalMidnight(keys[keys.length - 1]);
 
     const result: DailyStat[] = [];
     const cursor = new Date(first);
     while (cursor <= last) {
-      const dayStr = cursor.toISOString().slice(0, 10);
+      const day = toDayKey(cursor);
       result.push({
+        day,
         x: cursor.getTime(),
-        y: map[dayStr] || 0,
+        y: map[day] || 0,
       });
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
+      // Local date arithmetic: a DST day is 23 or 25 hours long, and
+      // every point must stay on a local midnight.
+      cursor.setDate(cursor.getDate() + 1);
     }
 
     return result;

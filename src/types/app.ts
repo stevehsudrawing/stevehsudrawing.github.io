@@ -518,7 +518,9 @@ export interface ActivityStat {
 
 /** Daily event count data point for Chart.js time-series line chart. */
 export interface DailyStat {
-  /** UTC midnight as a millisecond timestamp. */
+  /** The UTC day the events belong to, as `YYYY-MM-DD`. */
+  day: string;
+  /** That day's local midnight as a millisecond timestamp. */
   x: number;
   /** Number of events on that day. */
   y: number;

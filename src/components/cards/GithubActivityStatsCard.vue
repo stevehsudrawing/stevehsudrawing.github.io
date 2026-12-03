@@ -155,11 +155,10 @@ function openEventsForBar(index: number): void {
   });
 }
 
-/** Line-mode click: open the events modal for the clicked UTC day. */
+/** Line-mode click: open the events modal for the clicked day. */
 function openEventsForLine(index: number): void {
-  const ts = dailyStats.value[index]?.x;
-  if (ts === undefined) return;
-  const day = new Date(ts).toISOString().slice(0, 10);
+  const day = dailyStats.value[index]?.day;
+  if (day === undefined) return;
   if (filterEventsByDay(events.value ?? [], day).length === 0) return;
   openGithubEventsModal({ title: day, filter: { kind: "day", day } });
 }
