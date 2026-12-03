@@ -122,8 +122,8 @@ function onClick(e: MouseEvent): void {
 
 <style scoped>
 .link-indicator {
-  font-size: 0.6rem;
-  vertical-align: top;
-  transform: translateX(-0.1rem);
+  font-size: 0.6em;
+  vertical-align: text-top;
+  transform: translateX(-0.1em);
 }
 </style>

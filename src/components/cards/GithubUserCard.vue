@@ -4,18 +4,19 @@
 
   Variants:
   - "full"  : portrait card with avatar, bio, stats, and link (for About / Index hero).
-  - "compact": inline bar with avatar, stats, and link (for Softwares section).
+  - "compact": two-line bar with the avatar, the name and handle, one
+    statistics line, and a link to the full card (for Softwares section).
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
 import { useGithubProfile } from "../../composables/github/useGithubProfile";
 import { useRefreshWarningModal } from "../../composables/modals/useRefreshWarningModal";
+import { TypeAwareImageProps } from "../../types/app.ts";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import InlineSvg from "../ui/InlineSvg.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
 
 // =========================================================================
@@ -49,6 +50,18 @@ const {
   api,
 } = useGithubProfile();
 const { openRefreshWarningModal } = useRefreshWarningModal();
+
+const githubIcon = computed(
+  () =>
+    ({
+      type: "colored-img",
+      imgProps: {
+        src: "/images/webp/icons/github.webp",
+        colorVar: "bs-body-color",
+        alt: t("text-github"),
+      },
+    }) satisfies TypeAwareImageProps,
+);
 
 // ---- Derived ----
 
@@ -97,60 +110,58 @@ function openRefresh(): void {
     <div class="card-body d-flex flex-column">
       <!-- Data loaded -->
       <template v-if="hasData">
-        <div class="d-flex flex-row flex-wrap gap-3">
-          <div class="flex-grow-1">
-            <div class="d-flex align-items-center mb-3">
-              <FeatureAwarePicture
-                class="github-avatar rounded-circle me-3 no-copy"
-                :src="profile!.avatar_url"
-                :alt="profile!.name ?? profile!.login"
-                :width="64"
-                :height="64"
-                loading="lazy"
-              />
-              <div>
-                <h3 v-if="profile!.name" class="h5 mb-0">
-                  {{ profile!.name }}
-                </h3>
-                <span class="text-body-secondary">{{ handle }}</span>
-              </div>
-            </div>
-            <p v-if="profile!.bio" class="card-text">{{ profile!.bio }}</p>
-            <p class="card-text text-body-secondary small">
-              {{ statsText }}
-            </p>
-          </div>
-          <div class="btn-group">
-            <TypeAwareLink
-              class="btn btn-outline-secondary btn-sm"
-              no-underline
-              type="external"
-              :href="profile!.html_url"
-              :icon="{
-                type: 'picture',
-                imgProps: {
-                  src: '/images/webp/icons/github.webp',
-                  alt: $t('text-github'),
-                },
-              }"
-            >
-              <InlineSvg
-                src="/images/svg/icons/github.svg"
-                class="github-mark"
-              />
-              <span>{{ $t("text-view-profile") }}</span>
-            </TypeAwareLink>
-            <TooltipTrigger :title="$t('text-refresh')" teleport>
-              <button
-                type="button"
-                class="btn btn-same-padding btn-outline-secondary btn-sm"
-                :aria-label="$t('text-refresh')"
-                :disabled="isLoading"
-                @click="openRefresh"
+        <!-- Avatar row, then bio and stats -->
+        <div class="d-flex flex-column gap-2">
+          <!-- Avatar + (Name + Handle) + Refresh button -->
+          <div class="d-flex flex-grow-1 flex-row gap-2">
+            <!-- Avatar -->
+            <FeatureAwarePicture
+              class="github-avatar no-copy"
+              :src="profile!.avatar_url"
+              :alt="profile!.name ?? profile!.login"
+              :width="48"
+              :height="48"
+              loading="lazy"
+            />
+
+            <!-- Name + Handle -->
+            <div class="flex-grow-1">
+              <h3 v-if="profile!.name" class="h5 mb-0">
+                {{ profile!.name }}
+              </h3>
+              <TypeAwareLink
+                class="link link-secondary small"
+                no-underline
+                type="external"
+                :href="profile!.html_url"
+                :icon="githubIcon"
               >
-                <MaterialSymbol name="refresh" />
-              </button>
-            </TooltipTrigger>
+                {{ handle }}
+              </TypeAwareLink>
+            </div>
+
+            <!-- Refresh button -->
+            <div>
+              <TooltipTrigger :title="$t('text-refresh')" teleport>
+                <button
+                  type="button"
+                  class="btn btn-same-padding btn-outline-secondary btn-sm"
+                  :aria-label="$t('text-refresh')"
+                  :disabled="isLoading"
+                  @click="openRefresh"
+                >
+                  <MaterialSymbol name="refresh" />
+                </button>
+              </TooltipTrigger>
+            </div>
+          </div>
+
+          <!-- Bio -->
+          <div v-if="profile!.bio" class="card-text">{{ profile!.bio }}</div>
+
+          <!-- Stats -->
+          <div class="flex-grow-1 card-text text-body-secondary small">
+            {{ statsText }}
           </div>
         </div>
       </template>
@@ -179,55 +190,35 @@ function openRefresh(): void {
   <!-- ==== Compact variant ==== -->
   <template v-else>
     <template v-if="hasData">
-      <div class="github-user-bar d-flex align-items-center gap-3 py-3">
+      <div class="github-user-bar d-flex align-items-center gap-2 py-3">
         <FeatureAwarePicture
-          class="github-avatar rounded-circle no-copy"
+          class="github-avatar no-copy"
           :src="profile!.avatar_url"
           :alt="profile!.name ?? profile!.login"
-          :width="40"
-          :height="40"
+          :width="45"
+          :height="45"
           loading="lazy"
         />
         <div class="flex-grow-1 d-flex flex-wrap gap-2">
           <div class="flex-grow-1">
-            <strong v-if="profile!.name">{{ profile!.name }}</strong>
-            <span class="text-body-secondary ms-1">{{ handle }}</span>
-            <br />
-            <span class="text-body-secondary small">{{ statsText }}</span>
-          </div>
-          <div class="my-auto">
-            <div class="btn-group">
+            <div>
+              <strong v-if="profile!.name">{{ profile!.name }}</strong>
               <TypeAwareLink
-                class="btn btn-outline-secondary btn-sm flex-shrink-0"
+                class="link link-secondary ms-1 small"
                 no-underline
                 type="external"
                 :href="profile!.html_url"
-                :icon="{
-                  type: 'colored-img',
-                  imgProps: {
-                    src: '/images/webp/icons/github.webp',
-                    colorVar: 'bs-body-color',
-                    alt: $t('text-github'),
-                  },
-                }"
-              >
-                <InlineSvg
-                  src="/images/svg/icons/github.svg"
-                  class="github-mark"
-                />
-                <span>{{ $t("text-view-profile") }}</span>
+                :icon="githubIcon"
+                >{{ handle }}
               </TypeAwareLink>
-              <TooltipTrigger :title="$t('text-refresh')" teleport>
-                <button
-                  type="button"
-                  class="btn btn-same-padding btn-outline-secondary btn-sm"
-                  :aria-label="$t('text-refresh')"
-                  :disabled="isLoading"
-                  @click="openRefresh"
-                >
-                  <MaterialSymbol name="refresh" />
-                </button>
-              </TooltipTrigger>
+            </div>
+            <div class="small">
+              <span class="text-body-secondary">{{ statsText }}</span>
+            </div>
+          </div>
+          <div class="my-auto">
+            <!-- The only action here: go to the full card on the Softwares page. -->
+            <div class="btn-group">
               <TooltipTrigger :title="$t('text-more-information')" teleport>
                 <TypeAwareLink
                   class="btn btn-same-padding btn-outline-secondary btn-sm"
@@ -266,14 +257,6 @@ function openRefresh(): void {
 </template>
 
 <style scoped>
-/* ---- GitHub brand mark (InlineSvg) ---- */
-
-.github-mark :deep(svg) {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-}
-
 /* ---- Avatar ---- */
 
 .github-avatar {

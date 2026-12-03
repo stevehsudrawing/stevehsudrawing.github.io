@@ -208,7 +208,8 @@ function createBarChart(
   canvas: HTMLCanvasElement,
   data: ActivityStat[],
 ): Chart {
-  const primary = cssVar("shlh-primary-text", "#1780a0");
+  const primary = cssVar("bs-primary", "#1780a0");
+  const hoverColor = cssVar("bs-link-hover-color", "#1780a0");
   const textColor = cssVar("bs-body-color", "#222");
   const gridColor = cssVar("bs-border-color", "#e2e2e2");
 
@@ -220,6 +221,7 @@ function createBarChart(
         {
           data: data.map((s) => s.count),
           backgroundColor: primary,
+          hoverBackgroundColor: hoverColor,
           borderRadius: 0,
           borderWidth: 0,
         },
@@ -269,8 +271,8 @@ function createBarChart(
 
 /** Build a Chart.js line chart (time-series, daily frequency). */
 function createLineChart(canvas: HTMLCanvasElement, data: DailyStat[]): Chart {
-  const primary = cssVar("shlh-primary-text", "#1780a0");
-  const primaryRgb = cssVar("shlh-primary-text-rgb", "23, 128, 160");
+  const primary = cssVar("bs-primary", "#1780a0");
+  const primaryRgb = cssVar("bs-primary-rgb", "23, 128, 160");
   const gridColor = cssVar("bs-border-color", "#e2e2e2");
   const textColor = cssVar("bs-body-color", "#222");
 
@@ -310,7 +312,7 @@ function createLineChart(canvas: HTMLCanvasElement, data: DailyStat[]): Chart {
             tooltipFormat: LONG_DATE_FORMATS[locale.value],
           },
           ticks: { color: textColor, maxTicksLimit: 8 },
-          grid: { display: false },
+          grid: { color: gridColor },
           border: { color: gridColor },
         },
         y: {
@@ -372,11 +374,10 @@ function labelFor(eventType: string): string {
 
 <template>
   <div class="card github-activity-stats-card h-100">
-    <div class="card-body d-flex flex-column">
-      <!-- ==== Heading + toggle buttons ==== -->
-      <div
-        class="d-flex flex-wrap justify-content-between align-items-center pb-2"
-      >
+    <div class="card-body d-flex flex-column gap-2">
+      <!-- ==== Heading + Buttons ==== -->
+      <div class="d-flex flex-wrap justify-content-between">
+        <!-- Heading -->
         <div class="me-2">
           <h3 class="h5 card-title mb-0">{{ headingText }}</h3>
           <span class="text-body-secondary small">{{
@@ -384,9 +385,10 @@ function labelFor(eventType: string): string {
           }}</span>
         </div>
 
+        <!-- Buttons -->
         <div>
           <!-- Toggle buttons -->
-          <div class="btn-group btn-group-sm my-2" role="group">
+          <div class="btn-group btn-group-sm" role="group">
             <TooltipTrigger :title="$t('text-bar-chart')">
               <button
                 type="button"
@@ -408,10 +410,12 @@ function labelFor(eventType: string): string {
               </button>
             </TooltipTrigger>
           </div>
+
+          <!-- Refresh button -->
           <TooltipTrigger :title="$t('text-refresh')">
             <button
               type="button"
-              class="btn btn-sm btn-outline-secondary btn-same-padding my-2 ms-2"
+              class="btn btn-sm btn-outline-secondary btn-same-padding ms-2"
               :aria-label="$t('text-refresh')"
               :disabled="isLoading"
               @click="openRefresh"
@@ -482,7 +486,7 @@ function labelFor(eventType: string): string {
   display: flex;
   gap: 0.5rem;
   flex: 1;
-  min-height: 0;
+  min-height: 5rem;
 }
 
 .chart-labels-col {
