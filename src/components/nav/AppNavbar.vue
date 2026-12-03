@@ -197,12 +197,13 @@ defineExpose({
           id="navbar-brand-logo-slide"
           :inert="breakpoint === 'mobile' && brandProgress >= 0.5"
           :style="
-            breakpoint === 'mobile'
-              ? { transform: `translateY(-${brandProgress * 100}%)` }
-              : {}
+            breakpoint === 'mobile' && {
+              transform: `translateY(-${brandProgress * 100}%)`,
+            }
           "
         >
           <TypeAwareLink
+            class="navbar-brand-logo"
             type="internal"
             href="/index.html"
             :aria-label="$t('text-homepage-of-steve-hsu-s-link-hub')"
@@ -220,15 +221,18 @@ defineExpose({
           id="navbar-brand-page-slide"
           :inert="breakpoint === 'mobile' && brandProgress < 0.5"
           :style="
-            breakpoint === 'mobile'
-              ? {
-                  display: 'flex',
-                  transform: `translateY(${(1 - brandProgress) * 100}%)`,
-                }
-              : {}
+            breakpoint === 'mobile' && {
+              display: 'flex',
+              transform: `translateY(${(1 - brandProgress) * 100}%)`,
+            }
           "
         >
-          <TypeAwareLink href="#page-content" type="anchor" hide-indicator>
+          <TypeAwareLink
+            class="link-body-emphasis"
+            href="#page-content"
+            type="anchor"
+            hide-indicator
+          >
             <span class="navbar-brand-text">{{ pageName }}</span>
           </TypeAwareLink>
         </div>
@@ -319,7 +323,7 @@ defineExpose({
             :aria-label="$t('text-settings')"
             @click.prevent="openSettingsModal()"
           >
-            <MaterialSymbol name="settings" />
+            <MaterialSymbol name="settings" fill />
           </a>
         </li>
       </ul>
@@ -428,14 +432,15 @@ defineExpose({
   justify-content: flex-start;
 }
 
-/* Both brand links draw one block instead of a link: the outline is its
-   padding, and the block answers every way of reaching the link. */
-#navbar-brand-logo-slide a,
-#navbar-brand-page-slide a {
+#navbar-brand-logo-slide .navbar-brand-logo {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
   outline: 0.2rem solid transparent;
+  /* The 2 px outline paints outside this box, so the box sits 3.2 px right of
+     the content rail to keep the outline off the page edge; the page-name
+     anchor has no outline and stays on the rail. */
+  margin-left: 0.2rem;
   outline-offset: 0;
   transition:
     color var(--shlh-duration-fast) linear,
@@ -443,32 +448,20 @@ defineExpose({
     outline-color var(--shlh-duration-fast) linear;
 }
 
-/* The brand block inverts on the accent fill — the page over the theme's fill
-   step — so it reads like the framework's own filled button. Focus and press
-   are the same block, so no ring is drawn on top of it. */
-#navbar-brand-logo-slide a:hover,
-#navbar-brand-logo-slide a:focus-visible,
-#navbar-brand-logo-slide a:active,
-#navbar-brand-page-slide a:hover,
-#navbar-brand-page-slide a:focus-visible,
-#navbar-brand-page-slide a:active {
+#navbar-brand-logo-slide .navbar-brand-logo:hover,
+#navbar-brand-logo-slide .navbar-brand-logo:focus-visible,
+#navbar-brand-logo-slide .navbar-brand-logo:active {
   color: var(--shlh-primary-contrast);
   background-color: var(--bs-primary);
   outline-color: var(--bs-primary);
 }
 
-/* The sweeping `.link::after` underline never applies to the brand block. */
-#navbar-brand-logo-slide a::after,
-#navbar-brand-page-slide a::after {
+#navbar-brand-logo-slide .navbar-brand-logo::after {
   content: none;
 }
 
 #navbar-brand-page-slide {
   display: none;
-}
-
-#navbar-brand-page-slide a {
-  color: var(--bs-body-color);
 }
 
 #navbar-content {
@@ -478,6 +471,7 @@ defineExpose({
 .navbar-brand-text {
   font-size: 1rem;
   font-weight: calc(var(--bs-body-font-weight) + 100);
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -488,14 +482,9 @@ defineExpose({
     justify-content: flex-start;
   }
 
-  /* The container is the window the two slides swap through, so it clips. The
-     inline padding mirrors the block's outline width, so the outline stays
-     inside that window. In the flow it sits on the row's start, which is the
-     content's left rail. */
   #navbar-brand-container {
     display: grid;
     margin: 0;
-    padding-inline: 0.2rem;
     overflow: hidden;
   }
 
@@ -511,7 +500,7 @@ defineExpose({
   }
 
   .navbar-toggler {
-    margin-left: 0.375rem;
+    margin-left: 0.5rem;
     padding-top: 8px;
     padding-bottom: 8px;
     padding-left: 0;
@@ -555,10 +544,18 @@ defineExpose({
 
   .navbar .navbar-nav.flex-grow-1 .nav-item {
     flex: 0 0 auto;
+    display: flex;
+    align-items: center;
   }
 
+  /* The link, not the item, owns the horizontal padding: its box (the hit area
+     and the focus ring) then covers the text plus the padding, while the bar's
+     spacing stays exactly where that padding puts it. */
   .navbar .navbar-nav.flex-grow-1 .nav-link {
     white-space: nowrap;
+    line-height: 1;
+    padding-left: var(--bs-navbar-nav-link-padding-x);
+    padding-right: var(--bs-navbar-nav-link-padding-x);
   }
 
   .navbar .navbar-nav:not(.flex-grow-1) {
@@ -588,17 +585,13 @@ defineExpose({
    drops the fill, so a resting block would wear a frame that focus could not
    change. The frame is attached to the three states instead. */
 @media (forced-colors: active) {
-  #navbar-brand-logo-slide a,
-  #navbar-brand-page-slide a {
+  #navbar-brand-logo-slide .navbar-brand-logo {
     outline-style: none;
   }
 
-  #navbar-brand-logo-slide a:hover,
-  #navbar-brand-logo-slide a:focus-visible,
-  #navbar-brand-logo-slide a:active,
-  #navbar-brand-page-slide a:hover,
-  #navbar-brand-page-slide a:focus-visible,
-  #navbar-brand-page-slide a:active {
+  #navbar-brand-logo-slide .navbar-brand-logo:hover,
+  #navbar-brand-logo-slide .navbar-brand-logo:focus-visible,
+  #navbar-brand-logo-slide .navbar-brand-logo:active {
     outline-style: solid;
   }
 }

@@ -116,7 +116,12 @@ function onClick(e: MouseEvent): void {
       name="format_paragraph"
       class="link-indicator"
     />
-    <MaterialSymbol v-if="showEmailIcon" name="mail" class="link-indicator" />
+    <MaterialSymbol
+      v-if="showEmailIcon"
+      name="mail"
+      class="link-indicator"
+      fill
+    />
   </a>
 </template>
 

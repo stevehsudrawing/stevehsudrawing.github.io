@@ -51,9 +51,9 @@ const hasCards = computed(() => props.group.contents.length > 0);
     />
 
     <!-- Group description -->
-    <p v-if="descNodes.length" class="card-text">
+    <div v-if="descNodes.length" class="mb-3">
       <HastFragment :nodes="descNodes" />
-    </p>
+    </div>
 
     <!-- Cards grid -->
     <div v-if="hasCards" class="cards-grid-wrapper">

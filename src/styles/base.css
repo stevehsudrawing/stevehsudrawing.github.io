@@ -210,14 +210,20 @@ code {
 /* --- Base --- */
 
 :root {
+  /* Radii reset */
   --bs-border-radius: 0;
   --bs-border-radius-sm: 0;
   --bs-border-radius-lg: 0;
   --bs-border-radius-xl: 0;
   --bs-border-radius-xxl: 0;
   --bs-border-radius-2xl: 0;
+
+  /* Focus ring reset */
   --bs-focus-ring-width: 2px;
   --bs-focus-ring-opacity: 1;
+
+  /* Typography */
+  --bs-body-line-height: 1.6;
 }
 
 .fade {
@@ -232,6 +238,12 @@ code {
     opacity var(--shlh-duration-base) linear,
     background-color var(--shlh-duration-base) linear,
     backdrop-filter var(--shlh-duration-base) linear;
+}
+
+/* --- Containers --- */
+
+.container {
+  --bs-gutter-x: 2rem;
 }
 
 /* --- Heading Reset --- */
@@ -435,11 +447,14 @@ h6,
    what keeps the row inside the viewport on a phone. A wider gutter would hang
    the row past both, so only the row gap is ours. */
 .cards-grid-wrapper {
-  margin-top: 1.25rem;
+  margin-top: var(--shlh-space-md);
 }
 
+/* Only the row gap is ours: the column gutter has to equal `.container`'s,
+   whose negative row margin it cancels, so the grid inherits that width and
+   keeps the rows tighter than the columns on purpose. */
 .cards-grid {
-  --bs-gutter-y: 1.25rem;
+  --bs-gutter-y: var(--shlh-space-md);
 }
 
 /* --- Tooltip --- */

@@ -10,6 +10,7 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
+import { useBreakpoint } from "../../composables/core/useBreakpoint.ts";
 import { getPageNavLinks } from "../../core/page-chain";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
@@ -27,11 +28,15 @@ const props = defineProps<{
 // State
 // =========================================================================
 
+const breakpoint = useBreakpoint();
 const nav = computed(() => getPageNavLinks(props.pageName));
 </script>
 
 <template>
-  <div class="container mt-4 d-flex justify-content-between">
+  <div
+    v-if="breakpoint === 'mobile'"
+    class="container d-flex justify-content-between mt-3"
+  >
     <!-- Previous (left) or spacer -->
     <TypeAwareLink
       v-if="nav.prev"

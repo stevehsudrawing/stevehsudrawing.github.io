@@ -55,45 +55,50 @@ const { openChangelogModal } = useChangelogModal();
         </div>
 
         <!-- ==== Issue + Changelog + Share ==== -->
-        <div class="ms-auto d-flex align-items-center">
-          <TooltipTrigger :title="$t('text-report-an-issue')">
-            <TypeAwareLink
-              class="text-decoration-none me-2"
-              type="external"
-              :href="`https://github.com/${GITHUB_REPO}/issues`"
-              no-qr-code
-              hide-indicator
-              no-underline
-              :aria-label="$t('text-report-an-issue')"
+        <div class="ms-auto d-flex gap-2 align-items-center">
+          <div>
+            <TooltipTrigger :title="$t('text-report-an-issue')">
+              <TypeAwareLink
+                class="text-decoration-none"
+                type="external"
+                :href="`https://github.com/${GITHUB_REPO}/issues`"
+                no-qr-code
+                hide-indicator
+                no-underline
+                :aria-label="$t('text-report-an-issue')"
+              >
+                <MaterialSymbol name="sms_failed" />
+              </TypeAwareLink>
+            </TooltipTrigger>
+          </div>
+          <div>
+            <TooltipTrigger :title="$t('text-changelog')">
+              <a
+                role="button"
+                class="text-decoration-none"
+                :aria-label="$t('text-changelog')"
+                @click="openChangelogModal()"
+              >
+                <MaterialSymbol name="history" />
+              </a>
+            </TooltipTrigger>
+          </div>
+          <div>
+            <QRCodeButton
+              :url="BASE_URL"
+              :icon="{
+                type: 'colored-img',
+                imgProps: {
+                  src: '/images/webp/icons/steve-hsu.webp',
+                  colorVar: 'bs-primary',
+                  alt: $t('text-steve-hsu-s-link-hub'),
+                },
+              }"
+              hide-open-link
             >
-              <MaterialSymbol name="sms_failed" />
-            </TypeAwareLink>
-          </TooltipTrigger>
-          <TooltipTrigger :title="$t('text-changelog')">
-            <a
-              role="button"
-              class="text-decoration-none me-2"
-              :aria-label="$t('text-changelog')"
-              @click="openChangelogModal()"
-            >
-              <MaterialSymbol name="history" />
-            </a>
-          </TooltipTrigger>
-          <QRCodeButton
-            class="me-2"
-            :url="BASE_URL"
-            :icon="{
-              type: 'colored-img',
-              imgProps: {
-                src: '/images/webp/icons/steve-hsu.webp',
-                colorVar: 'bs-primary',
-                alt: $t('text-steve-hsu-s-link-hub'),
-              },
-            }"
-            hide-open-link
-          >
-            <MaterialSymbol name="share" fill />
-          </QRCodeButton>
+              <MaterialSymbol name="share" fill />
+            </QRCodeButton>
+          </div>
         </div>
       </div>
     </div>

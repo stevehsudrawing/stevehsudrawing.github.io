@@ -25,6 +25,7 @@ import { ARTICLES_CHARACTER_STORY } from "../configs/sub-sites";
 const { locale } = useI18n();
 const { pictureProps } = usePictureRegistry();
 const { groups, pagePath } = useLinkCards(ref("about"));
+
 /** The character-story article lives on the articles sub-site (per language). */
 const characterStoryHref = computed(
   () => ARTICLES_CHARACTER_STORY[locale.value],
@@ -60,41 +61,41 @@ const characterStoryHref = computed(
       />
       <table class="table-borderless">
         <tbody>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">🌐</th>
             <td>中文 / English</td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">🗣</th>
             <td>
               <span>{{ $t("text-profile-1") }}</span>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">👤</th>
             <td>
               <span>{{ $t("text-profile-2") }}</span>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">🖌</th>
             <td>
               <span>{{ $t("text-profile-3") }}</span>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">💾</th>
             <td>
               <span>{{ $t("text-profile-4") }}</span>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">🤔</th>
             <td>
               <span>{{ $t("text-profile-5") }}</span>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">🎨</th>
             <td>
               <span>{{ $t("text-profile-6") }}</span>
@@ -109,7 +110,7 @@ const characterStoryHref = computed(
               </CopyButton>
             </td>
           </tr>
-          <tr class="pb-1">
+          <tr>
             <th scope="row" class="pe-2 align-top">👾</th>
             <td>
               <span v-html="$t('html-profile-7')"></span>

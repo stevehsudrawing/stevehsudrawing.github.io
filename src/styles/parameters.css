@@ -9,6 +9,7 @@
 
    Families:
    - --shlh-header-height      The navbar's height, without the inset
+   - --shlh-space-*            The three spacing steps (xs / sm / md)
    - --shlh-backdrop-filter-*  What a translucent surface does behind it
                                (sm / sm-glass / md)
    - --shlh-content-filter-*   A blur of the element's own content (sm)
@@ -24,6 +25,12 @@
 :root {
   /* Layout */
   --shlh-header-height: 64px;
+
+  /* Spacing - the three steps the page composition uses. A step is added when
+     a caller needs it, not in anticipation. */
+  --shlh-space-xs: 0.5rem;
+  --shlh-space-sm: 0.75rem;
+  --shlh-space-md: 1.5rem;
 
   /* Backdrop filters - what a translucent surface does to what is behind it */
   --shlh-backdrop-filter-sm: blur(0.5rem);

@@ -67,11 +67,13 @@ const isDesktop = computed(
     >
       <div class="hero-text">
         <component :is="headingTag ?? 'h1'" class="h1">{{ title }}</component>
-        <div v-if="description" class="py-2">
+        <div v-if="description">
           {{ description }}
         </div>
         <!-- Extra content (LinkButtonGroup, GitHub link, etc.) -->
-        <slot />
+        <div>
+          <slot />
+        </div>
       </div>
       <div
         class="hero-img-wrapper"
@@ -95,6 +97,12 @@ const isDesktop = computed(
 .hero-layout--wide {
   flex-direction: row;
   align-items: center;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shlh-space-xs);
 }
 
 .hero-layout--wide .hero-text {

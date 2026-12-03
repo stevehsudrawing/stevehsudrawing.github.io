@@ -113,7 +113,7 @@ function openRefresh(): void {
         <!-- Avatar row, then bio and stats -->
         <div class="d-flex flex-column gap-2">
           <!-- Avatar + (Name + Handle) + Refresh button -->
-          <div class="d-flex flex-grow-1 flex-row gap-2">
+          <div class="d-flex flex-grow-1 flex-row gap-3 mb-1">
             <!-- Avatar -->
             <FeatureAwarePicture
               class="github-avatar no-copy"
@@ -190,7 +190,7 @@ function openRefresh(): void {
   <!-- ==== Compact variant ==== -->
   <template v-else>
     <template v-if="hasData">
-      <div class="github-user-bar d-flex align-items-center gap-2 py-3">
+      <div class="github-user-bar d-flex align-items-center gap-3 py-3">
         <FeatureAwarePicture
           class="github-avatar no-copy"
           :src="profile!.avatar_url"

@@ -5,10 +5,14 @@
  * The breakpoint is derived from `window.innerWidth` against Bootstrap's
  * `md` (768 px), `xl` (1200 px), and `xxl` (1400 px) thresholds:
  *
- *   ≤ 768 px   →  "mobile"
+ *   < 768 px   →  "mobile"
  *   ≤ 1200 px  →  "tablet"
  *   ≤ 1400 px  →  "desktop"
  *   > 1400 px  →  "wide-desktop"
+ *
+ * The mobile edge is `<` rather than `≤` because Bootstrap's `expand-md` starts
+ * its desktop rules at 768: at exactly 768 the bar has no toggler, so calling
+ * it mobile would leave the page with no way to open the navigation.
  *
  * Uses a **module-level singleton** pattern: the resize listener is
  * registered once (on first call) and torn down when the last consumer
@@ -68,7 +72,7 @@ function removeResizeListener(): void {
 function computeBreakpoint(): Breakpoint {
   if (typeof window === "undefined") return "desktop";
   const w = window.innerWidth;
-  if (w <= 768) return "mobile";
+  if (w < 768) return "mobile";
   if (w <= 1200) return "tablet";
   if (w <= 1400) return "desktop";
   return "wide-desktop";

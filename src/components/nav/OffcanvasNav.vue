@@ -79,6 +79,27 @@ watch(
   background-color: var(--bs-tertiary-bg);
 }
 
+.offcanvas-header {
+  height: var(--shlh-header-height);
+}
+
+/* The framework always renders the panel's label as `.offcanvas-title` and
+   points `aria-labelledby` at it, so the label has to stay; it is visually
+   hidden rather than removed, because the drawer's own content names it. The
+   declaration set is Bootstrap's `.visually-hidden`. This block is not scoped,
+   so the selector stays plain. */
+#navbar-offcanvas .offcanvas-header .offcanvas-title {
+  position: absolute;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* The panel carries both classes itself, so the selector is compound: a
    descendant form would match no element and the width would never apply. */
 .offcanvas.offcanvas-end {
