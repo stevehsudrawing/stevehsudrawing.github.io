@@ -133,11 +133,15 @@ hr {
   filter: var(--shlh-content-filter-sm);
 }
 
-/* --- Safe Area (iOS standalone PWA) --- */
+/* --- Safe Area --- */
 
+/* The header, the page's margins and the modal's edges read these, so they
+   exist for every engine that reports insets, the standalone PWA among them. */
 :root {
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
 }
 
 /* ==========================================================================
@@ -305,8 +309,21 @@ h6,
   filter: none !important;
 }
 
+/* The panel reaches the window edges, so the hardware insets are padding on
+   the dialog: nothing where the hardware has none, and the notch and the home
+   indicator keep the header and the footer clear where it does. */
+.modal-dialog {
+  padding: var(--safe-area-inset-top) var(--safe-area-inset-right)
+    var(--safe-area-inset-bottom) var(--safe-area-inset-left);
+}
+
+/* The line sits outside the box, so the window clips it wherever the panel
+   reaches an edge: an edge-to-edge modal has no frame, only the separator
+   between the panel and the page above and below it. */
 .modal-content {
   box-shadow: var(--bs-box-shadow-lg);
+  border: 0;
+  outline: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
 }
 
 /* Titles clamp to one line; the overflow logic and the tooltip live in

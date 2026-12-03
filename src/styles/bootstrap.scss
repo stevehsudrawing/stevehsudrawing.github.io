@@ -15,6 +15,9 @@
 $modal-header-border-width: 0;
 $modal-footer-border-width: 0;
 
+$modal-dialog-margin: 0px;
+$modal-dialog-margin-y-sm-up: 0px;
+
 // Every component's focus ring defaults to this value, so the only ring on the
 // site is the outline base.css draws: the inputs, the nav links, the form
 // checks and the close button all take `none` from here.
