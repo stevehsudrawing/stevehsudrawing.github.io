@@ -14,7 +14,7 @@
       arrows + touch swipe via Swiper.
     - Static fallback (old browsers or the preference off): centred
       current picture with the restored dir-aware slide Transition +
-      looping chevron arrows in the footer's left cluster; keyboard
+      looping arrow buttons in the footer's left cluster; keyboard
       arrows via a window listener.
   The footer starts with the usage popover (pointer / keyboard / touch).
   Mobile (≤ 768 px): the slides grow to the stage width, which pushes the
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
             :aria-label="$t('text-previous-page')"
             @click="fallbackGoTo(-1)"
           >
-            <MaterialSymbol name="chevron_left" />
+            <MaterialSymbol name="arrow_back" />
           </button>
         </TooltipTrigger>
         <TooltipTrigger v-if="!isSwiper" :title="t('text-next-page')">
@@ -510,7 +510,7 @@ onBeforeUnmount(() => {
             :aria-label="$t('text-next-page')"
             @click="fallbackGoTo(1)"
           >
-            <MaterialSymbol name="chevron_right" />
+            <MaterialSymbol name="arrow_forward" />
           </button>
         </TooltipTrigger>
         <TooltipTrigger :title="t('text-image-preview')">

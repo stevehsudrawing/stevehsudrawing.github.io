@@ -148,7 +148,7 @@
   "text-viewer-usage": "用法",
   "text-viewer-usage-keyboard-switch": "按 ← / → 切换",
   "text-viewer-usage-keyboard-zoom": "按 + / − 缩放，方向键平移",
-  "text-viewer-usage-pointer-pager": "使用底部的 ‹ › 按钮切换",
+  "text-viewer-usage-pointer-pager": "使用底部的 ← / → 按钮切换",
   "text-viewer-usage-pointer-skin": "滚轮缩放，拖动旋转",
   "text-viewer-usage-pointer-switch": "点击侧边图片，或拖动以切换",
   "text-viewer-usage-pointer-zoom": "滚轮缩放，拖动平移，双击切换",

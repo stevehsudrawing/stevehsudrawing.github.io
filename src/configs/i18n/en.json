@@ -165,7 +165,7 @@
   "text-viewer-usage": "Usage",
   "text-viewer-usage-keyboard-switch": "press ← / → to switch",
   "text-viewer-usage-keyboard-zoom": "press + / − to zoom, arrow keys to pan",
-  "text-viewer-usage-pointer-pager": "use the ‹ › buttons in the footer",
+  "text-viewer-usage-pointer-pager": "use the ← / → buttons in the footer",
   "text-viewer-usage-pointer-skin": "scroll to zoom, drag to rotate",
   "text-viewer-usage-pointer-switch": "click a side picture, or drag, to switch",
   "text-viewer-usage-pointer-zoom": "scroll to zoom, drag to pan, double-click to toggle",
