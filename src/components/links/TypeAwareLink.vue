@@ -121,9 +121,18 @@ function onClick(e: MouseEvent): void {
 </template>
 
 <style scoped>
+/* A mark beside running text, so it is a ratio of the link's own size, rounded
+   to the same even step as the icons; `margin-inline-start` opens the gap the
+   old transform only moved the ink within. */
 .link-indicator {
-  font-size: 0.6em;
+  font-size: 0.625em;
   vertical-align: text-top;
-  transform: translateX(-0.1em);
+  margin-inline-start: 0.125em;
+}
+
+@supports (font-size: round(up, 1em, 2px)) {
+  .link-indicator {
+    font-size: round(up, 0.625em, 2px);
+  }
 }
 </style>

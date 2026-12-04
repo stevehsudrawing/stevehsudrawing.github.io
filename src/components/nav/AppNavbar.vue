@@ -504,9 +504,10 @@ defineExpose({
 /* --- Header icon buttons --- */
 
 /* One cell per control at every width: the box is the target, the glyph the
-   ink. The 14 px of empty space on the left of a cell is what keeps the 18 px
-   glyph on the rail the brand and the page text sit on, and it is also what
-   makes the cell 32 px wide without the glyph moving. */
+   ink. The cell's 16 px font is what the glyph's base ratio turns into 18 px,
+   and the 14 px of empty space on its left is what keeps that glyph on the
+   rail the brand and the page text sit on, so the cell is 32 px wide without
+   the glyph moving. */
 .navbar-icon-button {
   display: inline-grid;
   justify-items: end;
@@ -517,15 +518,9 @@ defineExpose({
   border: 0;
   background: transparent;
   color: rgba(var(--bs-body-color-rgb), 0.8);
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-}
-
-/* The glyph component scales itself by 1.125em; here the cell already decides
-   the size, so the glyph reads it as 1em. */
-.navbar-icon-button-glyph {
-  font-size: 1em;
 }
 
 /* The ring belongs to the glyph, not the cell: an outline always follows the

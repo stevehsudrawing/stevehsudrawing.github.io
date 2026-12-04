@@ -109,9 +109,17 @@ onBeforeUnmount(() => {
   animation: scrollHintFadeIn 0.3s ease;
 }
 
+/* The hint's arrows sit below its caption on purpose; the rounding keeps them
+   on even pixels like every other icon. */
 .scroll-hint .material-symbols-outlined {
   font-size: 0.7rem;
   vertical-align: middle;
+}
+
+@supports (font-size: round(up, 1em, 2px)) {
+  .scroll-hint .material-symbols-outlined {
+    font-size: round(up, 0.7rem, 2px);
+  }
 }
 
 @keyframes scrollHintFadeIn {

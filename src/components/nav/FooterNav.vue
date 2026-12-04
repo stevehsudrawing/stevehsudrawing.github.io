@@ -15,7 +15,7 @@ const { openChangelogModal } = useChangelogModal();
 </script>
 
 <template>
-  <footer class="bg-body-tertiary py-4 footer">
+  <footer class="bg-body-tertiary py-4 footer small">
     <div class="container">
       <div class="text-muted d-flex flex-wrap align-items-center gap-2">
         <!-- ==== Copyright ==== -->
@@ -104,11 +104,3 @@ const { openChangelogModal } = useChangelogModal();
     </div>
   </footer>
 </template>
-
-<style scoped>
-/* ==== Footer ==== */
-
-.footer {
-  font-size: 0.8rem;
-}
-</style>

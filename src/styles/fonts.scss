@@ -55,9 +55,10 @@ $shlh-font-icon: "Material Symbols Outlined Variable";
     format("woff2");
 }
 
-/* Base class for MaterialSymbol.vue — the official property set plus
-   the retired `.bi` margin (visual parity).  `user-select: none`
-   keeps the ligature text out of text selections. */
+/* Base class for MaterialSymbol.vue — the official property set.
+  `user-select: none` keeps the ligature text out of text selections;
+  `-0.1875em` seats the glyph's ink on the text's baseline, and it is
+  proportional because the size is. */
 .material-symbols-outlined {
   font-family: $shlh-font-icon;
   font-weight: normal;
@@ -69,21 +70,26 @@ $shlh-font-icon: "Material Symbols Outlined Variable";
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
-  vertical-align: -0.125em;
-  margin: 0 0.1rem;
+  vertical-align: -0.1875em;
   user-select: none;
 }
 
-/* +10 % optical size compensation for the retired bootstrap-icons
-   scale — `1em` so every context scales (12 → 13.2 px in the carousel
-   controls, 14 → 15.4 px in `btn-sm`) instead of pinning every icon
-   to one absolute size.  Zero specificity (`:where()`) so Bootstrap
-   `fs-*` utilities and scoped component overrides win regardless of
-   source order.  Browsers without `:where()` (Chrome < 88 /
-   Firefox < 78 / Safari < 14) skip the bump — icons stay 1 em;
-   cosmetic only. */
+/* The icon is a ratio of the text it sits in, rounded up to an even number
+   of pixels: 12 px text draws 14, 14 draws 16, 16 draws 18, 18 draws 22.  A
+   ratio alone leaves fractional boxes (a 14 px button draws 15.75 px) and an
+   override table cannot enumerate every context; the rounding covers them all.
+   Zero specificity (`:where()`) so Bootstrap `fs-*` utilities and scoped
+   component overrides win regardless of source order.  An engine without
+   `round()` (Chrome < 125 / Firefox < 118 / Safari < 15.4) keeps the
+   fractional size, so the icon is still there and only its box is uneven. */
 :where(.material-symbols-outlined) {
-  font-size: 1.1em;
+  font-size: 1.125em;
+}
+
+@supports (font-size: round(up, 1em, 2px)) {
+  :where(.material-symbols-outlined) {
+    font-size: round(up, 1.125em, 2px);
+  }
 }
 
 /* --- The Bootstrap injections --- */
