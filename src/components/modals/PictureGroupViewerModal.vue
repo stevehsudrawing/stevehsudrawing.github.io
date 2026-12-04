@@ -2,21 +2,20 @@
   PictureGroupViewerModal.vue — multi-image lightbox for the Gallery page
   (stack id `picture-group-viewer`; the single-image lightbox lives in
   PictureViewerModal.vue).  Uses the standard BModal chrome (consistent
-  with QRCodeModal): the header title shows the picture description; the
-  footer has zoom (the single-viewer hand-off) / QR-share /
-  related-link / Close.  The dialog fills the
+  with QRCodeModal): the header title shows the picture description and
+  its `n / m` count; the footer has zoom (the single-viewer hand-off) /
+  QR-share / related-link / Close.  The dialog fills the
   whole viewport (shared `.full-bleed-dialog` rules in base.css —
   both axes, zero margin) and the stage stretches the Swiper /
   fallback image.
   Navigation:
     - Swiper coverflow stage (supported browsers with `enableSwiper`
       on): click a side image to switch (slideToClickedSlide), keyboard
-      arrows + touch swipe via Swiper; bottom-center fraction
-      indicator; a modality hint (swipe / drag, or arrow keys) that
-      fades out on its own.
+      arrows + touch swipe via Swiper; a modality hint (swipe / drag, or
+      arrow keys) that fades out on its own.
     - Static fallback (old browsers or the preference off): centred
       current picture with the restored dir-aware slide Transition +
-      looping chevron arrows flanking the stage + the same fraction;
+      looping chevron arrows flanking the stage;
       keyboard arrows via a window listener.
   Mobile (≤ 768 px): the slides grow to the stage width, which pushes the
   coverflow neighbours fully outside the stage — the picture is enlarged
@@ -102,7 +101,7 @@ const A11Y_CONFIG = { enabled: true };
 // Current picture (initialized from currentId, then navigated internally)
 // -------------------------------------------------------------------------
 
-const { pictureProps: resolvePicture, pictureLicense } = usePictureRegistry();
+const { pictureProps: resolvePicture } = usePictureRegistry();
 
 /** Group id from the stack — written to `?picGroupId=` by the URL sync. */
 const groupId = computed(() => stackProps.value?.groupId ?? "");
@@ -185,24 +184,8 @@ const pictureProps = computed<FeatureAwarePictureProps | null>(() =>
   current.value ? picturePropsOf(current.value) : null,
 );
 
-/** The current picture's license tier — the header names and links it. */
-const licenseInfo = computed(() =>
-  current.value ? pictureLicense(current.value) : null,
-);
-
-/** Props for the header's license link. */
-const licenseLink = computed(() =>
-  licenseInfo.value
-    ? {
-        href: licenseInfo.value.href,
-        type: licenseInfo.value.type,
-        label: licenseInfo.value.label,
-      }
-    : null,
-);
-
 // -------------------------------------------------------------------------
-// Stage luminance (arrows: left/right; fraction: bottom) + stage fit
+// Stage luminance (arrows: left/right; hints: bottom) + stage fit
 // -------------------------------------------------------------------------
 
 /** Left-edge luminance of the current picture (`null` while unknown). */
@@ -525,13 +508,9 @@ onBeforeUnmount(() => {
     <template #header="{ id }">
       <ModalHeader :id="id" :title="title">
         <template #meta>
-          <TypeAwareLink
-            v-if="licenseLink"
-            v-bind="licenseLink"
-            class="picture-license-link fw-normal"
+          <span class="picture-viewer-fraction"
+            >{{ index + 1 }} / {{ contents.length }}</span
           >
-            {{ licenseLink.label }}
-          </TypeAwareLink>
         </template>
       </ModalHeader>
     </template>
@@ -668,21 +647,6 @@ onBeforeUnmount(() => {
           {{ t("text-use-arrow-keys-to-switch") }}
         </span>
       </div>
-
-      <!-- ==== Fraction indicator (current / total) ==== -->
-      <span
-        class="picture-viewer-fraction"
-        :class="
-          bottomDark === true
-            ? 'toast-on-image-dark'
-            : bottomDark === false
-              ? 'toast-on-image-light'
-              : ''
-        "
-        aria-hidden="true"
-      >
-        {{ index + 1 }} / {{ contents.length }}
-      </span>
     </div>
 
     <template #footer>
@@ -899,22 +863,8 @@ onBeforeUnmount(() => {
 
 /* --- Fraction indicator (current / total) --- */
 .picture-viewer-fraction {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--shlh-z-on-image);
-  padding: 0.125rem 0.625rem;
-  /* Neutral theme tint while the luminance is unknown; the shared
-     on-image palette overrides once sampled (bottom edge). */
-  background: var(--shlh-on-image-bar-bg, rgba(var(--bs-body-color-rgb), 0.15));
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
-  color: var(--shlh-on-image-control-color, var(--bs-body-color));
-  border-radius: var(--bs-border-radius);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  pointer-events: none;
-  user-select: none;
+  color: var(--bs-secondary-color);
+  font-feature-settings: "tnum" 1;
 }
 
 /* --- Navigation hints (modality-aware, self-fading) --- */
