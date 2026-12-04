@@ -20,8 +20,8 @@
   keyboard zoom, double-click toggle and touch pinch.  The panzoom
   element is the stage-stretched box, so `contain: "outside"` reads a
   cover ratio of exactly 1 — the scale runs free in [1, 4] and the pan
-  clamp keeps the box covering the stage at every scale.  A
-  modality-aware hint line explains the gestures and fades on its own.
+  clamp keeps the box covering the stage at every scale.  The footer
+  starts with the usage popover (pointer / keyboard / touch).
 -->
 <script setup lang="ts">
 import type { PanzoomObject } from "@panzoom/panzoom";
@@ -35,11 +35,11 @@ import {
 } from "../../composables/modals/useModalStack";
 import { isSamePagePictureLink } from "../../composables/modals/usePictureViewerUrl";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
-import { isImageEdgeDark } from "../../platform/image-luminance";
 import type { FeatureAwarePictureProps } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
+import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
 
@@ -133,9 +133,6 @@ const zoomed = ref(false);
 
 /** Whether the pointer is dragging the picture (grab → grabbing). */
 const dragging = ref(false);
-
-/** Bottom-edge luminance of the current source (hints palette). */
-const bottomDark = ref<boolean | null>(null);
 
 /** Zoom-in ceiling (panzoom's default is the same value). */
 const MAX_SCALE = 4;
@@ -453,20 +450,6 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 /**
- * Sample the bottom edge of the current source — the hint pill sits on
- * the picture's bottom edge.  Driven by the image's `load` event, so
- * fresh loads and theme / language swaps both re-sample.
- */
-function sampleBottomLuminance(): void {
-  const img = panRef.value?.querySelector("img");
-  const src = img?.currentSrc || img?.src;
-  if (!src) return;
-  void isImageEdgeDark(src, { edge: "bottom", ratio: 0.1 }).then((dark) => {
-    bottomDark.value = dark;
-  });
-}
-
-/**
  * Write the measured stage height into the image-cap CSS variable
  * (`--shlh-picture-stage-h`) — the wrapper stays picture-sized (the ALT
  * anchor), so percentage height chains cannot cap the img; the measured
@@ -486,7 +469,6 @@ function syncStageHeightVar(): void {
 watch(stackProps, (props) => {
   if (!props) return;
   pendingReset = true;
-  bottomDark.value = null;
 });
 
 // The stage unmounts when the props retire (300 ms after Close): tear
@@ -599,43 +581,17 @@ onBeforeUnmount(() => {
       }"
     >
       <div v-if="imageProps" ref="panRef" class="picture-single-pan">
-        <FeatureAwarePicture
-          v-bind="imageProps"
-          @load="sampleBottomLuminance"
-        />
-      </div>
-
-      <!-- ==== Zoom hints (modality-aware, self-fading) ==== -->
-      <div
-        v-if="imageProps"
-        :key="visible ? 'open' : 'closed'"
-        class="picture-single-hints"
-        :class="
-          bottomDark === true
-            ? 'toast-on-image-dark'
-            : bottomDark === false
-              ? 'toast-on-image-light'
-              : ''
-        "
-        aria-hidden="true"
-      >
-        <span class="picture-single-hint picture-single-hint-mouse">
-          <MaterialSymbol name="zoom_in" />
-          {{ t("text-zoom-hints-mouse") }}
-        </span>
-        <span class="picture-single-hint picture-single-hint-touch">
-          <MaterialSymbol name="zoom_in" />
-          {{ t("text-zoom-hints-touch") }}
-        </span>
-        <span class="picture-single-hint picture-single-hint-keys">
-          <MaterialSymbol name="swap_horiz" />
-          {{ t("text-zoom-hints-keyboard") }}
-        </span>
+        <FeatureAwarePicture v-bind="imageProps" />
       </div>
     </div>
 
     <template #footer>
       <div class="w-100 d-flex align-items-center">
+        <ViewerUsagePopover
+          :pointer="t('text-viewer-usage-pointer-zoom')"
+          :keyboard="t('text-viewer-usage-keyboard-zoom')"
+          :touch="t('text-viewer-usage-touch-zoom')"
+        />
         <!-- Zoom controls (left): step buttons flank the slider. -->
         <div
           class="picture-single-zoom-cluster d-flex align-items-center flex-grow-1 me-2"
@@ -770,73 +726,6 @@ onBeforeUnmount(() => {
 
 .picture-single-stage--zoomed :deep(.feature-aware-picture) {
   pointer-events: none;
-}
-
-/* --- Zoom hints (modality-aware, self-fading) --- */
-/* Only one variant shows at a time: pointer / touch / keyboard.  The
-   fade animation lives on the VARIANT; the container is re-created on
-   every open (`:key="visible"`) so the animation replays — no JS timer
-   anywhere. */
-.picture-single-hints {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--shlh-z-on-image);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.picture-single-hint {
-  display: none;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
-  /* Neutral theme tint while the luminance is unknown; the shared
-     on-image palette overrides once sampled (bottom edge). */
-  background: var(--shlh-on-image-bar-bg, rgba(var(--bs-body-color-rgb), 0.15));
-  color: var(--shlh-on-image-control-color, var(--bs-body-color));
-  border-radius: var(--bs-border-radius);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
-  animation: picture-hint-fade 5s ease forwards;
-}
-
-/* Default (pointer input, including "no input yet"): wheel / drag. */
-.picture-single-hint-mouse {
-  display: inline-flex;
-}
-
-/* Touch modality: pinch / drag / double-tap. */
-html.user-input-touch .picture-single-hint-mouse {
-  display: none;
-}
-
-html.user-input-touch .picture-single-hint-touch {
-  display: inline-flex;
-}
-
-/* Keyboard modality: +/- and the arrow keys. */
-html.user-input-keyboard .picture-single-hint-mouse {
-  display: none;
-}
-
-html.user-input-keyboard .picture-single-hint-keys {
-  display: inline-flex;
-}
-
-@keyframes picture-hint-fade {
-  0%,
-  70% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
 }
 
 /* --- Zoom controls (footer) --- */

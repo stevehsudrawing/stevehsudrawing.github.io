@@ -9,10 +9,10 @@
   download.  Each open boots a fresh viewer (Blockbench intro, then
   the idle loop) that is disposed on close; the stage stays 1:1 and
   fades in when ready — the fade follows the reduced-motion rules,
-  unlike the 3D content animation.  The footer carries the tech-stack
-  popover, the name-card popover, the intro replay, the pause/play
-  toggle (freezes the current animation) and the eyes toggle; the
-  stage shows self-fading operation hints.  Preview-only: no download
+  unlike the 3D content animation.  The footer starts with the usage
+  popover, then carries the tech-stack popover, the name-card popover,
+  the intro replay, the pause/play toggle (freezes the current
+  animation) and the eyes toggle.  Preview-only: no download
   affordance.
 -->
 <script setup lang="ts">
@@ -38,6 +38,7 @@ import type { MinecraftProfile } from "../../types/app";
 import CopyButton from "../buttons/CopyButton.vue";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
+import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
@@ -509,28 +510,15 @@ onBeforeUnmount(() => {
           {{ t("text-retry") }}
         </button>
       </div>
-
-      <!-- ==== Hints (modality-aware, self-fading) ==== -->
-      <div
-        v-if="phase === 'ready'"
-        :key="visible ? 'open' : 'closed'"
-        class="skin-viewer-hints"
-        aria-hidden="true"
-      >
-        <span class="skin-viewer-hint skin-viewer-hint-mouse">
-          <MaterialSymbol name="flip_camera_android" />
-          {{ t("text-skin-viewer-hints-mouse") }}
-        </span>
-        <span class="skin-viewer-hint skin-viewer-hint-touch">
-          <MaterialSymbol name="flip_camera_android" />
-          {{ t("text-skin-viewer-hints-touch") }}
-        </span>
-      </div>
     </div>
 
     <!-- ==== Footer: attribution / name card / replay / pause / eyes + Close ==== -->
     <template #footer>
       <div class="d-flex align-items-center">
+        <ViewerUsagePopover
+          :pointer="t('text-viewer-usage-pointer-skin')"
+          :touch="t('text-viewer-usage-touch-skin')"
+        />
         <BPopover
           :title="t('text-skin-viewer-credits-title')"
           placement="top"
@@ -765,60 +753,6 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 0.5rem;
   background: var(--bs-modal-bg);
-}
-
-/* ==== Hints (modality-aware, self-fading) ====
-   Only one variant shows at a time: pointer / touch.  The fade lives
-   on the variant; the container is re-created on every open
-   (`:key="visible"`) so the animation replays — no JS timer.  The
-   shared accessibility rules hide these under reduced motion. */
-.skin-viewer-hints {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.skin-viewer-hint {
-  display: none;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
-  background: var(--bs-tertiary-bg);
-  color: var(--bs-body-color);
-  border-radius: var(--bs-border-radius);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  animation: skin-hint-fade 5s ease forwards;
-}
-
-/* Default (pointer input): wheel / drag. */
-.skin-viewer-hint-mouse {
-  display: inline-flex;
-}
-
-/* Touch modality: pinch / one-finger drag. */
-html.user-input-touch .skin-viewer-hint-mouse {
-  display: none;
-}
-
-html.user-input-touch .skin-viewer-hint-touch {
-  display: inline-flex;
-}
-
-@keyframes skin-hint-fade {
-  0%,
-  70% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
 }
 
 /* ==== Name card (face + username + UUID) ==== */

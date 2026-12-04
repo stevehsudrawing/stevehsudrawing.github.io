@@ -11,12 +11,12 @@
   Navigation:
     - Swiper coverflow stage (supported browsers with `enableSwiper`
       on): click a side image to switch (slideToClickedSlide), keyboard
-      arrows + touch swipe via Swiper; a modality hint (swipe / drag, or
-      arrow keys) that fades out on its own.
+      arrows + touch swipe via Swiper.
     - Static fallback (old browsers or the preference off): centred
       current picture with the restored dir-aware slide Transition +
       looping chevron arrows in the footer's left cluster; keyboard
       arrows via a window listener.
+  The footer starts with the usage popover (pointer / keyboard / touch).
   Mobile (≤ 768 px): the slides grow to the stage width, which pushes the
   coverflow neighbours fully outside the stage — the picture is enlarged
   to the stage width or height.
@@ -46,7 +46,6 @@ import { isSamePagePictureLink } from "../../composables/modals/usePictureViewer
 import { useQRCodeModal } from "../../composables/modals/useQRCodeModal";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
 import { preserveLangParam } from "../../core/utils";
-import { isImageEdgeDark } from "../../platform/image-luminance";
 import type {
   FeatureAwarePictureProps,
   TypeAwareImageProps,
@@ -55,6 +54,7 @@ import type {
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
+import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
 
@@ -131,15 +131,6 @@ const current = computed<string | null>(
   () => contents.value[index.value] ?? null,
 );
 
-/**
- * Whether the navigation hint is rendered.  Swiper branch: at least two
- * pictures (with a single one there is nothing to switch).  Fallback
- * branch: always — its arrow-key hint is the only hint there.
- */
-const hintsVisible = computed(() =>
-  isSwiper.value ? contents.value.length > 1 : contents.value.length > 0,
-);
-
 // -------------------------------------------------------------------------
 // Per-picture display props (identity comes from the registry)
 // -------------------------------------------------------------------------
@@ -185,69 +176,11 @@ const pictureProps = computed<FeatureAwarePictureProps | null>(() =>
 );
 
 // -------------------------------------------------------------------------
-// Stage luminance (hints: bottom) + stage fit
+// Stage fit
 // -------------------------------------------------------------------------
 
-/** Bottom-edge luminance of the current picture (fraction indicator). */
-const bottomDark = ref<boolean | null>(null);
-
-/** `.picture-slide-wrap` element (fallback <img> source lookup). */
-const pictureWrapRef = ref<HTMLElement | null>(null);
-
-/** `.picture-viewer-stage` element (active <img> lookup for sampling). */
+/** `.picture-viewer-stage` element (measured for the image cap). */
 const stageRef = ref<HTMLElement | null>(null);
-
-/**
- * Rendered <img> of the CURRENT picture per branch (theme/lang resolved).
- */
-function currentStageImg(): HTMLImageElement | null {
-  const root = isSwiper.value ? stageRef.value : pictureWrapRef.value;
-  if (!root) return null;
-  return root.querySelector(
-    isSwiper.value ? ".swiper-slide-active img" : "img",
-  );
-}
-
-/**
- * Sample the current image's bottom edge for the hint palette
- * (stale-guard by the picture id).  Called after the initial mount and
- * after every slide change / fallback enter transition.
- */
-function sampleStageLuminance(): void {
-  void nextTick(() => {
-    const img = currentStageImg();
-    const src = img?.currentSrc || img?.src || null;
-    if (!src) return;
-    const tokenId = current.value;
-    void isImageEdgeDark(src, { edge: "bottom", ratio: 0.1 }).then((dark) => {
-      if (!tokenId || current.value !== tokenId) return;
-      bottomDark.value = dark;
-    });
-  });
-}
-
-/** Reset all luminance state before sampling a new picture. */
-function resetStageLuminance(): void {
-  bottomDark.value = null;
-}
-
-/** Swiper transition END: re-sample the stage luminance. */
-function onSlideChangeEnd(): void {
-  sampleStageLuminance();
-}
-
-// Fallback: sample after the out-in enter completes (a plain nextTick
-// sees the leaving image); the Swiper branch is sampled by `onShown` +
-// `@slide-change-transition-end`.
-watch(
-  pictureProps,
-  () => {
-    if (isSwiper.value) return;
-    resetStageLuminance();
-    void nextTick(() => sampleStageLuminance());
-  },
-  { immediate: true },
-);
 
 /** Picture title shown in the chrome bar (registry-resolved). */
 const title = computed(() =>
@@ -452,12 +385,6 @@ function onShown(): void {
   if (!isSwiper.value) window.addEventListener("keydown", onKeydown);
   window.addEventListener("resize", syncStageHeightVar);
   void nextTick(syncStageHeightVar);
-  // Initial sampling for the Swiper branch (the setup-time watch fires
-  // before the modal DOM exists).
-  if (isSwiper.value) {
-    resetStageLuminance();
-    void nextTick(sampleStageLuminance);
-  }
 }
 
 function onHidden(): void {
@@ -517,7 +444,6 @@ onBeforeUnmount(() => {
         :a11y="A11Y_CONFIG"
         class="picture-viewer-swiper"
         @slide-change="onSlideChange"
-        @slide-change-transition-end="onSlideChangeEnd"
       >
         <SwiperSlide
           v-for="pictureId in contents"
@@ -546,51 +472,27 @@ onBeforeUnmount(() => {
             ? 'picture-slide-leave-to-prev'
             : 'picture-slide-leave-to-next'
         "
-        @after-enter="sampleStageLuminance"
       >
-        <div
-          :key="current ?? ''"
-          ref="pictureWrapRef"
-          class="picture-slide-wrap"
-        >
+        <div :key="current ?? ''" class="picture-slide-wrap">
           <FeatureAwarePicture
             v-bind="pictureProps"
             class="picture-viewer-img"
           />
         </div>
       </Transition>
-
-      <!-- ==== Navigation hints (modality-aware, self-fading) ==== -->
-      <div
-        v-if="hintsVisible"
-        :key="visible ? 'open' : 'closed'"
-        class="picture-viewer-hints"
-        :class="[
-          isSwiper ? '' : 'picture-viewer-hints--fallback',
-          bottomDark === true
-            ? 'toast-on-image-dark'
-            : bottomDark === false
-              ? 'toast-on-image-light'
-              : '',
-        ]"
-        aria-hidden="true"
-      >
-        <span
-          v-if="isSwiper"
-          class="picture-viewer-hint picture-viewer-hint-swipe"
-        >
-          <MaterialSymbol name="swap_horiz" />
-          {{ t("text-swipe-or-drag-to-switch") }}
-        </span>
-        <span class="picture-viewer-hint picture-viewer-hint-keys">
-          <MaterialSymbol name="swap_horiz" />
-          {{ t("text-use-arrow-keys-to-switch") }}
-        </span>
-      </div>
     </div>
 
     <template #footer>
       <div class="w-100 d-flex">
+        <ViewerUsagePopover
+          :pointer="
+            isSwiper
+              ? t('text-viewer-usage-pointer-switch')
+              : t('text-viewer-usage-pointer-pager')
+          "
+          :keyboard="t('text-viewer-usage-keyboard-switch')"
+          :touch="isSwiper ? t('text-viewer-usage-touch-switch') : undefined"
+        />
         <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
           <button
             type="button"
@@ -803,71 +705,5 @@ onBeforeUnmount(() => {
 .picture-viewer-fraction {
   color: var(--bs-secondary-color);
   font-feature-settings: "tnum" 1;
-}
-
-/* --- Navigation hints (modality-aware, self-fading) --- */
-/* Only one variant shows at a time: swipe / drag for the pointer and
-   touch modalities (Swiper also drags with a mouse), arrow keys for the
-   keyboard modality.  The fade animation lives on the VARIANT, so a
-   variant that starts as `display: none` begins fading the moment it
-   appears; the container is re-created on every open (`:key="visible"`)
-   to replay it — no JS timer anywhere. */
-.picture-viewer-hints {
-  position: absolute;
-  bottom: 2.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--shlh-z-on-image);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.picture-viewer-hint {
-  display: none;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
-  /* Neutral theme tint while the luminance is unknown; the shared
-     on-image palette overrides once sampled (bottom edge). */
-  background: var(--shlh-on-image-bar-bg, rgba(var(--bs-body-color-rgb), 0.15));
-  color: var(--shlh-on-image-control-color, var(--bs-body-color));
-  border-radius: var(--bs-border-radius);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
-  animation: picture-hint-fade 5s ease forwards;
-}
-
-/* Default (pointer input, including "no input yet"): swipe or drag. */
-.picture-viewer-hint-swipe {
-  display: inline-flex;
-}
-
-/* Keyboard modality: the arrow-key hint replaces the swipe hint. */
-html.user-input-keyboard .picture-viewer-hint-swipe {
-  display: none;
-}
-
-html.user-input-keyboard .picture-viewer-hint-keys {
-  display: inline-flex;
-}
-
-/* Fallback branch (no Swiper): the arrow-key hint has no drag / swipe
-   counterpart, so it shows regardless of the modality. */
-.picture-viewer-hints--fallback .picture-viewer-hint-keys {
-  display: inline-flex;
-}
-
-@keyframes picture-hint-fade {
-  0%,
-  70% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
 }
 </style>
