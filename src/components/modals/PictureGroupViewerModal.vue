@@ -15,8 +15,8 @@
       arrow keys) that fades out on its own.
     - Static fallback (old browsers or the preference off): centred
       current picture with the restored dir-aware slide Transition +
-      looping chevron arrows flanking the stage;
-      keyboard arrows via a window listener.
+      looping chevron arrows in the footer's left cluster; keyboard
+      arrows via a window listener.
   Mobile (≤ 768 px): the slides grow to the stage width, which pushes the
   coverflow neighbours fully outside the stage — the picture is enlarged
   to the stage width or height.
@@ -185,14 +185,8 @@ const pictureProps = computed<FeatureAwarePictureProps | null>(() =>
 );
 
 // -------------------------------------------------------------------------
-// Stage luminance (arrows: left/right; hints: bottom) + stage fit
+// Stage luminance (hints: bottom) + stage fit
 // -------------------------------------------------------------------------
-
-/** Left-edge luminance of the current picture (`null` while unknown). */
-const leftDark = ref<boolean | null>(null);
-
-/** Right-edge luminance of the current picture (`null` while unknown). */
-const rightDark = ref<boolean | null>(null);
 
 /** Bottom-edge luminance of the current picture (fraction indicator). */
 const bottomDark = ref<boolean | null>(null);
@@ -215,10 +209,9 @@ function currentStageImg(): HTMLImageElement | null {
 }
 
 /**
- * Sample the current image's edges (stale-guard by the picture id):
- * left 10% + right 10% only in the fallback branch (arrows); bottom 10%
- * ALWAYS (fraction indicator).  Called after the initial mount and after
- * every slide change / fallback enter transition.
+ * Sample the current image's bottom edge for the hint palette
+ * (stale-guard by the picture id).  Called after the initial mount and
+ * after every slide change / fallback enter transition.
  */
 function sampleStageLuminance(): void {
   void nextTick(() => {
@@ -226,32 +219,15 @@ function sampleStageLuminance(): void {
     const src = img?.currentSrc || img?.src || null;
     if (!src) return;
     const tokenId = current.value;
-    const apply =
-      (edge: "left" | "right" | "bottom") =>
-      (dark: boolean): void => {
-        if (!tokenId || current.value !== tokenId) return;
-        if (edge === "left") leftDark.value = dark;
-        else if (edge === "right") rightDark.value = dark;
-        else bottomDark.value = dark;
-      };
-    if (!isSwiper.value) {
-      void isImageEdgeDark(src, { edge: "left", ratio: 0.1 }).then(
-        apply("left"),
-      );
-      void isImageEdgeDark(src, { edge: "right", ratio: 0.1 }).then(
-        apply("right"),
-      );
-    }
-    void isImageEdgeDark(src, { edge: "bottom", ratio: 0.1 }).then(
-      apply("bottom"),
-    );
+    void isImageEdgeDark(src, { edge: "bottom", ratio: 0.1 }).then((dark) => {
+      if (!tokenId || current.value !== tokenId) return;
+      bottomDark.value = dark;
+    });
   });
 }
 
 /** Reset all luminance state before sampling a new picture. */
 function resetStageLuminance(): void {
-  leftDark.value = null;
-  rightDark.value = null;
   bottomDark.value = null;
 }
 
@@ -584,42 +560,6 @@ onBeforeUnmount(() => {
         </div>
       </Transition>
 
-      <!-- ==== Fallback arrows (old browsers, flank the stage) ==== -->
-      <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
-        <button
-          type="button"
-          class="btn btn-no-border picture-viewer-fallback-arrow picture-viewer-fallback-arrow-left"
-          :class="
-            leftDark === true
-              ? 'controls-on-image-dark'
-              : leftDark === false
-                ? 'controls-on-image-light'
-                : ''
-          "
-          :aria-label="$t('text-previous-page')"
-          @click="fallbackGoTo(-1)"
-        >
-          <MaterialSymbol name="chevron_left" />
-        </button>
-      </TooltipTrigger>
-      <TooltipTrigger v-if="!isSwiper" :title="t('text-next-page')">
-        <button
-          type="button"
-          class="btn btn-no-border picture-viewer-fallback-arrow picture-viewer-fallback-arrow-right"
-          :class="
-            rightDark === true
-              ? 'controls-on-image-dark'
-              : rightDark === false
-                ? 'controls-on-image-light'
-                : ''
-          "
-          :aria-label="$t('text-next-page')"
-          @click="fallbackGoTo(1)"
-        >
-          <MaterialSymbol name="chevron_right" />
-        </button>
-      </TooltipTrigger>
-
       <!-- ==== Navigation hints (modality-aware, self-fading) ==== -->
       <div
         v-if="hintsVisible"
@@ -651,6 +591,26 @@ onBeforeUnmount(() => {
 
     <template #footer>
       <div class="w-100 d-flex">
+        <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
+          <button
+            type="button"
+            class="btn btn-same-padding btn-outline-primary btn-no-border"
+            :aria-label="$t('text-previous-page')"
+            @click="fallbackGoTo(-1)"
+          >
+            <MaterialSymbol name="chevron_left" />
+          </button>
+        </TooltipTrigger>
+        <TooltipTrigger v-if="!isSwiper" :title="t('text-next-page')">
+          <button
+            type="button"
+            class="btn btn-same-padding btn-outline-primary btn-no-border"
+            :aria-label="$t('text-next-page')"
+            @click="fallbackGoTo(1)"
+          >
+            <MaterialSymbol name="chevron_right" />
+          </button>
+        </TooltipTrigger>
         <TooltipTrigger :title="t('text-image-preview')">
           <button
             type="button"
@@ -807,28 +767,6 @@ onBeforeUnmount(() => {
 .picture-viewer-stage :deep(.picture-slide-wrap img) {
   max-height: calc(100vh - 10rem);
   max-height: var(--shlh-picture-stage-h, calc(100dvh - 10rem));
-}
-
-/* --- Fallback arrows (flank the stage, old browsers) --- */
-.picture-viewer-fallback-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: var(--shlh-z-on-image);
-  padding: 0.4rem 0.5rem;
-  /* Neutral theme tint while luminance is unknown; the shared
-     on-image palette overrides once sampled (per side). */
-  background: var(--shlh-on-image-bar-bg, rgba(var(--bs-body-color-rgb), 0.15));
-  color: var(--shlh-on-image-control-color, var(--bs-body-color));
-  border-radius: 50%;
-}
-
-.picture-viewer-fallback-arrow-left {
-  left: 0.5rem;
-}
-
-.picture-viewer-fallback-arrow-right {
-  right: 0.5rem;
 }
 
 /* --- Picture-switch slide transition (symmetric mirror flow) --- */
