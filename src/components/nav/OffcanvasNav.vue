@@ -1,7 +1,7 @@
 <!--
   OffcanvasNav.vue — mobile sidebar navigation.
   Rendered inside AppNavbar.vue; toggled via v-model from the
-  parent navbar-toggler button.
+  header's menu button.
 
   Props:
   - navItems: shared link data from AppNavbar

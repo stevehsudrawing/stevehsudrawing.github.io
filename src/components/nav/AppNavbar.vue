@@ -314,30 +314,30 @@ defineExpose({
         </ul>
       </div>
 
-      <!-- ==== Settings gear (always visible) ==== -->
-      <ul class="navbar-nav navbar-actions">
-        <li class="nav-item dropdown">
-          <a
-            class="nav-link"
-            href="#"
-            :aria-label="$t('text-settings')"
-            @click.prevent="openSettingsModal()"
-          >
-            <MaterialSymbol name="settings" fill />
-          </a>
-        </li>
-      </ul>
-
-      <!-- ==== Toggler (last, so the DOM order is the reading order) ==== -->
-      <button
-        class="navbar-toggler"
-        type="button"
-        @click="showOffcanvas = !showOffcanvas"
-        :aria-expanded="showOffcanvas"
-        :aria-label="$t('text-toggle-navigation')"
-      >
-        <MaterialSymbol name="menu" class="navbar-toggler-icon-font" />
-      </button>
+      <!-- ==== The two header controls (settings, then menu) ==== -->
+      <div class="navbar-actions">
+        <button
+          type="button"
+          class="nav-link navbar-icon-button"
+          :aria-label="$t('text-settings')"
+          @click="openSettingsModal()"
+        >
+          <MaterialSymbol
+            name="settings"
+            fill
+            class="navbar-icon-button-glyph"
+          />
+        </button>
+        <button
+          type="button"
+          class="navbar-icon-button d-md-none"
+          @click="showOffcanvas = !showOffcanvas"
+          :aria-expanded="showOffcanvas"
+          :aria-label="$t('text-toggle-navigation')"
+        >
+          <MaterialSymbol name="menu" class="navbar-icon-button-glyph" />
+        </button>
+      </div>
     </div>
 
     <!-- ==== Mobile offcanvas ==== -->
@@ -491,6 +491,7 @@ defineExpose({
   /* The gear and the toggle travel together to the right edge; the markup puts
      the toggle last, so the tab order runs gear then menu, left to right. */
   .navbar-actions {
+    display: flex;
     margin-left: auto;
   }
 
@@ -498,19 +499,45 @@ defineExpose({
     grid-area: 1 / 1;
     will-change: transform;
   }
+}
 
-  .navbar-toggler {
-    margin-left: 0.5rem;
-    padding-top: 8px;
-    padding-bottom: 8px;
-    padding-left: 0;
-    padding-right: 0;
-    border: none;
-  }
+/* --- Header icon buttons --- */
 
-  .navbar-toggler-icon-font {
-    font-size: 1.25rem;
-  }
+/* One cell per control at every width: the box is the target, the glyph the
+   ink. The 14 px of empty space on the left of a cell is what keeps the 18 px
+   glyph on the rail the brand and the page text sit on, and it is also what
+   makes the cell 32 px wide without the glyph moving. */
+.navbar-icon-button {
+  display: inline-grid;
+  justify-items: end;
+  align-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(var(--bs-body-color-rgb), 0.8);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* The glyph component scales itself by 1.125em; here the cell already decides
+   the size, so the glyph reads it as 1em. */
+.navbar-icon-button-glyph {
+  font-size: 1em;
+}
+
+/* The ring belongs to the glyph, not the cell: an outline always follows the
+   element it is on, so a ring on the cell would leave the right-aligned glyph
+   outside it. */
+.navbar-icon-button:focus-visible {
+  outline: none;
+}
+
+.navbar-icon-button:focus-visible .navbar-icon-button-glyph {
+  outline: 2px solid var(--shlh-focus-ring-color);
+  outline-offset: 2px;
 }
 
 /* --- Tablet & Desktop (>= 768px) --- */
