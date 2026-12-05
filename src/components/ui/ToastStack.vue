@@ -1,21 +1,22 @@
 <!--
   ToastStack.vue — Reactive toast notification stack.
-  Replaces ui/toast.ts imperative DOM manipulation.
-  Exposes showToast() via provide/inject so any descendant component
-  can trigger a toast without importing legacy modules.
+  App.vue provides a `showToast` / `dismissToast` API under a shared key,
+  delegating here, so any descendant component can trigger a toast without
+  importing legacy modules.
 
-  Each toast auto-dismisses after TOAST_DURATION_MS (5 s) with a
+  Each toast auto-dismisses after its own duration (5 s by default) with a
   progress-bar countdown indicator.
 -->
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useBreakpoint } from "../../composables/core/useBreakpoint";
+import { ToastType } from "../../types/app";
 
 // =========================================================================
 // Constants
 // =========================================================================
 
-/** Auto-dismiss duration in milliseconds (5 seconds). */
+/** Default auto-dismiss duration in milliseconds (5 seconds). */
 const TOAST_DURATION_MS = 5000;
 
 /** Max toasts visible at once on small screens (mobile / tablet). */
@@ -24,6 +25,13 @@ const MOBILE_MAX_VISIBLE_TOASTS = 1;
 /** Max toasts visible at once on large screens (desktop / wide-desktop). */
 const DESKTOP_MAX_VISIBLE_TOASTS = 5;
 
+/** BToast variant for each toast kind (`error` renders as `danger`). */
+const TOAST_VARIANTS = {
+  [ToastType.Success]: "success",
+  [ToastType.Error]: "danger",
+  [ToastType.Warning]: "warning",
+} as const satisfies Record<ToastType, string>;
+
 // =========================================================================
 // Types
 // =========================================================================
@@ -31,8 +39,10 @@ const DESKTOP_MAX_VISIBLE_TOASTS = 5;
 /** A single toast notification in the stack. */
 interface ToastEntry {
   id: number;
-  type: "success" | "error";
+  type: ToastType;
   message: string;
+  /** Auto-dismiss duration for this toast, in milliseconds. */
+  duration: number;
 }
 
 // =========================================================================
@@ -61,21 +71,27 @@ const maxVisibleToasts = computed(() =>
 // =========================================================================
 
 /**
- * Show a toast notification.  The toast auto-dismisses after
- * TOAST_DURATION_MS with a progress-bar countdown.
- * @param type - 'success' (green) or 'error' (red).
+ * Show a toast and return its id.
+ * @param type - The toast kind, which selects its variant.
  * @param message - Text to display in the toast body.
+ * @param durationMs - Auto-dismiss duration (defaults to 5 s).
+ * @returns The toast's id, usable with `dismissToast`.
  */
-function showToast(type: "success" | "error", message: string): void {
+function showToast(
+  type: ToastType,
+  message: string,
+  durationMs = TOAST_DURATION_MS,
+): number {
   const id = nextId++;
-  toasts.value = [...toasts.value, { id, type, message }];
+  toasts.value = [...toasts.value, { id, type, message, duration: durationMs }];
+  return id;
 }
 
 /**
- * Remove a toast from the stack by id.
+ * Dismiss a toast before its timer expires.
  * @param id - The unique id assigned when the toast was created.
  */
-function removeToast(id: number): void {
+function dismissToast(id: number): void {
   toasts.value = toasts.value.filter((t) => t.id !== id);
 }
 
@@ -93,7 +109,7 @@ function isOverflowToast(index: number): boolean {
 // Expose
 // =========================================================================
 
-defineExpose({ showToast });
+defineExpose({ showToast, dismissToast });
 </script>
 
 <template>
@@ -112,14 +128,12 @@ defineExpose({ showToast });
     <BToast
       v-for="(t, index) in toasts"
       :key="t.id"
-      :model-value="TOAST_DURATION_MS"
-      :variant="t.type === 'error' ? 'danger' : 'success'"
-      :progress-props="{
-        variant: t.type === 'error' ? 'danger' : 'success',
-      }"
+      :model-value="t.duration"
+      :variant="TOAST_VARIANTS[t.type]"
+      :progress-props="{ variant: TOAST_VARIANTS[t.type] }"
       :class="{ 'toast-overflow': isOverflowToast(index) }"
       solid
-      @hidden="removeToast(t.id)"
+      @hidden="dismissToast(t.id)"
     >
       {{ t.message }}
     </BToast>

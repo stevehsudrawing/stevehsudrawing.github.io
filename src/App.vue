@@ -18,7 +18,7 @@ import { useI18n } from "./composables/core/useI18n";
 import { usePageNavigation } from "./composables/core/usePageNavigation";
 import { useStoredValue } from "./composables/core/useStoredValue";
 import { useTheme } from "./composables/core/useTheme";
-import { SHOW_TOAST_KEY } from "./composables/core/useToast";
+import { TOAST_KEY } from "./composables/core/useToast";
 import { useModalStack } from "./composables/modals/useModalStack";
 import { usePictureViewerUrl } from "./composables/modals/usePictureViewerUrl";
 import { useStickerModal } from "./composables/modals/useStickerModal";
@@ -143,12 +143,15 @@ watch(
 // ---- Toast injection ----
 
 /**
- * Provide a global showToast function to all descendant components.
+ * Provide the toast API to all descendant components.
  * Delegates to ToastStack once it is mounted.  This is needed because
  * ToastStack is a sibling, not an ancestor, of the modal components.
+ * Before the stack mounts no toast can be shown yet, so the id is -1.
  */
-provide(SHOW_TOAST_KEY, (type: "success" | "error", message: string) => {
-  toastStackRef.value?.showToast(type, message);
+provide(TOAST_KEY, {
+  showToast: (type, message, durationMs) =>
+    toastStackRef.value?.showToast(type, message, durationMs) ?? -1,
+  dismissToast: (id) => toastStackRef.value?.dismissToast(id),
 });
 
 // ---- Secret-hash sticker trigger (#47c4ee) ----

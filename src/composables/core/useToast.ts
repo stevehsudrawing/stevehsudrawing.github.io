@@ -1,29 +1,35 @@
 /**
- * Toast composable — inject the global showToast function.
+ * Toast composable — inject the app's toast API.
  *
- * Relies on ToastStack.vue having provided the SHOW_TOAST_KEY
- * via `provide`.  Must be called inside a component that is a
- * descendant of <ToastStack> (or App.vue where ToastStack is mounted).
+ * App.vue provides `TOAST_KEY`, delegating to the mounted ToastStack, so any
+ * descendant of App.vue can show or dismiss a toast without importing the
+ * stack.
  */
-import { inject } from "vue";
+import { inject, type InjectionKey } from "vue";
+import type { ToastType } from "../../types/app";
 
-/** Injection key shared between ToastStack.vue and useToast(). */
-export const SHOW_TOAST_KEY = Symbol("showToast");
+/** The injected toast API — show one and keep its id, or dismiss it early. */
+export interface ToastApi {
+  /** Show a toast, returning its id (`-1` before the stack mounts). */
+  showToast: (type: ToastType, message: string, durationMs?: number) => number;
+  /** Dismiss one toast by id before it expires. */
+  dismissToast: (id: number) => void;
+}
+
+/** Injection key for the toast API (provided by App.vue). */
+export const TOAST_KEY: InjectionKey<ToastApi> = Symbol("toast");
 
 /**
- * @returns showToast(type, message) — call this to display a notification.
+ * Inject the toast API.
+ * @returns The app's `showToast` / `dismissToast` pair.
+ * @throws When called outside a component tree that provides `TOAST_KEY`.
  */
-export function useToast(): {
-  showToast: (type: "success" | "error", message: string) => void;
-} {
-  const showToast =
-    inject<(type: "success" | "error", message: string) => void>(
-      SHOW_TOAST_KEY,
-    );
-  if (!showToast) {
+export function useToast(): ToastApi {
+  const api = inject(TOAST_KEY);
+  if (!api) {
     throw new Error(
-      "useToast() must be used inside a component that is a descendant of <ToastStack>",
+      "useToast() must be called within a component tree that provides TOAST_KEY",
     );
   }
-  return { showToast };
+  return api;
 }

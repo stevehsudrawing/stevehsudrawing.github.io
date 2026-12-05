@@ -17,7 +17,6 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { ARTICLES_RESTRICTED_ARTWORKS } from "../../configs/sub-sites";
 import { useDragState } from "../../composables/core/useDragState";
 import { useI18n } from "../../composables/core/useI18n";
 import { useToast } from "../../composables/core/useToast";
@@ -28,6 +27,7 @@ import {
   useStackModal,
 } from "../../composables/modals/useModalStack";
 import { useRefreshWarningModal } from "../../composables/modals/useRefreshWarningModal";
+import { ARTICLES_RESTRICTED_ARTWORKS } from "../../configs/sub-sites";
 import { isWebGL2Supported } from "../../platform/advanced-feat-support";
 import {
   initSkinViewerStage,
@@ -35,6 +35,7 @@ import {
   type SkinViewerStageHandle,
 } from "../../platform/skin-viewer";
 import type { MinecraftProfile } from "../../types/app";
+import { ToastType } from "../../types/app";
 import CopyButton from "../buttons/CopyButton.vue";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
@@ -400,7 +401,8 @@ async function start(): Promise<void> {
       stage,
       canvas,
       profile: data,
-      onCapeError: () => showToast("error", t("text-skin-viewer-cape-error")),
+      onCapeError: () =>
+        showToast(ToastType.Error, t("text-skin-viewer-cape-error")),
       onWarning: (message) => console.warn(message),
       onAnimationStateChange: (state) => {
         animationState.value = state;

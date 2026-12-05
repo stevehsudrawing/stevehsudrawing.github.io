@@ -5,11 +5,12 @@
   `tag` prop.  Content is provided via the default slot.
 
   Copies `copyText` to clipboard on click and shows a toast via
-  useToast() (SHOW_TOAST_KEY provide/inject) for user feedback.
+  useToast() (TOAST_KEY provide/inject) for user feedback.
 -->
 <script setup lang="ts">
 import { useI18n } from "../../composables/core/useI18n";
 import { useToast } from "../../composables/core/useToast";
+import { ToastType } from "../../types/app";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 
 // =========================================================================
@@ -37,9 +38,9 @@ const { showToast } = useToast();
 async function onClick(): Promise<void> {
   try {
     await navigator.clipboard.writeText(props.copyText);
-    showToast("success", `${t("text-copied-text")}: ${props.copyText}`);
+    showToast(ToastType.Success, `${t("text-copied-text")}: ${props.copyText}`);
   } catch (err) {
-    showToast("error", "Failed to copy text");
+    showToast(ToastType.Error, "Failed to copy text");
     console.error("Failed to copy text:", err);
   }
 }

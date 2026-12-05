@@ -17,6 +17,7 @@ import {
 import { CACHED_APIS } from "../../configs/cached-apis";
 import { formatAbsoluteTime, formatRelativeTime } from "../../core/time";
 import { resolveLanguageAwareString } from "../../core/utils";
+import { ToastType } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
@@ -92,7 +93,7 @@ async function confirmRefresh(): Promise<void> {
   refreshing.value = false;
   pop();
   showToast(
-    ok ? "success" : "error",
+    ok ? ToastType.Success : ToastType.Error,
     t(ok ? "text-refresh-done" : "text-refresh-failed"),
   );
 }

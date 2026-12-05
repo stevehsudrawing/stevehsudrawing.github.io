@@ -24,6 +24,17 @@ export type EffectiveTheme = "light" | "dark";
 export type Breakpoint = "mobile" | "tablet" | "desktop" | "wide-desktop";
 
 // =========================================================================
+// Toast kinds
+// =========================================================================
+
+/** Toast kind — selects the BToast variant and the progress-bar color. */
+export const enum ToastType {
+  Success = "success",
+  Error = "error",
+  Warning = "warning",
+}
+
+// =========================================================================
 // localStorage keys
 // =========================================================================
 

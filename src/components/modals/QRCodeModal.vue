@@ -18,6 +18,7 @@ import {
 import { BASE_URL } from "../../configs/site-meta";
 import { cssVar } from "../../platform/css-var";
 import type { TypeAwareImageProps } from "../../types/app";
+import { ToastType } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
@@ -281,7 +282,7 @@ async function runWithBlob(
     buttonsDisabled.value = false;
     const label = errorLabel || "Failed to generate QR code image";
     console.error(label, error);
-    showToast("error", `${label}: ${(error as Error).message}`);
+    showToast(ToastType.Error, `${label}: ${(error as Error).message}`);
   }
 }
 
@@ -315,11 +316,11 @@ async function copyImage(): Promise<void> {
       await navigator.clipboard.write([
         new ClipboardItem({ "image/png": blob }),
       ]);
-      showToast("success", t("text-copied-image"));
+      showToast(ToastType.Success, t("text-copied-image"));
     } catch {
       // ClipboardItem("image/png") not supported — fall back to copying the URL
       await navigator.clipboard.writeText(url.value);
-      showToast("success", `${t("text-copied-text")}: ${url.value}`);
+      showToast(ToastType.Success, `${t("text-copied-text")}: ${url.value}`);
     }
   }, "Failed to copy QR code image");
 }
