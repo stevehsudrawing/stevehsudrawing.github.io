@@ -55,13 +55,15 @@ $shlh-font-icon: "Material Symbols Sharp Variable";
     format("woff2");
 }
 
-/* Base class for MaterialSymbol.vue — the official property set.
+/* Base class for MaterialSymbol.vue — the official property set, with one
+  deliberate deviation: the reference stylesheet pins `font-weight: normal`,
+  this class leaves the weight unset so the text's weight reaches the wght
+  axis — an icon carries the optical weight of the words beside it.
   `user-select: none` keeps the ligature text out of text selections;
   `-0.1875em` seats the glyph's ink on the text's baseline, and it is
   proportional because the size is. */
 .material-symbols-sharp {
   font-family: $shlh-font-icon;
-  font-weight: normal;
   font-style: normal;
   line-height: 1;
   display: inline-block;

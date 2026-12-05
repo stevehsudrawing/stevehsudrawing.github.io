@@ -13,6 +13,10 @@
                     font-variation-settings, which would outrank
                     `font-weight` and break inheritance and utilities)
 
+  The class itself sets no weight, so an icon without `weight` inherits
+  the weight of the text around it — Material's "same optical weight"
+  pairing rule. `weight` is the explicit override for one icon.
+
   Accessibility: decorative by default (`aria-hidden="true"`); pass
   `label` to render `role="img"` + `aria-label` instead.
 
@@ -31,7 +35,7 @@ const props = defineProps<{
   name: IconName;
   /** Render the filled variant (FILL axis 1).  Default `false`. */
   fill?: boolean;
-  /** Icon weight 100–700 (wght axis via `font-weight`). */
+  /** Icon weight 100–700 (wght axis via `font-weight`); omitted → the text's. */
   weight?: number;
   /** Optical size 20–48 (opsz axis); overrides automatic sizing. */
   opticalSize?: number;
