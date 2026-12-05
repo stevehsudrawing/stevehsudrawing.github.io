@@ -7,10 +7,10 @@
   query parameters and writes no history of its own; leaving the page
   closes it.
 
-  Chrome: the picture title, a footer with the zoom controls
-  (`remove` / slider / `add`) and the related-link button plus Close,
-  and the ALT description button on the image.  No QR share button (a
-  share target belongs to the URL-owning group viewer), no Back button
+  Chrome: the picture title, a footer with the usage popover, the zoom
+  controls (`remove` / slider / `add`) and the related-link button plus
+  Close, and the ALT description button on the image.  No QR share button
+  (a share target belongs to the URL-owning group viewer), no Back button
   (synonymous with Close) and no preview button (no recursion).
   Preview-only: `.no-copy` on a restricted picture.
 
@@ -21,7 +21,8 @@
   element is the stage-stretched box, so `contain: "outside"` reads a
   cover ratio of exactly 1 — the scale runs free in [1, 4] and the pan
   clamp keeps the box covering the stage at every scale.  The footer
-  starts with the usage popover (pointer / keyboard / touch).
+  starts with the usage popover (pointer / keyboard / touch) and the
+  description popover; the image carries no ALT trigger.
 -->
 <script setup lang="ts">
 import type { PanzoomObject } from "@panzoom/panzoom";
@@ -39,6 +40,7 @@ import type { FeatureAwarePictureProps } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
+import PictureAltPopover from "../popovers/PictureAltPopover.vue";
 import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
@@ -86,8 +88,9 @@ const licenseLink = computed(() =>
 /**
  * Stage display props: the caller's image props with the stage-owned keys
  * stripped (`class` is replaced, `aspectRatio` / `width` / `height` may
- * not compete with the stage sizing), the ALT button forced on when an
- * alt text exists and the preview button forced off.
+ * not compete with the stage sizing), the ALT button forced off — the
+ * footer's `info` popover describes the picture — and the preview button
+ * forced off.
  */
 const imageProps = computed<FeatureAwarePictureProps | null>(() => {
   const img = stackProps.value?.img;
@@ -104,8 +107,26 @@ const imageProps = computed<FeatureAwarePictureProps | null>(() => {
     class: licenseInfo.value?.noCopy
       ? "picture-single-img no-copy"
       : "picture-single-img",
-    showAltButton: !!img.alt,
+    showAltButton: false,
     previewable: false,
+  };
+});
+
+/**
+ * The description popover's content for the stacked picture — `null` when
+ * the picture has no alt text, so no empty `info` button renders.
+ */
+const altInfo = computed<{
+  title: string;
+  alt: string;
+  message?: string;
+} | null>(() => {
+  const img = imageProps.value;
+  if (!img?.alt) return null;
+  return {
+    title: img.title ?? "",
+    alt: img.alt,
+    message: img.message,
   };
 });
 
@@ -592,6 +613,15 @@ onBeforeUnmount(() => {
           :keyboard="t('text-viewer-usage-keyboard-zoom')"
           :touch="t('text-viewer-usage-touch-zoom')"
         />
+        <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
+          <button
+            type="button"
+            class="btn btn-same-padding btn-outline-primary btn-no-border"
+            :aria-label="t('text-image-description')"
+          >
+            <MaterialSymbol name="info" />
+          </button>
+        </PictureAltPopover>
         <!-- Zoom controls (left): step buttons flank the slider. -->
         <div
           class="picture-single-zoom-cluster d-flex align-items-center flex-grow-1 me-2"
@@ -695,7 +725,7 @@ onBeforeUnmount(() => {
 }
 
 /* The img caps against the MEASURED stage height (`syncStageHeightVar`)
-   — the wrapper stays picture-sized (the ALT anchor), so a percentage
+   — the wrapper stays picture-sized (the image's own box), so a percentage
    chain cannot reach it.  The viewport formula is the first-frame /
    no-JS fallback; `dvh` gets its own declaration so an unsupported unit
    cannot drop the whole rule. */

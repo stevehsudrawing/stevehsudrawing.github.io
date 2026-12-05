@@ -3,9 +3,9 @@
   (stack id `picture-group-viewer`; the single-image lightbox lives in
   PictureViewerModal.vue).  Uses the standard BModal chrome (consistent
   with QRCodeModal): the header title names the group, and its meta shows
-  the active picture's title beside the `n / m` count; the footer has zoom
-  (the single-viewer hand-off) /
-  QR-share / related-link / Close.  The dialog fills the
+  the active picture's title beside the `n / m` count; the footer has the
+  usage popover, the description popover, zoom (the single-viewer hand-off),
+  QR-share, related-link and Close.  The dialog fills the
   whole viewport (shared `.full-bleed-dialog` rules in base.css —
   both axes, zero margin) and the stage stretches the Swiper /
   fallback image.
@@ -17,7 +17,9 @@
       current picture with the restored dir-aware slide Transition +
       looping arrow buttons in the footer's left cluster; keyboard
       arrows via a window listener.
-  The footer starts with the usage popover (pointer / keyboard / touch).
+  The footer starts with the usage popover (pointer / keyboard / touch) and
+  the description popover (when the picture has an alt).  The picture itself
+  carries no ALT trigger.
   Mobile (≤ 768 px): the slides grow to the stage width, which pushes the
   coverflow neighbours fully outside the stage — the picture is enlarged
   to the stage width or height.
@@ -55,6 +57,7 @@ import type {
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
+import PictureAltPopover from "../popovers/PictureAltPopover.vue";
 import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
@@ -147,10 +150,8 @@ function picturePropsOf(pictureId: string): FeatureAwarePictureProps {
   const { aspectRatio: _ignored, ...rest } = resolvePicture(pictureId);
   return {
     ...rest,
-    // ALT button on the ACTIVE slide only — the side slides are partially
-    // visible click affordances and four floating buttons would be noise.
-    // The preview button never renders inside a lightbox.
-    showAltButton: pictureId === current.value,
+    // The preview button never renders inside a lightbox; the description
+    // lives in the footer, so the picture itself carries no ALT trigger.
     previewable: false,
   } as FeatureAwarePictureProps;
 }
@@ -192,6 +193,21 @@ const groupTitle = computed(() =>
 const pictureTitle = computed(() =>
   current.value ? (resolvePicture(current.value).title ?? "") : "",
 );
+
+/**
+ * Description props of the ACTIVE picture — the footer popover's content,
+ * or `null` when the picture has no alt text (the button then hides).
+ */
+const altInfo = computed<{
+  title: string;
+  alt: string;
+  message: string;
+} | null>(() => {
+  const id = current.value;
+  if (!id) return null;
+  const { title, alt, message } = resolvePicture(id);
+  return alt ? { title: title ?? "", alt, message: message ?? "" } : null;
+});
 
 /**
  * QR share-card title — the picture's resolved title plus the
@@ -506,6 +522,15 @@ onBeforeUnmount(() => {
           :keyboard="t('text-viewer-usage-keyboard-switch')"
           :touch="isSwiper ? t('text-viewer-usage-touch-switch') : undefined"
         />
+        <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
+          <button
+            type="button"
+            class="btn btn-same-padding btn-outline-primary btn-no-border"
+            :aria-label="$t('text-image-description')"
+          >
+            <MaterialSymbol name="info" />
+          </button>
+        </PictureAltPopover>
         <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
           <button
             type="button"

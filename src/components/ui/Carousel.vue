@@ -9,8 +9,8 @@
       `picGroupId` prop (picture ids are resolved through the registry)
     - One controls group: play/pause + per-slide countdown bars +
       preview button (expanded on hover / always for keyboard+touch) —
-      the preview opens the GROUP lightbox, where the ALT description
-      and the slide's related link live
+      the preview opens the GROUP lightbox, where the picture
+      description popover and the slide's related link live
     - Adaptive control color from the active image's edge luminance
 
   Unsupported browsers (Swiper v14 baseline) and a disabled

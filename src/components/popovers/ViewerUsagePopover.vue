@@ -6,8 +6,9 @@
   table follows the About page's borderless term/description pattern.
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue";
+import { ref } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
+import { usePopoverEscape } from "../../composables/modals/usePopoverEscape";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 
 // =========================================================================
@@ -32,28 +33,8 @@ const { t } = useI18n();
 /** Whether the popover is open (the trigger toggles it). */
 const usageShown = ref(false);
 
-/**
- * Close the popover on Escape without letting the event reach the modal:
- * the modal would otherwise treat it as "dismiss the whole dialog".
- * @param event The window-level keydown event.
- */
-function onUsageKeydown(event: KeyboardEvent): void {
-  if (event.key !== "Escape") return;
-  event.preventDefault();
-  event.stopPropagation();
-  usageShown.value = false;
-}
-
-// Listen only while the popover is open, so Escape keeps dismissing the
-// modal when there is nothing to close here.
-watch(usageShown, (open) => {
-  if (open) window.addEventListener("keydown", onUsageKeydown, true);
-  else window.removeEventListener("keydown", onUsageKeydown, true);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("keydown", onUsageKeydown, true);
-});
+// Escape closes this popover first and keeps the modal open.
+usePopoverEscape(usageShown);
 </script>
 
 <template>

@@ -21,11 +21,12 @@
 
   Overlay controls (opt-in): with `showAltButton` and/or `previewable`
   the component adds corner controls on the bottom edge — an ALT button
-  opening a BPopover with the picture title (falling back to the generic
-  description label), the image description and the optional `message`
-  as its secondary line, and a preview button opening the single-image
-  viewer (or the GROUP viewer when `previewGroupId` is set).  `relatedLink`
-  is carried for the lightboxes only; `message` renders only in the ALT popover.
+  opening the shared PictureAltPopover (the picture title, falling back to
+  the generic description label, the image description and the optional
+  `message` as its secondary line), and a preview button opening the
+  single-image viewer (or the GROUP viewer when `previewGroupId` is set).
+  `relatedLink` is carried for the lightboxes only; `message` renders only
+  in the description popover.
 
   Failure handling: a failed image keeps the neutral plate
   (`--bs-secondary-bg`, no shimmer) and lets the browser render its
@@ -49,6 +50,7 @@ import type {
   ThemeAwareImgSrcMap,
 } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
+import PictureAltPopover from "../popovers/PictureAltPopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 
 // =========================================================================
@@ -83,14 +85,6 @@ const imgRef = ref<HTMLImageElement>();
 
 /** ALT corner button — only when requested AND an alt text exists. */
 const hasAltButton = computed(() => !!props.showAltButton && !!props.alt);
-
-/**
- * ALT popover header — the picture title, or the generic description
- * label when none was passed.  An empty title falls back too: the i18n
- * resolver returns "" for a missing key, and `||` (never `??`) is what
- * turns that into the default.
- */
-const popoverTitle = computed(() => props.title || t("text-image-description"));
 
 /** Whether the positioned wrapper + overlay controls are rendered. */
 const hasOverlayControls = computed(
@@ -349,29 +343,21 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
       class="picture-overlay-controls"
       :class="overlayPaletteClass"
     >
-      <BPopover
+      <PictureAltPopover
         v-if="hasAltButton"
-        :title="popoverTitle"
-        placement="top"
-        hover
-        focus
-        lazy
-        teleport-to="body"
+        :title="title"
+        :alt="alt ?? ''"
+        :message="message"
+        mode="hover"
       >
-        <template #target>
-          <button
-            type="button"
-            class="picture-overlay-btn picture-overlay-btn-alt"
-            :aria-label="t('text-image-description')"
-          >
-            ALT
-          </button>
-        </template>
-        {{ alt }}
-        <div v-if="message" class="picture-alt-popover-message">
-          <i>{{ message }}</i>
-        </div>
-      </BPopover>
+        <button
+          type="button"
+          class="picture-overlay-btn picture-overlay-btn-alt"
+          :aria-label="t('text-image-description')"
+        >
+          ALT
+        </button>
+      </PictureAltPopover>
       <TooltipTrigger
         v-if="previewable && !failed"
         :title="t('text-image-preview')"
@@ -528,15 +514,6 @@ html.user-input-keyboard .picture-overlay-btn {
   background: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
   pointer-events: none;
-}
-
-/* --- ALT popover content ---
-   Secondary line under the alt text — the picture `message`, when
-   present.  Lives inside the teleported popover body; the slot content
-   keeps this component's scope attribute, so the scoped rule matches. */
-.picture-alt-popover-message {
-  margin-top: 0.25rem;
-  color: var(--bs-secondary-color);
 }
 
 /* --- Image placeholder (reserved-space reservation + shimmer) ---
