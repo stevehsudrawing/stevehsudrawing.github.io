@@ -2,8 +2,9 @@
   PictureGroupViewerModal.vue — multi-image lightbox for the Gallery page
   (stack id `picture-group-viewer`; the single-image lightbox lives in
   PictureViewerModal.vue).  Uses the standard BModal chrome (consistent
-  with QRCodeModal): the header title shows the picture description and
-  its `n / m` count; the footer has zoom (the single-viewer hand-off) /
+  with QRCodeModal): the header title names the group, and its meta shows
+  the active picture's title beside the `n / m` count; the footer has zoom
+  (the single-viewer hand-off) /
   QR-share / related-link / Close.  The dialog fills the
   whole viewport (shared `.full-bleed-dialog` rules in base.css —
   both axes, zero margin) and the stage stretches the Swiper /
@@ -182,8 +183,13 @@ const pictureProps = computed<FeatureAwarePictureProps | null>(() =>
 /** `.picture-viewer-stage` element (measured for the image cap). */
 const stageRef = ref<HTMLElement | null>(null);
 
-/** Picture title shown in the chrome bar (registry-resolved). */
-const title = computed(() =>
+/** The group's name — the section heading the gallery gives it. */
+const groupTitle = computed(() =>
+  groupId.value ? t(`text-${groupId.value}`) : "",
+);
+
+/** Picture title shown beside the count (registry-resolved). */
+const pictureTitle = computed(() =>
   current.value ? (resolvePicture(current.value).title ?? "") : "",
 );
 
@@ -195,8 +201,8 @@ const title = computed(() =>
  * card.  Falls back to the site name only when the title is empty.
  */
 const qrTitle = computed(() =>
-  title.value
-    ? `${title.value} (${t("text-picture")})`
+  pictureTitle.value
+    ? `${pictureTitle.value} (${t("text-picture")})`
     : t("text-steve-hsu-s-link-hub"),
 );
 
@@ -401,7 +407,7 @@ onBeforeUnmount(() => {
 <template>
   <BModal
     v-model="visible"
-    :title="title"
+    :title="groupTitle"
     header-class="h5 modal-title modal-header-meta"
     no-header-close
     dialog-class="full-bleed-dialog"
@@ -409,11 +415,18 @@ onBeforeUnmount(() => {
     @hidden="onHidden"
   >
     <template #header="{ id }">
-      <ModalHeader :id="id" :title="title">
+      <ModalHeader :id="id" :title="groupTitle">
         <template #meta>
-          <span class="picture-viewer-fraction"
-            >{{ index + 1 }} / {{ contents.length }}</span
-          >
+          <div class="picture-viewer-meta">
+            <div>
+              <TooltipTrigger v-if="pictureTitle" :title="pictureTitle">
+                <span class="picture-viewer-name">{{ pictureTitle }}</span>
+              </TooltipTrigger>
+            </div>
+            <span class="picture-viewer-fraction"
+              >{{ index + 1 }} / {{ contents.length }}</span
+            >
+          </div>
         </template>
       </ModalHeader>
     </template>
@@ -701,9 +714,33 @@ onBeforeUnmount(() => {
   transform: translateX(-25%) rotateY(-15deg) scale(0.75);
 }
 
+/* --- Header meta: the picture's name beside the count ---
+   The slot is a content-width item on wide (the header row's right edge)
+   and a full row below 768 px, so one space-between puts the count at the
+   right edge when the row is full and keeps the pair together otherwise. */
+.picture-viewer-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+  color: var(--bs-secondary-color);
+}
+
+/* One line only: the count keeps its width, the name gives way.  The
+   separation is the name's margin, not a `gap`: the tooltip's hidden
+   container renders as a third flex item beside it. */
+.picture-viewer-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-inline-end: 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* --- Fraction indicator (current / total) --- */
 .picture-viewer-fraction {
-  color: var(--bs-secondary-color);
+  flex: none;
   font-feature-settings: "tnum" 1;
 }
 </style>
