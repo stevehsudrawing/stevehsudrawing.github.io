@@ -82,7 +82,7 @@
 | Package Manager    | [pnpm](https://pnpm.io/)                                                                                            |
 | CSS Framework      | [Bootstrap 5.3.8](https://getbootstrap.com/)                                                                        |
 | Font               | [Inter Variable](https://github.com/rsms/inter) / [Roboto Mono Variable](https://github.com/googlefonts/RobotoMono) |
-| Icons              | [Material Symbols Outlined](https://fonts.google.com/icons) (self-hosted subset)                                    |
+| Icons              | [Material Symbols Sharp](https://fonts.google.com/icons) (self-hosted subset)                                       |
 | QR Code            | [qrcode](https://github.com/soldair/node-qrcode)                                                                    |
 | HTML-to-Image      | [html-to-image](https://github.com/bubkoo/html-to-image)                                                            |
 | Charts             | [Chart.js](https://www.chartjs.org/)                                                                                |

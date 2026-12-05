@@ -4,7 +4,7 @@
  *
  * Regenerated automatically by `build/icon-subset-plugin.ts` (dev-server
  * start / save and `pnpm build`).  Source font:
- * @fontsource-variable/material-symbols-outlined (latin full-axes woff2,
+ * @fontsource-variable/material-symbols-sharp (latin full-axes woff2,
  * subsetted to the names below).
  */
 

@@ -1,6 +1,6 @@
 Material Symbols notice
 
-The icon webfont this site serves is a subset of the Material Symbols Outlined
+The icon webfont this site serves is a subset of the Material Symbols Sharp
 variable font (https://fonts.google.com/icons), which Google LLC distributes
 under the Apache License, Version 2.0.
 

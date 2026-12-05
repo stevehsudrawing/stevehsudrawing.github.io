@@ -603,8 +603,8 @@ watch(swiperEnabled, (enabled) => {
 
 /* Icon hidden while collapsed; fades in on expand (opacity set in the
    expanded-state rules). */
-.carousel-play-toggle > .material-symbols-outlined,
-.carousel-preview-btn > .material-symbols-outlined {
+.carousel-play-toggle > .material-symbols-sharp,
+.carousel-preview-btn > .material-symbols-sharp {
   opacity: 0;
   transition: opacity var(--shlh-duration-fast) ease;
 }
@@ -736,10 +736,8 @@ watch(swiperEnabled, (enabled) => {
   background: var(--shlh-on-image-control-bg);
 }
 
-.illustration-carousel:hover .carousel-play-toggle > .material-symbols-outlined,
-.illustration-carousel:hover
-  .carousel-preview-btn
-  > .material-symbols-outlined {
+.illustration-carousel:hover .carousel-play-toggle > .material-symbols-sharp,
+.illustration-carousel:hover .carousel-preview-btn > .material-symbols-sharp {
   opacity: 1;
 }
 
@@ -757,11 +755,11 @@ html.user-input-keyboard .illustration-carousel .carousel-preview-btn {
 html.user-input-keyboard
   .illustration-carousel
   .carousel-play-toggle
-  > .material-symbols-outlined,
+  > .material-symbols-sharp,
 html.user-input-keyboard
   .illustration-carousel
   .carousel-preview-btn
-  > .material-symbols-outlined {
+  > .material-symbols-sharp {
   opacity: 1;
 }
 
@@ -777,8 +775,8 @@ html.user-input-keyboard
     background: var(--shlh-on-image-control-bg);
   }
 
-  .illustration-carousel .carousel-play-toggle > .material-symbols-outlined,
-  .illustration-carousel .carousel-preview-btn > .material-symbols-outlined {
+  .illustration-carousel .carousel-play-toggle > .material-symbols-sharp,
+  .illustration-carousel .carousel-preview-btn > .material-symbols-sharp {
     opacity: 1;
   }
 }

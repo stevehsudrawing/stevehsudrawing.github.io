@@ -111,13 +111,13 @@ onBeforeUnmount(() => {
 
 /* The hint's arrows sit below its caption on purpose; the rounding keeps them
    on even pixels like every other icon. */
-.scroll-hint .material-symbols-outlined {
+.scroll-hint .material-symbols-sharp {
   font-size: 0.7rem;
   vertical-align: middle;
 }
 
 @supports (font-size: round(up, 1em, 2px)) {
-  .scroll-hint .material-symbols-outlined {
+  .scroll-hint .material-symbols-sharp {
     font-size: round(up, 0.7rem, 2px);
   }
 }

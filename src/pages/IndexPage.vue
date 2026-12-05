@@ -273,7 +273,7 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
   font-size: 0.8rem;
 }
 
-.scroll-down-tip > .material-symbols-outlined {
+.scroll-down-tip > .material-symbols-sharp {
   font-size: 1rem;
 }
 </style>

@@ -1,7 +1,7 @@
 <!--
   MaterialSymbol.vue — Material Symbols icon rendered from a ligature name.
 
-  Renders <span class="material-symbols-outlined"> whose text content is
+  Renders <span class="material-symbols-sharp"> whose text content is
   the ligature itself; `name` is typed by the generated `IconName` union
   (src/types/icons.ts), so unknown names fail `pnpm typecheck`.
 
@@ -59,7 +59,7 @@ const variationSettings = computed<string | undefined>(() => {
 
 <template>
   <span
-    class="material-symbols-outlined"
+    class="material-symbols-sharp"
     :style="{ fontVariationSettings: variationSettings, fontWeight: weight }"
     :aria-hidden="label ? undefined : 'true'"
     :role="label ? 'img' : undefined"

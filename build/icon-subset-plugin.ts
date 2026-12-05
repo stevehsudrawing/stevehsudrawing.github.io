@@ -44,9 +44,9 @@ const SOURCE_FONT = resolve(
   ROOT,
   "node_modules",
   "@fontsource-variable",
-  "material-symbols-outlined",
+  "material-symbols-sharp",
   "files",
-  "material-symbols-outlined-latin-full-normal.woff2",
+  "material-symbols-sharp-latin-full-normal.woff2",
 );
 
 /** The raw hb-subset wasm shipped by harfbuzzjs. */
@@ -63,7 +63,7 @@ const OUT_FONT = resolve(
   SRC,
   "assets",
   "fonts",
-  "material-symbols-outlined-subset.woff2",
+  "material-symbols-sharp-subset.woff2",
 );
 
 /** Generated (committed) icon-name manifest. */
@@ -342,7 +342,7 @@ function renderManifest(names: string[]): string {
     " *",
     " * Regenerated automatically by `build/icon-subset-plugin.ts` (dev-server",
     " * start / save and `pnpm build`).  Source font:",
-    " * @fontsource-variable/material-symbols-outlined (latin full-axes woff2,",
+    " * @fontsource-variable/material-symbols-sharp (latin full-axes woff2,",
     " * subsetted to the names below).",
     " */",
     "",

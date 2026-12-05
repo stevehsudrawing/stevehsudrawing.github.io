@@ -4,7 +4,7 @@
 
 /* The icon face is a Sass variable: its only reader is the class below, and
    no runtime code overrides it. */
-$shlh-font-icon: "Material Symbols Outlined Variable";
+$shlh-font-icon: "Material Symbols Sharp Variable";
 
 :root {
   --shlh-font-emoji:
@@ -47,11 +47,11 @@ $shlh-font-icon: "Material Symbols Outlined Variable";
    file as a static instance instead of rendering the raw ligature
    words. */
 @font-face {
-  font-family: "Material Symbols Outlined Variable";
+  font-family: "Material Symbols Sharp Variable";
   font-style: normal;
   font-weight: 100 700;
   font-display: block;
-  src: url("../assets/fonts/material-symbols-outlined-subset.woff2")
+  src: url("../assets/fonts/material-symbols-sharp-subset.woff2")
     format("woff2");
 }
 
@@ -59,7 +59,7 @@ $shlh-font-icon: "Material Symbols Outlined Variable";
   `user-select: none` keeps the ligature text out of text selections;
   `-0.1875em` seats the glyph's ink on the text's baseline, and it is
   proportional because the size is. */
-.material-symbols-outlined {
+.material-symbols-sharp {
   font-family: $shlh-font-icon;
   font-weight: normal;
   font-style: normal;
@@ -82,12 +82,12 @@ $shlh-font-icon: "Material Symbols Outlined Variable";
    component overrides win regardless of source order.  An engine without
    `round()` (Chrome < 125 / Firefox < 118 / Safari < 15.4) keeps the
    fractional size, so the icon is still there and only its box is uneven. */
-:where(.material-symbols-outlined) {
+:where(.material-symbols-sharp) {
   font-size: 1.125em;
 }
 
 @supports (font-size: round(up, 1em, 2px)) {
-  :where(.material-symbols-outlined) {
+  :where(.material-symbols-sharp) {
     font-size: round(up, 1.125em, 2px);
   }
 }
