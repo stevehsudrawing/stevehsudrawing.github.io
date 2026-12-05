@@ -11,7 +11,12 @@ import type { ToastType } from "../../types/app";
 /** The injected toast API — show one and keep its id, or dismiss it early. */
 export interface ToastApi {
   /** Show a toast, returning its id (`-1` before the stack mounts). */
-  showToast: (type: ToastType, message: string, durationMs?: number) => number;
+  showToast: (
+    type: ToastType,
+    message: string,
+    durationMs?: number,
+    noCloseButton?: boolean,
+  ) => number;
   /** Dismiss one toast by id before it expires. */
   dismissToast: (id: number) => void;
 }

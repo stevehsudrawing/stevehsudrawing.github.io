@@ -223,6 +223,7 @@ export function usePageNavigation(
         ToastType.Warning,
         t("text-route-timeout-warning"),
         TIMEOUT_MS - WARN_AFTER_MS,
+        true,
       );
       if (pending?.target === target) pending.warningToastId = warningToastId;
       reloadTimer = setTimeout(() => {

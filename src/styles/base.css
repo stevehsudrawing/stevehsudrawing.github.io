@@ -386,6 +386,13 @@ h6,
   white-space: nowrap;
 }
 
+/* --- Toast --- */
+
+.toast {
+  --bs-toast-bg: rgba(var(--bs-body-bg-rgb), var(--shlh-opacity-toast));
+  backdrop-filter: var(--shlh-backdrop-filter-sm-glass);
+}
+
 /* --- Shared viewport-filling dialogs --- */
 /* The picture viewers (single / group) and future modals fill the
    whole viewport — both axes, zero margin.  The modal DOM is

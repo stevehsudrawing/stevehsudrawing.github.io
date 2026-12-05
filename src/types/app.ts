@@ -27,7 +27,7 @@ export type Breakpoint = "mobile" | "tablet" | "desktop" | "wide-desktop";
 // Toast kinds
 // =========================================================================
 
-/** Toast kind — selects the BToast variant and the progress-bar color. */
+/** Toast kind — selects the border accent and the progress-bar color. */
 export const enum ToastType {
   Success = "success",
   Error = "error",

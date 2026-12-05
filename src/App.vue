@@ -98,8 +98,9 @@ const toastStackRef = ref<InstanceType<typeof ToastStack>>();
 
 /** Toast API, provided below and shared with the router watchdog. */
 const toast: ToastApi = {
-  showToast: (type, message, durationMs) =>
-    toastStackRef.value?.showToast(type, message, durationMs) ?? -1,
+  showToast: (type, message, durationMs, noCloseButton) =>
+    toastStackRef.value?.showToast(type, message, durationMs, noCloseButton) ??
+    -1,
   dismissToast: (id) => toastStackRef.value?.dismissToast(id),
 };
 

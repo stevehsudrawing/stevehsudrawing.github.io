@@ -50,6 +50,7 @@
   --shlh-opacity-loading: 0.5;
   --shlh-opacity-changelog-timeline: 0.5;
   --shlh-opacity-shimmer: 0.08;
+  --shlh-opacity-toast: 0.8;
   --shlh-opacity-on-image-bar: 0.3;
   --shlh-opacity-on-image-toast: 0.3;
 
@@ -99,6 +100,7 @@
     --shlh-content-filter-sm: none;
     --shlh-opacity-surface: 1;
     --shlh-opacity-backdrop: 1;
+    --shlh-opacity-toast: 1;
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
   }
@@ -111,6 +113,7 @@
     --shlh-opacity-surface: 1;
     --shlh-opacity-backdrop: 1;
     --shlh-opacity-shimmer: 0.15;
+    --shlh-opacity-toast: 1;
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
   }
