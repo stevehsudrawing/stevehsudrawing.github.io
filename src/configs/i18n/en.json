@@ -101,6 +101,7 @@
   "text-profile": "Profile",
   "text-qq-groups": "QQ Groups",
   "text-qr-code": "QR Code",
+  "text-qr-code-generation-failed": "Could not generate a QR code for this link.",
   "text-quanto-flx": "Quanto Flx",
   "text-quanto-original": "Quanto Original",
   "text-quanto-series-team": "Quanto Series Team",

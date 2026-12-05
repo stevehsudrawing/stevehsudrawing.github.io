@@ -23,6 +23,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import InlineSvg from "../ui/InlineSvg.vue";
+import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
 import ModalHeader from "../ui/ModalHeader.vue";
 
 // =========================================================================
@@ -38,6 +39,8 @@ const { appliedTheme } = useTheme();
 const { showToast } = useToast();
 
 const qrImageUrl = ref("");
+/** True when no error-correction level fits the current URL. */
+const qrError = ref(false);
 const buttonsDisabled = ref(false);
 
 // ---- Derived (narrowed from the stack entry) ----
@@ -123,6 +126,13 @@ function readQrColors(): { dark: string; light: string } {
 }
 
 /**
+ * Error-correction ladder, strongest first. The first level that fits is
+ * kept: one level weaker still scans, while a URL that overflows every level
+ * yields no code at all.
+ */
+const QR_EC_LEVELS = ["H", "Q", "M", "L"] as const;
+
+/**
  * Render the QR for the current URL into a 750 px data URL.
  *
  * The card paints it with `#qr-code-image` rather than a `<canvas>`:
@@ -132,18 +142,36 @@ function readQrColors(): { dark: string; light: string } {
  * composites it onto the capture for engines that start the nested-image
  * decode late (see `paintQrOntoCapture()`). 750 px is 1:1 with the
  * `pixelRatio: 3` export of the 250 px box.
- * @returns A promise that resolves once `qrImageUrl` holds the new URL.
+ *
+ * The level walks `QR_EC_LEVELS`: `toDataURL` rejects when the URL does not
+ * fit the requested level, and the first level that fits is kept. When none
+ * does, the previous image is cleared and `qrError` takes its place in the
+ * card.
+ *
+ * @returns A promise that resolves once `qrImageUrl` and `qrError` settle.
  */
 async function generateQR(): Promise<void> {
   if (!url.value) return;
 
   const { dark, light } = readQrColors();
-  qrImageUrl.value = await QRCode.toDataURL(url.value, {
-    width: 750,
-    margin: 0,
-    color: { dark, light },
-    errorCorrectionLevel: "Q",
-  });
+  for (const level of QR_EC_LEVELS) {
+    try {
+      qrImageUrl.value = await QRCode.toDataURL(url.value, {
+        width: 750,
+        margin: 0,
+        color: { dark, light },
+        errorCorrectionLevel: level,
+      });
+      qrError.value = false;
+      return;
+    } catch {
+      // This level cannot hold the URL; the next one may.
+    }
+  }
+
+  qrImageUrl.value = "";
+  qrError.value = true;
+  console.error("QR code generation failed for URL:", url.value);
 }
 
 // Regenerate on open, on URL changes while open, and after the theme
@@ -379,7 +407,14 @@ function openLink(): void {
             aria-hidden="true"
           />
           <!-- Center overlay icon -->
+          <LoadingPlaceholder
+            v-else-if="qrError"
+            class="qr-code-state w-100 text-center"
+            state="error"
+            :label="$t('text-qr-code-generation-failed')"
+          />
           <span
+            v-if="qrImageUrl"
             id="qr-code-icon-bg"
             class="rounded-2 d-flex align-items-center justify-content-center"
           >
@@ -441,7 +476,7 @@ function openLink(): void {
             class="btn btn-same-padding btn-outline-primary btn-no-border"
             :aria-label="$t('text-share')"
             @click="shareImage()"
-            :disabled="buttonsDisabled"
+            :disabled="buttonsDisabled || !qrImageUrl"
           >
             <MaterialSymbol name="share" />
           </button>
@@ -452,7 +487,7 @@ function openLink(): void {
             class="btn btn-same-padding btn-outline-primary btn-no-border"
             :aria-label="$t('text-download')"
             @click="downloadPNG()"
-            :disabled="buttonsDisabled"
+            :disabled="buttonsDisabled || !qrImageUrl"
           >
             <MaterialSymbol name="download" />
           </button>
@@ -463,7 +498,7 @@ function openLink(): void {
             class="btn btn-same-padding btn-outline-primary btn-no-border me-auto"
             :aria-label="$t('text-copy')"
             @click="copyImage()"
-            :disabled="buttonsDisabled"
+            :disabled="buttonsDisabled || !qrImageUrl"
           >
             <MaterialSymbol name="content_copy" />
           </button>
@@ -568,9 +603,11 @@ function openLink(): void {
   margin: 0 auto;
 }
 
-/* Both children share the single cell so the icon sits over the QR. */
+/* The QR image, the centre icon and the failure placeholder share the single
+   cell, so the card keeps the same 250 px box in every state. */
 #qr-code-image,
-#qr-code-icon-bg {
+#qr-code-icon-bg,
+.qr-code-state {
   grid-area: 1 / 1;
 }
 

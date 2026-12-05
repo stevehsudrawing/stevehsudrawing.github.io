@@ -89,6 +89,7 @@
   "text-profile": "個人資料",
   "text-qq-groups": "QQ 群組",
   "text-qr-code": "QR 碼",
+  "text-qr-code-generation-failed": "無法為此連結產生 QR 碼。",
   "text-rednote": "小紅書",
   "text-refresh-done": "已取得最新資料。",
   "text-refresh-failed": "取得最新資料失敗。",
