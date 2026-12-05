@@ -483,7 +483,7 @@ function labelFor(eventType: string): string {
 
 .chart-with-labels {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--shlh-space-md);
   flex: 1;
   min-height: 5rem;
 }

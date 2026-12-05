@@ -34,6 +34,12 @@
    rings are compiled out in bootstrap.scss. The ring sits outside the box on
    the page, so it reads against any fill and no component restates it. */
 
+/* One ring for every focusable control. The tokens split the stroke from the
+   space it needs: `--shlh-focus-ring-offset` is where the ring's outer edge
+   lands, so the offset is the difference. Four rather than two so the ring
+   clears neighbouring text, and the same four is the room the horizontal
+   scroll strips give back. */
+
 :focus-visible,
 .btn:focus-visible,
 .form-control:focus-visible,
@@ -43,8 +49,10 @@
 .nav-link:focus-visible,
 .btn-close:focus-visible,
 .dropdown-item:focus-visible {
-  outline: 2px solid var(--shlh-focus-ring-color);
-  outline-offset: 2px;
+  outline: var(--shlh-focus-ring-width) solid var(--shlh-focus-ring-color);
+  outline-offset: calc(
+    var(--shlh-focus-ring-offset) - var(--shlh-focus-ring-width)
+  );
 }
 
 /* ==========================================================================
@@ -52,7 +60,7 @@
    ========================================================================== */
 
 /* `prefers-reduced-transparency` is handled as parameter variants in
-   `parameters.css` instead: blur radii go to 0 and surfaces go opaque, which
+   `parameters.scss` instead: blur radii go to 0 and surfaces go opaque, which
    is a value change rather than a rule change. The one exception is a
    framework knob with no `--shlh-` indirection, overridden below. */
 
@@ -115,7 +123,7 @@ body {
 }
 
 hr {
-  margin: 1.5rem 0;
+  margin: var(--shlh-space-2xl) 0;
 }
 
 #page-content {
@@ -219,7 +227,7 @@ code {
   --bs-border-radius-2xl: 0;
 
   /* Focus ring reset */
-  --bs-focus-ring-width: 2px;
+  --bs-focus-ring-width: var(--shlh-focus-ring-width);
   --bs-focus-ring-opacity: 1;
 
   /* Typography */
@@ -361,11 +369,11 @@ h6,
    step — the title owns the header's size. */
 .modal-header-meta {
   flex-wrap: wrap;
-  row-gap: 0.25rem;
+  row-gap: var(--shlh-space-xs);
 }
 
 .modal-header-meta > .modal-header-meta-item {
-  font-size: 0.875rem;
+  font-size: var(--shlh-font-size-sm);
   line-height: inherit;
   margin-left: auto;
 }
@@ -429,7 +437,7 @@ h6,
 }
 
 .popover-header {
-  padding-top: 0.75rem;
+  padding-top: var(--shlh-space-lg);
   border-bottom: none;
   font-weight: calc(var(--bs-body-font-weight) + 200);
 }
@@ -454,14 +462,14 @@ h6,
    what keeps the row inside the viewport on a phone. A wider gutter would hang
    the row past both, so only the row gap is ours. */
 .cards-grid-wrapper {
-  margin-top: var(--shlh-space-md);
+  margin-top: var(--shlh-space-2xl);
 }
 
 /* Only the row gap is ours: the column gutter has to equal `.container`'s,
    whose negative row margin it cancels, so the grid inherits that width and
    keeps the rows tighter than the columns on purpose. */
 .cards-grid {
-  --bs-gutter-y: var(--shlh-space-md);
+  --bs-gutter-y: var(--shlh-space-2xl);
 }
 
 /* --- Tooltip --- */
@@ -704,7 +712,7 @@ a:active {
   }
 
   .footer {
-    border-top: 1px solid var(--bs-body-color);
+    border-top: var(--shlh-border);
   }
 
   /* Bootstrap's tooltip is 0.9 opaque; at this contrast it reads as a panel

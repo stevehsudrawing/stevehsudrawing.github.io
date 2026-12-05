@@ -94,35 +94,35 @@ onBeforeUnmount(() => {
   overflow-x: auto;
   flex-wrap: nowrap;
   -webkit-overflow-scrolling: touch;
-  padding: 4px;
-  margin: -4px;
+  padding: var(--shlh-focus-ring-offset);
+  margin: calc(-1 * var(--shlh-focus-ring-offset));
 }
 
 /* ==== Scroll Hint ==== */
 
 .scroll-hint {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: var(--shlh-font-size-xs);
   color: var(--bs-secondary-color, #6e6e6e);
-  margin-top: 0.375rem;
+  margin-top: var(--shlh-space-sm);
   user-select: none;
-  animation: scrollHintFadeIn 0.3s ease;
+  animation: scroll-hint-fade-in 0.3s ease;
 }
 
 /* The hint's arrows sit below its caption on purpose; the rounding keeps them
    on even pixels like every other icon. */
 .scroll-hint .material-symbols-sharp {
-  font-size: 0.7rem;
+  font-size: var(--shlh-font-size-xs);
   vertical-align: middle;
 }
 
 @supports (font-size: round(up, 1em, 2px)) {
   .scroll-hint .material-symbols-sharp {
-    font-size: round(up, 0.7rem, 2px);
+    font-size: round(up, var(--shlh-font-size-xs), 2px);
   }
 }
 
-@keyframes scrollHintFadeIn {
+@keyframes scroll-hint-fade-in {
   from {
     opacity: 0;
     transform: translateY(-4px);

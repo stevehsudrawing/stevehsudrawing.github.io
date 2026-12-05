@@ -125,7 +125,8 @@ function onClick(e: MouseEvent): void {
 <style scoped>
 /* A mark beside running text, so it is a ratio of the link's own size, rounded
    to the same even step as the icons; `margin-inline-start` opens the gap the
-   old transform only moved the ink within. */
+   old transform only moved the ink within. It stays in em so the gap
+   follows the link's own size, unlike a `--shlh-space-*` step. */
 .link-indicator {
   font-size: 0.625em;
   vertical-align: text-top;

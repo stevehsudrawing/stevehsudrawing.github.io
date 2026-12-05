@@ -346,20 +346,20 @@ function openRefresh(): void {
 
 .changelog-content {
   min-width: 0;
+  font-size: var(--shlh-font-size-sm);
 }
 
 /* The title takes the free space; when it wraps, the date/hash group
    moves to its own line and keeps hugging the right edge. */
 .changelog-head {
-  font-size: 0.875rem;
   /* The dot sits at half the title line; this makes the box exactly that
      tall, so the text and the dot share a center. */
   line-height: var(--changelog-title-line);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0.5rem;
-  row-gap: 0.125rem;
+  column-gap: var(--shlh-space-md);
+  row-gap: var(--shlh-space-2xs);
 }
 
 .changelog-title {
@@ -374,7 +374,7 @@ function openRefresh(): void {
   margin-left: auto;
   display: inline-flex;
   align-items: baseline;
-  gap: 0.25rem;
+  gap: var(--shlh-space-xs);
   white-space: nowrap;
 }
 
@@ -394,13 +394,12 @@ function openRefresh(): void {
 
 .changelog-body {
   color: var(--bs-secondary-color);
-  font-size: 0.875rem;
-  padding-top: 0.125rem;
-  padding-bottom: 0.5rem;
+  padding-top: var(--shlh-space-2xs);
+  padding-bottom: var(--shlh-space-md);
 }
 
 .changelog-body p {
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--shlh-space-xs);
 }
 
 .changelog-body p:last-child {

@@ -67,7 +67,7 @@ import ModalHeader from "../ui/ModalHeader.vue";
 // =========================================================================
 
 const { visible, props: stackProps } = useStackModal("picture-group-viewer");
-const { pop, clear, stack, replace } = useModalStack();
+const { pop, clear, replace } = useModalStack();
 const { openQRCodeModal } = useQRCodeModal();
 const { openPictureViewerModal } = usePictureViewerModal();
 const { isDragging, onPointerDown } = useDragState();
@@ -749,15 +749,13 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   min-width: 0;
   color: var(--bs-secondary-color);
+  gap: var(--shlh-space-lg);
 }
 
-/* One line only: the count keeps its width, the name gives way.  The
-   separation is the name's margin, not a `gap`: the tooltip's hidden
-   container renders as a third flex item beside it. */
+/* One line only: the count keeps its width, the name gives way. */
 .picture-viewer-name {
   flex: 1 1 auto;
   min-width: 0;
-  margin-inline-end: 1rem;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

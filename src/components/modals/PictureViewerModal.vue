@@ -771,6 +771,6 @@ onBeforeUnmount(() => {
   flex: 1 1 0px;
   min-width: 0;
   max-width: 10rem;
-  margin: 0 0.375rem;
+  margin: 0 var(--shlh-space-sm);
 }
 </style>

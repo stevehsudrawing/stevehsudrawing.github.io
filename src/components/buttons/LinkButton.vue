@@ -104,8 +104,8 @@ const tooltipTitle = computed(() => t("text-" + props.button.id));
 
 <style scoped>
 .btn {
-  --bs-btn-padding-x: 0.75rem;
-  --bs-btn-padding-y: 0.5rem;
+  --bs-btn-padding-x: var(--shlh-space-lg);
+  --bs-btn-padding-y: var(--shlh-space-md);
 }
 
 .link-btn-img-wrapper {

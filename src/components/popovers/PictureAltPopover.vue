@@ -73,7 +73,7 @@ usePopoverEscape(shown);
 
 <style scoped>
 .picture-alt-popover-message {
-  margin-top: 0.25rem;
+  margin-top: var(--shlh-space-xs);
   color: var(--bs-secondary-color);
 }
 </style>

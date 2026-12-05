@@ -265,12 +265,12 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
   color: var(--bs-body-color);
   display: flex;
   flex-direction: column;
-  height: 64px;
+  height: 4rem;
   justify-content: center;
   align-items: center;
   opacity: 0.75;
   gap: 0;
-  font-size: 0.8rem;
+  font-size: var(--shlh-font-size-xs);
 }
 
 .scroll-down-tip > .material-symbols-sharp {

@@ -520,26 +520,30 @@ function openLink(): void {
 <style scoped>
 /* --- QR share card (captured by html-to-image for PNG export) --- */
 .qr-code-link {
-  font-size: 12.5px;
+  font-size: var(--shlh-font-size-sm);
   word-break: break-all;
 }
 
 #qr-share-card {
+  --shlh-qr-code-container-size: 250px;
+  --shlh-qr-code-icon-size: 36px;
+
   background-color: var(--bs-body-bg);
-  border: 1px solid var(--bs-border-color);
+  border: var(--shlh-border);
   border-radius: var(--bs-border-radius-lg);
-  padding: 25px;
+  padding: var(--shlh-space-2xl);
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 300px;
+  max-width: var(--shlh-qr-code-container-size);
+  box-sizing: content-box;
 }
 
 #qr-share-card-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  gap: var(--shlh-space-md);
+  margin-bottom: var(--shlh-space-md);
   flex-direction: row;
   justify-content: space-between;
 }
@@ -551,14 +555,13 @@ function openLink(): void {
 }
 
 #qr-share-card-title {
-  font-size: 16.8px;
   font-weight: calc(var(--bs-body-font-weight) + 100);
   color: var(--bs-body-color);
   line-height: 1.2;
 }
 
 #qr-share-card-brand {
-  font-size: 12.8px;
+  font-size: var(--shlh-font-size-sm);
   color: var(--bs-secondary-color);
   white-space: nowrap;
 }
@@ -568,17 +571,21 @@ function openLink(): void {
   flex-direction: row;
   justify-content: space-between;
   color: rgba(var(--bs-body-color-rgb), 0.8);
-  font-size: 12px;
-  border-top: 1px solid rgba(var(--bs-body-color-rgb), 0.8);
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
+  font-size: var(--shlh-font-size-xs);
+  /* A step stronger than the framework's line: this rule separates the
+     footer caption from the card's content, not two regions. */
+  border-top: var(--shlh-border);
+  border-top-color: var(--bs-gray-500);
+  margin-top: var(--shlh-space-lg);
+  padding-top: var(--shlh-space-md);
 }
 
 #qr-share-card-footer-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 10.5px;
+  font-size: var(--shlh-font-size-xs);
+  line-height: 1.5;
 }
 
 #qr-share-card-logo-container {
@@ -596,8 +603,8 @@ function openLink(): void {
 /* --- QR code container + centre icon --- */
 
 #qr-code-container {
-  width: 250px;
-  height: 250px;
+  width: var(--shlh-qr-code-container-size);
+  height: var(--shlh-qr-code-container-size);
   display: grid;
   place-items: center;
   margin: 0 auto;
@@ -612,14 +619,14 @@ function openLink(): void {
 }
 
 #qr-code-image {
-  width: 250px;
-  height: 250px;
+  width: var(--shlh-qr-code-container-size);
+  height: var(--shlh-qr-code-container-size);
   display: block;
 }
 
 #qr-code-icon-bg {
-  width: 36px;
-  height: 36px;
+  width: var(--shlh-qr-code-icon-size);
+  height: var(--shlh-qr-code-icon-size);
   background-color: var(--bs-body-bg);
   border-radius: var(--bs-border-radius-sm);
   border: 2px solid var(--bs-body-color);
@@ -633,13 +640,6 @@ function openLink(): void {
    img itself block so the inline baseline gap never appears. */
 #qr-code-icon :deep(img) {
   display: block;
-}
-
-#qr-code-modal-link {
-  font-size: 13.6px;
-  color: rgba(var(--bs-body-color-rgb), 0.9);
-  max-width: 100%;
-  line-height: 1.25;
 }
 
 /* --- BModal body centering --- */

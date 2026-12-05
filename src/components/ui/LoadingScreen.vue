@@ -73,7 +73,7 @@ defineExpose({ hide });
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--shlh-space-2xl);
   background-color: var(--bs-body-bg);
   transition: opacity var(--shlh-duration-slow) ease;
   cursor: wait;

@@ -130,10 +130,10 @@ watch(
 }
 
 .offcanvas .offcanvas-body .navbar-nav .nav-item > * {
-  padding: 0.5rem 1rem;
+  padding: var(--shlh-space-md) var(--shlh-space-xl);
 }
 
 .offcanvas .offcanvas-body .nav-link {
-  padding: 0.5rem 1rem;
+  padding: var(--shlh-space-md) var(--shlh-space-xl);
 }
 </style>

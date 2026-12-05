@@ -581,7 +581,7 @@ watch(swiperEnabled, (enabled) => {
   background: var(--shlh-on-image-bar-bg);
   color: var(--shlh-on-image-control-color);
   text-decoration: none;
-  font-size: 0.75rem;
+  font-size: var(--shlh-font-size-xs);
   line-height: 1;
   overflow: hidden;
   pointer-events: none;

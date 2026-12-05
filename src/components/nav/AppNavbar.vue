@@ -375,14 +375,6 @@ defineExpose({
   transition: border-bottom var(--shlh-duration-base) ease-in-out;
 }
 
-/* Literal radius here - `@supports` conditions cannot take `var()`;
-   keep it in step with `--shlh-backdrop-filter-sm-glass` (parameters.css). */
-@supports not (backdrop-filter: blur(1rem)) {
-  .navbar {
-    background-color: rgba(var(--bs-body-bg-rgb), 1);
-  }
-}
-
 .navbar-container {
   height: inherit;
 }
@@ -436,11 +428,11 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  outline: 0.2rem solid transparent;
-  /* The 2 px outline paints outside this box, so the box sits 3.2 px right of
-     the content rail to keep the outline off the page edge; the page-name
-     anchor has no outline and stays on the rail. */
-  margin-left: 0.2rem;
+  outline: var(--shlh-space-xs) solid transparent;
+  /* The outline is the block's own band - it paints outside the box - so the
+     box takes the same 4 px on its left to keep the band on the rail. The
+     page-name anchor carries no band and stays on the rail. */
+  margin-left: var(--shlh-space-xs);
   outline-offset: 0;
   transition:
     color var(--shlh-duration-fast) linear,
@@ -531,15 +523,17 @@ defineExpose({
 }
 
 .navbar-icon-button:focus-visible .navbar-icon-button-glyph {
-  outline: 2px solid var(--shlh-focus-ring-color);
-  outline-offset: 2px;
+  outline: var(--shlh-focus-ring-width) solid var(--shlh-focus-ring-color);
+  outline-offset: calc(
+    var(--shlh-focus-ring-offset) - var(--shlh-focus-ring-width)
+  );
 }
 
 /* --- Tablet & Desktop (>= 768px) --- */
 
 @media (min-width: 768px) {
   #navbar-content {
-    margin-left: 0.5rem;
+    margin-left: var(--shlh-space-md);
   }
 
   .navbar .navbar-collapse {
@@ -552,9 +546,9 @@ defineExpose({
     /* The strip clips on both axes, so the space the focus ring needs is given
        back here rather than cut off. The negative margin keeps the box the same
        size, so no item on the bar moves. */
-    padding: 4px;
-    margin: -4px;
-    scroll-padding: 4px;
+    padding: var(--shlh-focus-ring-offset);
+    margin: calc(-1 * var(--shlh-focus-ring-offset));
+    scroll-padding: var(--shlh-focus-ring-offset);
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;

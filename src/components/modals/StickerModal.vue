@@ -179,7 +179,7 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
 /* Command prompt — "<" marks system output. */
 .sticker-modal-header::before {
   content: "<";
-  padding-right: 0.6rem;
+  padding-right: var(--shlh-space-md);
   color: var(--bs-primary);
 }
 
@@ -187,7 +187,7 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: var(--shlh-space-xl);
   text-align: center;
 }
 

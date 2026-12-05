@@ -411,7 +411,7 @@ img[data-img-failed] {
    reserved boxes are border-box sized, so the outer box never changes. */
 .img-loading-placeholder:not([data-img-loaded]):not([data-img-failed]),
 img[data-img-failed] {
-  padding: 0.25rem;
+  padding: var(--shlh-space-xs);
 }
 
 /* ==== Root wrapper (controls + failure badge context) ==== */
@@ -444,7 +444,7 @@ img[data-img-failed] {
   align-items: center;
   justify-content: center;
   height: 1.5rem;
-  padding: 0 0.375rem;
+  padding: 0 var(--shlh-space-sm);
   border: 0;
   border-radius: var(--bs-border-radius);
   /* OPAQUE palette (no translucency, no backdrop blur): the label keeps
@@ -455,7 +455,7 @@ img[data-img-failed] {
      theme. */
   background: var(--shlh-on-image-control-bg, #000);
   color: var(--shlh-on-image-control-color, #fff);
-  font-size: 0.75rem;
+  font-size: var(--shlh-font-size-xs);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.02em;

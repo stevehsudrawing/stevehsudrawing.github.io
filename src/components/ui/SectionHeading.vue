@@ -69,13 +69,13 @@ const copyUrl = computed(() =>
 <style scoped>
 .section-heading-wrapper {
   display: flex;
-  margin-bottom: var(--shlh-space-sm);
+  margin-bottom: var(--shlh-space-lg);
 }
 
 .section-heading-buttons-wrapper {
   display: flex;
   font-size: 1rem;
-  margin-left: 0.5rem;
+  margin-left: var(--shlh-space-md);
 }
 
 /* ---- Title link anchors ---- */

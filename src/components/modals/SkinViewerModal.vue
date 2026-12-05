@@ -753,7 +753,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--shlh-space-md);
   background: var(--bs-modal-bg);
 }
 
@@ -761,7 +761,7 @@ onBeforeUnmount(() => {
 .skin-viewer-card {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: var(--shlh-space-lg);
 }
 
 .skin-viewer-face {
@@ -778,14 +778,14 @@ onBeforeUnmount(() => {
 /* The UUID line is the copy trigger (CopyButton renders the button). */
 .skin-viewer-uuid :deep(button) {
   display: block;
-  padding: 0.125rem 0.25rem;
-  margin: -0.125rem -0.25rem;
+  padding: var(--shlh-space-2xs) var(--shlh-space-xs);
+  margin: calc(-1 * var(--shlh-space-2xs)) calc(-1 * var(--shlh-space-xs));
   border: 0;
   border-radius: var(--bs-border-radius-sm);
   background: none;
   color: inherit;
   text-align: left;
-  font-size: 0.75rem;
+  font-size: var(--shlh-font-size-xs);
   line-height: 1.4;
 }
 
@@ -799,7 +799,7 @@ onBeforeUnmount(() => {
 
 /* ==== Credits popover list ==== */
 .skin-viewer-credits {
-  padding-left: 1rem;
-  font-size: 0.875rem;
+  padding-left: var(--shlh-space-xl);
+  font-size: var(--shlh-font-size-sm);
 }
 </style>

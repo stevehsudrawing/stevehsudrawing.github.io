@@ -90,7 +90,7 @@ const isDesktop = computed(
 
 .hero-layout {
   display: flex;
-  gap: 1.5rem;
+  gap: var(--shlh-space-2xl);
 }
 
 /* Wide (tablet + desktop): text left, image right */
@@ -102,7 +102,7 @@ const isDesktop = computed(
 .hero-text {
   display: flex;
   flex-direction: column;
-  gap: var(--shlh-space-xs);
+  gap: var(--shlh-space-md);
 }
 
 .hero-layout--wide .hero-text {

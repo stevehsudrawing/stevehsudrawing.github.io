@@ -149,7 +149,9 @@ const showQR = computed(() => {
 
 /* ---- Icon ---- */
 .link-icon-wrapper {
-  width: 40px;
-  min-width: 40px;
+  --shlh-link-icon-size: 40px;
+
+  width: var(--shlh-link-icon-size);
+  min-width: var(--shlh-link-icon-size);
 }
 </style>

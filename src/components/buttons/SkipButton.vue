@@ -30,11 +30,11 @@
 #skip-button:focus-visible,
 html.user-input-keyboard #skip-button:focus {
   position: fixed;
-  left: 0.5rem;
-  top: 0.5rem;
+  left: var(--shlh-space-md);
+  top: var(--shlh-space-md);
   width: auto;
   height: auto;
-  padding: 0.25rem 0.5rem;
+  padding: var(--shlh-space-xs) var(--shlh-space-md);
   overflow: visible;
   clip: auto;
 }

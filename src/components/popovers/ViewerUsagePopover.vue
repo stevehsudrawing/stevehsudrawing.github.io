@@ -84,6 +84,8 @@ usePopoverEscape(usageShown);
 
 <style scoped>
 .viewer-usage-table th {
+  font-weight: normal;
+
   /* Allow the icon to reach the left edge of the `.popover-body` content in
      order to visually align with the `.popover-header`. */
   padding-left: 0;

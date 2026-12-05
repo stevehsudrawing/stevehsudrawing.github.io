@@ -290,13 +290,13 @@ function openResetWarning(): void {
 .settings-row {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--shlh-space-xl);
 }
 
 .settings-text {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--shlh-space-2xs);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -331,7 +331,7 @@ function openResetWarning(): void {
 .settings-row-switch :deep(.form-check-label) {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--shlh-space-lg);
   flex: 1 1 auto;
   min-width: 0;
 }

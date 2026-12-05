@@ -20,7 +20,7 @@ import "@fontsource-variable/roboto-mono/wght.css";
 // after the sheets that restate the same variables, which is why `base.css`
 // comes last.
 import "./styles/theme.scss";
-import "./styles/parameters.css";
+import "./styles/parameters.scss";
 import "./styles/fonts.scss";
 import "./styles/on-image-controls.css";
 import "./styles/base.css";

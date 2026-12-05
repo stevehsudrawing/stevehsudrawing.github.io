@@ -267,7 +267,7 @@ function openRefresh(): void {
 /* ---- Bar (compact variant) ---- */
 
 .github-user-bar {
-  border-top: 1px solid var(--bs-border-color);
-  border-bottom: 1px solid var(--bs-border-color);
+  border-top: var(--shlh-border);
+  border-bottom: var(--shlh-border);
 }
 </style>

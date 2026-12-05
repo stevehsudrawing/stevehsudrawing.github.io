@@ -2,14 +2,15 @@
    Parameters - Cross-cutting visual parameters (single source)
 
    Every value below is consumed via `var()` from these sheets and
-   component style blocks.  The preference variants at the bottom
-   re-declare the SAME custom properties, so consumers pick the variant
-   up through inheritance - no `!important` and no cascade-order
-   coupling between files.
+   component style blocks.  The variants at the bottom re-declare the
+   SAME custom properties - the preference queries one by one, and the
+   transparency preference sharing one mixin with the missing-capability
+   case - so consumers pick the variant up through inheritance: no
+   `!important` and no cascade-order coupling.
 
    Families:
    - --shlh-header-height      The navbar's height, without the inset
-   - --shlh-space-*            The three spacing steps (xs / sm / md)
+   - --shlh-space-*            The 7 spacing steps
    - --shlh-backdrop-filter-*  What a translucent surface does behind it
                                (sm / sm-glass / md)
    - --shlh-content-filter-*   A blur of the element's own content (sm)
@@ -18,6 +19,10 @@
    - --shlh-transition-rgb     The neutral the theme wipe fades through
    - --shlh-cursor-*           The grab / grabbing drag cursors
    - --shlh-z-*                Coordinated stacking layers
+   - --shlh-font-size-*        Absolute font sizes
+   - --shlh-focus-ring-*       The ring's stroke and the space it needs
+   - --shlh-hairline-color     The hairline between glass and content
+   - --shlh-border             The composed Bootstrap border
    ========================================================================== */
 
 /* --- Defaults --- */
@@ -26,11 +31,23 @@
   /* Layout */
   --shlh-header-height: 64px;
 
-  /* Spacing - the three steps the page composition uses. A step is added when
-     a caller needs it, not in anticipation. */
-  --shlh-space-xs: 0.5rem;
-  --shlh-space-sm: 0.75rem;
-  --shlh-space-md: 1.5rem;
+  /* Spacing - the 7 steps the page composition uses. A step is added when
+     a caller needs it, not in anticipation. At the 16 px root:
+
+     2xs  0.125rem  2px
+     xs   0.25rem   4px
+     sm   0.375rem  6px
+     md   0.5rem    8px
+     lg   0.75rem   12px
+     xl   1rem      16px
+     2xl  1.5rem    24px */
+  --shlh-space-2xs: 0.125rem;
+  --shlh-space-xs: 0.25rem;
+  --shlh-space-sm: 0.375rem;
+  --shlh-space-md: 0.5rem;
+  --shlh-space-lg: 0.75rem;
+  --shlh-space-xl: 1rem;
+  --shlh-space-2xl: 1.5rem;
 
   /* Backdrop filters - what a translucent surface does to what is behind it */
   --shlh-backdrop-filter-sm: blur(0.5rem);
@@ -55,7 +72,7 @@
   --shlh-opacity-on-image-toast: 0.3;
 
   /* The neutral the theme wipe fades through; the same in every theme. */
-  --shlh-transition-rgb: 144, 146, 148;
+  --shlh-transition-rgb: 144, 144, 144;
 
   /* The ink of a hairline that separates glass from content. It reads the
      ink rather than naming a color, so the row it paints still takes the
@@ -73,9 +90,9 @@
   --shlh-cursor-grabbing:
     url("/images/svg/cursors/grabbing.svg") 18 17, grabbing;
 
-  /* Z-index layers, bottom to top, each with what paints there. Values
-     below 100 order siblings inside one component's stacking context and
-     stay literals where they are used.
+  /* Z-index layers, bottom to top, each with what paints there. Only 5 sits
+     below 100: three components stack on-image controls, so it is shared,
+     while a value a single component owns stays a literal where it is used.
 
      5     on-image        controls drawn on top of a picture
      1050  dropdown        a menu opened from the fixed navbar
@@ -88,11 +105,39 @@
   --shlh-z-dropdown: 1050;
   --shlh-z-overlay: 1100;
   --shlh-z-loading-screen: 1200;
+
+  /* Absolute font sizes
+
+     xs  0.75rem   12px
+     sm  0.875rem  14px */
+  --shlh-font-size-xs: 0.75rem;
+  --shlh-font-size-sm: 0.875rem;
+
+  /* Focus ring: the width is the stroke, the offset the space its outer
+     edge needs, so `outline-offset` is the difference and the horizontal
+     scroll strips reserve exactly this much. */
+  --shlh-focus-ring-offset: 4px;
+  --shlh-focus-ring-width: 2px;
+
+  /* Bootstrap's border, composed from the three parts it writes inline in its
+     `.border-*` utilities and never defines together. Ours, hence the prefix: a
+     `--bs-*` name would sit in Bootstrap's namespace and a later release that
+     defined it would be silently overridden. The color is a reference, resolved
+     where it is used: it is the framework's neutral line in every theme, the
+     high-contrast theme points it at the ink, and a border that needs a
+     stronger line overrides `border-*-color` at its call site. */
+  --shlh-border: var(--bs-border-width) var(--bs-border-style)
+    var(--bs-border-color);
 }
 
-/* --- Reduced Transparency (no blur, solid surfaces) --- */
+/* Two ways transparency goes away: the engine cannot blur what sits behind
+   a surface, or the reader asks for less of it. One mixin owns the list, so a
+   token added here reaches both conditions; each condition still emits its own
+   copy, because two at-rules cannot share a declaration. The content blur goes
+   with the backdrop ones: without `blur()` anywhere the surfaces behind the
+   content are solid too, so nothing is left to see through it. */
 
-@media (prefers-reduced-transparency: reduce) {
+@mixin solid-surfaces {
   :root {
     --shlh-backdrop-filter-sm: none;
     --shlh-backdrop-filter-sm-glass: none;
@@ -104,6 +149,16 @@
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
   }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  @include solid-surfaces;
+}
+
+/* --- Reduced Transparency (no blur, solid surfaces) --- */
+
+@media (prefers-reduced-transparency: reduce) {
+  @include solid-surfaces;
 }
 
 /* --- High Contrast (stronger state signalling) --- */
