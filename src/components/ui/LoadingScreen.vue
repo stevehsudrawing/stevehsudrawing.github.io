@@ -75,7 +75,7 @@ defineExpose({ hide });
   align-items: center;
   gap: var(--shlh-space-2xl);
   background-color: var(--bs-body-bg);
-  transition: opacity var(--shlh-duration-slow) ease;
+  transition: opacity var(--shlh-duration-xl) ease;
   cursor: wait;
 }
 

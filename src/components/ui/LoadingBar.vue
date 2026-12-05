@@ -119,7 +119,7 @@ defineExpose({ show, complete, hide });
   height: 3px;
   width: 0;
   background-color: rgb(var(--bs-primary-rgb));
-  transition: width var(--shlh-duration-base) ease-out;
+  transition: width var(--shlh-duration-md) ease-out;
 }
 
 /* forced-colors: the brand fill would be forced to `Canvas` (invisible
@@ -137,6 +137,6 @@ defineExpose({ show, complete, hide });
 
 #loading-bar.done #loading-bar-fill {
   width: 100%;
-  transition: width var(--shlh-duration-base) ease-in;
+  transition: width var(--shlh-duration-md) ease-in;
 }
 </style>

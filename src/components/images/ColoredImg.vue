@@ -95,7 +95,7 @@ onMounted(() => {
 
 img {
   opacity: var(--shlh-opacity-loading);
-  transition: opacity var(--shlh-duration-base) ease;
+  transition: opacity var(--shlh-duration-md) ease;
   cursor: wait;
 }
 

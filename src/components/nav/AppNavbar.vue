@@ -368,11 +368,11 @@ defineExpose({
      padding edge: the hairline then paints over the page instead of over this
      element's own gradient. */
   background-clip: padding-box;
-  backdrop-filter: var(--shlh-backdrop-filter-sm-glass);
+  backdrop-filter: var(--shlh-backdrop-filter-glass);
   padding: 0;
   padding-top: calc(var(--safe-area-inset-top, 0px) + 1px);
   border-bottom: 1px solid transparent;
-  transition: border-bottom var(--shlh-duration-base) ease-in-out;
+  transition: border-bottom var(--shlh-duration-md) ease-in-out;
 }
 
 .navbar-container {
@@ -435,9 +435,9 @@ defineExpose({
   margin-left: var(--shlh-space-xs);
   outline-offset: 0;
   transition:
-    color var(--shlh-duration-fast) linear,
-    background-color var(--shlh-duration-fast) linear,
-    outline-color var(--shlh-duration-fast) linear;
+    color var(--shlh-duration-sm) linear,
+    background-color var(--shlh-duration-sm) linear,
+    outline-color var(--shlh-duration-sm) linear;
 }
 
 #navbar-brand-logo-slide .navbar-brand-logo:hover,
@@ -542,6 +542,11 @@ defineExpose({
   }
 
   .navbar .navbar-nav.flex-grow-1 {
+    --shlh-navbar-scrollbar-color: rgba(
+      var(--bs-gray-500-rgb),
+      var(--shlh-opacity-navbar-scrollbar)
+    );
+
     min-width: 0;
     /* The strip clips on both axes, so the space the focus ring needs is given
        back here rather than cut off. The negative margin keeps the box the same
@@ -554,7 +559,7 @@ defineExpose({
     -webkit-overflow-scrolling: touch;
     position: relative;
     scrollbar-width: thin;
-    scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+    scrollbar-color: var(--shlh-navbar-scrollbar-color) transparent;
     scrollbar-gutter: stable;
   }
 
@@ -588,7 +593,7 @@ defineExpose({
     }
 
     .navbar .navbar-nav.flex-grow-1::-webkit-scrollbar-thumb {
-      background: rgba(128, 128, 128, 0.35);
+      background: var(--shlh-navbar-scrollbar-color);
       border-radius: 999px;
     }
 

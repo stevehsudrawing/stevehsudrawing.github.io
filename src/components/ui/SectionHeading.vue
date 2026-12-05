@@ -81,8 +81,8 @@ const copyUrl = computed(() =>
 /* ---- Title link anchors ---- */
 .title-link-anchor {
   transition:
-    opacity var(--shlh-duration-base) ease,
-    visibility var(--shlh-duration-base) ease;
+    opacity var(--shlh-duration-md) ease,
+    visibility var(--shlh-duration-md) ease;
 }
 
 /* Mobile (< 768px) */

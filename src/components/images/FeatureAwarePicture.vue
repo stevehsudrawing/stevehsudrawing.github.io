@@ -387,7 +387,7 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
 
 img {
   opacity: var(--shlh-opacity-loading);
-  transition: opacity var(--shlh-duration-base) ease;
+  transition: opacity var(--shlh-duration-md) ease;
   cursor: wait;
 }
 
@@ -460,7 +460,7 @@ img[data-img-failed] {
   line-height: 1;
   letter-spacing: 0.02em;
   transform: scale(0);
-  transition: transform var(--shlh-duration-fast) ease;
+  transition: transform var(--shlh-duration-sm) ease;
   pointer-events: none;
   cursor: pointer;
 }
@@ -541,7 +541,7 @@ html.user-input-keyboard .picture-overlay-btn {
     transparent 60%
   );
   background-size: 200% 100%;
-  animation: picture-shimmer 1.4s linear infinite;
+  animation: picture-shimmer 1.5s linear infinite;
 }
 
 .img-loading-placeholder[data-img-loaded] {

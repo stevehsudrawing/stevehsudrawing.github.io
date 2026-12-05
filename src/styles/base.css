@@ -132,13 +132,13 @@ hr {
   flex: 1;
   filter: none;
   transition:
-    opacity var(--shlh-duration-base) linear,
-    filter var(--shlh-duration-base) linear;
+    opacity var(--shlh-duration-md) linear,
+    filter var(--shlh-duration-md) linear;
 }
 
 #page-content.content-dimming {
   opacity: var(--shlh-opacity-dim);
-  filter: var(--shlh-content-filter-sm);
+  filter: var(--shlh-content-filter-dim);
 }
 
 /* --- Safe Area --- */
@@ -159,7 +159,7 @@ hr {
 /* Colors only — the `.link` underline sweep below animates its own. */
 a {
   text-decoration: none;
-  transition: color var(--shlh-duration-fast) linear;
+  transition: color var(--shlh-duration-sm) linear;
 }
 
 /* --- Link underline sweep ---
@@ -183,7 +183,7 @@ a {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform var(--shlh-duration-fast) ease;
+  transition: transform var(--shlh-duration-sm) ease;
 }
 
 .link:hover::after,
@@ -236,16 +236,16 @@ code {
 
 .fade {
   transition:
-    opacity var(--shlh-duration-fast) linear,
-    background-color var(--shlh-duration-fast) linear,
-    backdrop-filter var(--shlh-duration-fast) linear;
+    opacity var(--shlh-duration-sm) linear,
+    background-color var(--shlh-duration-sm) linear,
+    backdrop-filter var(--shlh-duration-sm) linear;
 }
 
 .modal.fade {
   transition:
-    opacity var(--shlh-duration-base) linear,
-    background-color var(--shlh-duration-base) linear,
-    backdrop-filter var(--shlh-duration-base) linear;
+    opacity var(--shlh-duration-md) linear,
+    background-color var(--shlh-duration-md) linear,
+    backdrop-filter var(--shlh-duration-md) linear;
 }
 
 /* --- Containers --- */
@@ -287,16 +287,16 @@ h6,
   border-radius: var(--bs-border-radius);
 }
 
-/* --- Backdrops ---
+/* --- Scrims ---
    A modal and the mobile sidebar dim the page the same way, so the two
-   backdrops are one block. The color comes from the token Bootstrap paints
-   from, which the shared declarations below replace. */
+   scrim backdrops are one block. The color comes from the token Bootstrap
+   paints from, which the shared declarations below replace. */
 
 .modal-backdrop,
 .offcanvas-backdrop {
   --bs-backdrop-bg: var(--bs-body-bg);
   --bs-backdrop-bg-rgb: var(--bs-body-bg-rgb);
-  --bs-backdrop-opacity: var(--shlh-opacity-backdrop);
+  --bs-backdrop-opacity: var(--shlh-opacity-scrim);
   background-color: rgba(var(--bs-backdrop-bg-rgb));
   opacity: 0;
   backdrop-filter: none;
@@ -306,7 +306,7 @@ h6,
 .offcanvas-backdrop.show {
   background-color: rgba(var(--bs-backdrop-bg-rgb), var(--bs-backdrop-opacity));
   opacity: 1;
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
+  backdrop-filter: var(--shlh-backdrop-filter-scrim);
 }
 
 /* --- Modal --- */
@@ -318,10 +318,10 @@ h6,
 /* Open / Close Animation */
 .modal.fade .modal-dialog {
   transform: rotateX(3deg) scale(0.85);
-  filter: var(--shlh-content-filter-sm);
+  filter: var(--shlh-content-filter-modal-transition);
   transition:
-    transform 0.3s ease-out,
-    filter 0.3s ease-out;
+    transform var(--shlh-duration-lg) ease-out,
+    filter var(--shlh-duration-lg) ease-out;
 }
 
 .modal.show .modal-dialog {
@@ -398,7 +398,7 @@ h6,
 
 .toast {
   --bs-toast-bg: rgba(var(--bs-body-bg-rgb), var(--shlh-opacity-toast));
-  backdrop-filter: var(--shlh-backdrop-filter-sm-glass);
+  backdrop-filter: var(--shlh-backdrop-filter-glass);
 }
 
 /* --- Shared viewport-filling dialogs --- */
@@ -450,9 +450,9 @@ h6,
 
 .nav-link {
   transition:
-    color var(--shlh-duration-fast) ease-in-out,
-    background-color var(--shlh-duration-fast) ease-in-out,
-    border-color var(--shlh-duration-fast) ease-in-out;
+    color var(--shlh-duration-sm) ease-in-out,
+    background-color var(--shlh-duration-sm) ease-in-out,
+    border-color var(--shlh-duration-sm) ease-in-out;
 }
 
 /* --- Cards --- */
@@ -774,7 +774,7 @@ a:active {
   width: 100%;
   height: auto;
   object-fit: cover;
-  transition: opacity var(--shlh-duration-base) ease;
+  transition: opacity var(--shlh-duration-md) ease;
 }
 
 /* ==========================================================================
@@ -817,26 +817,26 @@ img.no-copy.solid-bg {
   position: fixed;
   inset: 0;
   z-index: var(--shlh-z-overlay);
-  background-color: rgba(var(--shlh-transition-rgb), 0);
+  background-color: rgba(var(--shlh-theme-transition-rgb), 0);
   backdrop-filter: none;
   pointer-events: none;
   transition:
-    background-color var(--shlh-duration-slow) ease-in,
-    backdrop-filter var(--shlh-duration-slow) ease-in;
+    background-color var(--shlh-duration-xl) ease-in,
+    backdrop-filter var(--shlh-duration-xl) ease-in;
 }
 
 .theme-transition-overlay.active {
-  background-color: rgb(var(--shlh-transition-rgb));
-  backdrop-filter: var(--shlh-backdrop-filter-md);
+  background-color: rgb(var(--shlh-theme-transition-rgb));
+  backdrop-filter: var(--shlh-backdrop-filter-theme-transition);
   pointer-events: auto;
   cursor: wait;
 }
 
 .theme-transition-overlay.fade-out {
-  background-color: rgba(var(--shlh-transition-rgb), 0);
+  background-color: rgba(var(--shlh-theme-transition-rgb), 0);
   backdrop-filter: none;
   pointer-events: none;
   transition:
     background-color 1s ease-out,
-    backdrop-filter var(--shlh-duration-slow) ease-in;
+    backdrop-filter var(--shlh-duration-xl) ease-in;
 }

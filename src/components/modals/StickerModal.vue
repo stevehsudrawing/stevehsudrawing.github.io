@@ -136,7 +136,7 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
         show-alt-button
         class="no-copy solid-bg"
       />
-      <p class="sticker-modal-message">{{ message }}</p>
+      <span class="text-secondary">{{ message }}</span>
     </div>
 
     <template #footer>
@@ -189,10 +189,5 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
   align-items: center;
   gap: var(--shlh-space-xl);
   text-align: center;
-}
-
-.sticker-modal-message {
-  margin: 0;
-  opacity: 0.8;
 }
 </style>

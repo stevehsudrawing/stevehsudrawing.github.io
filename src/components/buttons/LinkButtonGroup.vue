@@ -106,7 +106,7 @@ onBeforeUnmount(() => {
   color: var(--bs-secondary-color, #6e6e6e);
   margin-top: var(--shlh-space-sm);
   user-select: none;
-  animation: scroll-hint-fade-in 0.3s ease;
+  animation: scroll-hint-fade-in var(--shlh-duration-lg) ease;
 }
 
 /* The hint's arrows sit below its caption on purpose; the rounding keeps them

@@ -668,13 +668,13 @@ onBeforeUnmount(() => {
 
 .picture-viewer-stage
   :deep(.picture-viewer-swiper .swiper-slide:not(.swiper-slide-active)) {
-  opacity: 0.5;
+  opacity: var(--shlh-opacity-swiper-slide-inactive);
   cursor: pointer;
 }
 
 .picture-viewer-stage
   :deep(.picture-viewer-swiper .swiper-slide:not(.swiper-slide-active):hover) {
-  opacity: 0.75;
+  opacity: var(--shlh-opacity-swiper-slide-inactive-hover);
 }
 
 /* NOTE: prefix with `.picture-viewer-stage` (scoped) — the `Swiper`
@@ -722,8 +722,8 @@ onBeforeUnmount(() => {
 .picture-slide-enter-active,
 .picture-slide-leave-active {
   transition:
-    opacity 0.3s ease-in-out,
-    transform 0.3s ease-in-out;
+    opacity var(--shlh-duration-lg) ease-in-out,
+    transform var(--shlh-duration-lg) ease-in-out;
 }
 
 /* next: old exits left, new enters from the mirrored (right) side */

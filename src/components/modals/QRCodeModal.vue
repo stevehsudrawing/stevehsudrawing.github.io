@@ -570,7 +570,7 @@ function openLink(): void {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  color: rgba(var(--bs-body-color-rgb), 0.8);
+  color: var(--bs-secondary-color);
   font-size: var(--shlh-font-size-xs);
   /* A step stronger than the framework's line: this rule separates the
      footer caption from the card's content, not two regions. */

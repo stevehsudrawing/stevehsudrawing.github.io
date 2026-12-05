@@ -562,7 +562,7 @@ watch(swiperEnabled, (enabled) => {
   align-items: flex-end;
   gap: 1px;
   height: 0.25rem;
-  transition: height var(--shlh-duration-fast) ease;
+  transition: height var(--shlh-duration-sm) ease;
 }
 
 /* End buttons: 0.25rem collapsed squares (same look as the bar track),
@@ -585,11 +585,11 @@ watch(swiperEnabled, (enabled) => {
   line-height: 1;
   overflow: hidden;
   pointer-events: none;
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
+  backdrop-filter: var(--shlh-backdrop-filter-carousel-btn);
   transition:
-    width var(--shlh-duration-fast) ease,
-    background-color var(--shlh-duration-fast) ease,
-    filter var(--shlh-duration-fast) ease;
+    width var(--shlh-duration-sm) ease,
+    background-color var(--shlh-duration-sm) ease,
+    filter var(--shlh-duration-sm) ease;
   cursor: pointer;
 }
 
@@ -606,7 +606,7 @@ watch(swiperEnabled, (enabled) => {
 .carousel-play-toggle > .material-symbols-sharp,
 .carousel-preview-btn > .material-symbols-sharp {
   opacity: 0;
-  transition: opacity var(--shlh-duration-fast) ease;
+  transition: opacity var(--shlh-duration-sm) ease;
 }
 
 /* Hover / active / keyboard-focus inversion via pixel invert (see the
@@ -638,10 +638,10 @@ watch(swiperEnabled, (enabled) => {
   border: 0;
   border-radius: 0;
   background: var(--shlh-on-image-bar-bg);
-  backdrop-filter: var(--shlh-backdrop-filter-sm);
+  backdrop-filter: var(--shlh-backdrop-filter-carousel-btn);
   cursor: pointer;
   overflow: hidden;
-  transition: filter var(--shlh-duration-fast) ease;
+  transition: filter var(--shlh-duration-sm) ease;
 }
 
 /* Hover inversion: the whole bar inverts (track + fill, incl. the

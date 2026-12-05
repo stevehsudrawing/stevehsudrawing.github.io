@@ -268,7 +268,7 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
   height: 4rem;
   justify-content: center;
   align-items: center;
-  opacity: 0.75;
+  opacity: var(--shlh-opacity-scroll-down-tip);
   gap: 0;
   font-size: var(--shlh-font-size-xs);
 }

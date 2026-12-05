@@ -9,28 +9,24 @@
    `!important` and no cascade-order coupling.
 
    Families:
-   - --shlh-header-height      The navbar's height, without the inset
-   - --shlh-space-*            The 7 spacing steps
-   - --shlh-backdrop-filter-*  What a translucent surface does behind it
-                               (sm / sm-glass / md)
-   - --shlh-content-filter-*   A blur of the element's own content (sm)
-   - --shlh-opacity-*          Translucency factors (surface, fill, loading)
-   - --shlh-duration-*         Shared transition paces (fast / base / slow)
-   - --shlh-transition-rgb     The neutral the theme wipe fades through
-   - --shlh-cursor-*           The grab / grabbing drag cursors
-   - --shlh-z-*                Coordinated stacking layers
-   - --shlh-font-size-*        Absolute font sizes
-   - --shlh-focus-ring-*       The ring's stroke and the space it needs
-   - --shlh-hairline-color     The hairline between glass and content
-   - --shlh-border             The composed Bootstrap border
+   --shlh-space-*               The 7 spacing steps
+   --shlh-duration-*            Shared transition paces
+   --shlh-font-size-*           Absolute font sizes
+   --shlh-backdrop-filter-*     What a translucent surface does behind it
+   --shlh-content-filter-*      A blur of the element's own content
+   --shlh-opacity-*             Translucency factors
+   --shlh-z-*                   Coordinated stacking layers
+   --shlh-header-height         The navbar's height, without the inset
+   --shlh-theme-transition-rgb  The neutral the theme wipe fades through
+   --shlh-hairline-color        The hairline between glass and content
+   --shlh-cursor-*              The grab / grabbing drag cursors
+   --shlh-focus-ring-*          The ring's stroke and the space it needs
+   --shlh-border                The composed Bootstrap border
    ========================================================================== */
 
 /* --- Defaults --- */
 
 :root {
-  /* Layout */
-  --shlh-header-height: 64px;
-
   /* Spacing - the 7 steps the page composition uses. A step is added when
      a caller needs it, not in anticipation. At the 16 px root:
 
@@ -49,46 +45,47 @@
   --shlh-space-xl: 1rem;
   --shlh-space-2xl: 1.5rem;
 
+  /* Durations - the shared paces from the floor up. The floor is 0.1s, so
+     there is no `xs`: a faster pace would take that name below it. */
+  --shlh-duration-sm: 0.1s;
+  --shlh-duration-md: 0.2s;
+  --shlh-duration-lg: 0.3s;
+  --shlh-duration-xl: 0.5s;
+
+  /* Absolute font sizes
+
+     xs  0.75rem   12px
+     sm  0.875rem  14px */
+  --shlh-font-size-xs: 0.75rem;
+  --shlh-font-size-sm: 0.875rem;
+
   /* Backdrop filters - what a translucent surface does to what is behind it */
-  --shlh-backdrop-filter-sm: blur(0.5rem);
-  --shlh-backdrop-filter-sm-glass: blur(0.5rem) saturate(1.5);
-  --shlh-backdrop-filter-md: blur(1rem);
+  --shlh-backdrop-filter-carousel-btn: blur(0.5rem);
+  --shlh-backdrop-filter-glass: blur(0.5rem) saturate(1.5);
+  --shlh-backdrop-filter-scrim: blur(0.5rem);
+  --shlh-backdrop-filter-theme-transition: blur(1rem);
 
   /* Content filter - a blur of the element's own content, as opposed to
      what sits behind it. Two families because the two properties are not
-     the same effect, even when the radius agrees. */
-  --shlh-content-filter-sm: blur(0.5rem);
+     the same effect. */
+  --shlh-content-filter-dim: blur(0.5rem);
+  --shlh-content-filter-modal-transition: blur(0.5rem);
 
   /* Opacity - how translucent a surface or a fill is, whether it lands on the
      opacity property or inside an rgba() channel. */
-  --shlh-opacity-surface: 0.8;
-  --shlh-opacity-backdrop: 0.75;
+  --shlh-opacity-changelog-timeline: 0.5;
   --shlh-opacity-dim: 0.5;
   --shlh-opacity-loading: 0.5;
-  --shlh-opacity-changelog-timeline: 0.5;
-  --shlh-opacity-shimmer: 0.08;
-  --shlh-opacity-toast: 0.8;
+  --shlh-opacity-navbar-scrollbar: 0.4;
   --shlh-opacity-on-image-bar: 0.3;
   --shlh-opacity-on-image-toast: 0.3;
-
-  /* The neutral the theme wipe fades through; the same in every theme. */
-  --shlh-transition-rgb: 144, 144, 144;
-
-  /* The ink of a hairline that separates glass from content. It reads the
-     ink rather than naming a color, so the row it paints still takes the
-     color of whatever passes beneath it - a custom property reference
-     resolves where it is used, not where it is written. */
-  --shlh-hairline-color: rgba(var(--bs-body-color-rgb), 0.2);
-
-  /* Durations */
-  --shlh-duration-fast: 0.1s;
-  --shlh-duration-base: 0.2s;
-  --shlh-duration-slow: 0.5s;
-
-  /* Cursors */
-  --shlh-cursor-grab: url("/images/svg/cursors/grab.svg") 18 17, grab;
-  --shlh-cursor-grabbing:
-    url("/images/svg/cursors/grabbing.svg") 18 17, grabbing;
+  --shlh-opacity-scrim: 0.75;
+  --shlh-opacity-scroll-down-tip: 0.75;
+  --shlh-opacity-shimmer: 0.08;
+  --shlh-opacity-surface: 0.8;
+  --shlh-opacity-swiper-slide-inactive: 0.5;
+  --shlh-opacity-swiper-slide-inactive-hover: 0.75;
+  --shlh-opacity-toast: 0.8;
 
   /* Z-index layers, bottom to top, each with what paints there. Only 5 sits
      below 100: three components stack on-image controls, so it is shared,
@@ -106,12 +103,22 @@
   --shlh-z-overlay: 1100;
   --shlh-z-loading-screen: 1200;
 
-  /* Absolute font sizes
+  /* Layout */
+  --shlh-header-height: 64px;
 
-     xs  0.75rem   12px
-     sm  0.875rem  14px */
-  --shlh-font-size-xs: 0.75rem;
-  --shlh-font-size-sm: 0.875rem;
+  /* The neutral the theme wipe fades through; the same in every theme. */
+  --shlh-theme-transition-rgb: 144, 144, 144;
+
+  /* The ink of a hairline that separates glass from content. It reads the
+     ink rather than naming a color, so the row it paints still takes the
+     color of whatever passes beneath it - a custom property reference
+     resolves where it is used, not where it is written. */
+  --shlh-hairline-color: rgba(var(--bs-body-color-rgb), 0.2);
+
+  /* Cursors */
+  --shlh-cursor-grab: url("/images/svg/cursors/grab.svg") 18 17, grab;
+  --shlh-cursor-grabbing:
+    url("/images/svg/cursors/grabbing.svg") 18 17, grabbing;
 
   /* Focus ring: the width is the stroke, the offset the space its outer
      edge needs, so `outline-offset` is the difference and the horizontal
@@ -139,15 +146,17 @@
 
 @mixin solid-surfaces {
   :root {
-    --shlh-backdrop-filter-sm: none;
-    --shlh-backdrop-filter-sm-glass: none;
-    --shlh-backdrop-filter-md: none;
-    --shlh-content-filter-sm: none;
-    --shlh-opacity-surface: 1;
-    --shlh-opacity-backdrop: 1;
-    --shlh-opacity-toast: 1;
+    --shlh-backdrop-filter-carousel-btn: none;
+    --shlh-backdrop-filter-glass: none;
+    --shlh-backdrop-filter-scrim: none;
+    --shlh-backdrop-filter-theme-transition: none;
+    --shlh-content-filter-dim: none;
+    --shlh-content-filter-modal-transition: none;
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
+    --shlh-opacity-scrim: 1;
+    --shlh-opacity-surface: 1;
+    --shlh-opacity-toast: 1;
   }
 }
 
@@ -165,11 +174,16 @@
 
 @media (prefers-contrast: more) {
   :root {
-    --shlh-opacity-surface: 1;
-    --shlh-opacity-backdrop: 1;
-    --shlh-opacity-shimmer: 0.15;
-    --shlh-opacity-toast: 1;
+    --shlh-opacity-dim: 0.6;
+    --shlh-opacity-navbar-scrollbar: 1;
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
+    --shlh-opacity-scrim: 1;
+    --shlh-opacity-scroll-down-tip: 1;
+    --shlh-opacity-shimmer: 0.15;
+    --shlh-opacity-surface: 1;
+    --shlh-opacity-swiper-slide-inactive: 0.8;
+    --shlh-opacity-swiper-slide-inactive-hover: 0.9;
+    --shlh-opacity-toast: 1;
   }
 }

@@ -732,7 +732,7 @@ onBeforeUnmount(() => {
 .skin-viewer-stage {
   position: relative;
   opacity: 0;
-  transition: opacity var(--shlh-duration-base) linear;
+  transition: opacity var(--shlh-duration-md) linear;
 }
 
 .skin-viewer-stage-visible {
