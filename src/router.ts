@@ -148,22 +148,3 @@ router.beforeEach((to) => {
     return false;
   }
 });
-
-// =========================================================================
-// Error handling
-// =========================================================================
-
-/**
- * Fall back to a full browser navigation if a lazy-loaded page chunk
- * fails to load (e.g. network error, stale cache after deployment).
- * Mirrors the old page-transition.ts fetch-failure fallback.
- */
-router.onError((error) => {
-  if (
-    /Failed to fetch dynamically imported module|Importing a module script failed|Failed to load resource|Security Error/.test(
-      error.message,
-    )
-  ) {
-    window.location.assign(window.location.href);
-  }
-});

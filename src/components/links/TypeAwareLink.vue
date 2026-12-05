@@ -70,7 +70,9 @@ function onClick(e: MouseEvent): void {
 
   if (props.type === "internal") {
     e.preventDefault();
-    router.push(props.href);
+    // A failed import is the router's to recover; this only stops the
+    // unhandled-rejection path from the returned promise.
+    router.push(props.href).catch(() => {});
   } else if (props.type === "anchor") {
     e.preventDefault();
     scrollToHashTarget(props.href);

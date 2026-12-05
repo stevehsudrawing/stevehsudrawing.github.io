@@ -18,7 +18,7 @@ import { useI18n } from "./composables/core/useI18n";
 import { usePageNavigation } from "./composables/core/usePageNavigation";
 import { useStoredValue } from "./composables/core/useStoredValue";
 import { useTheme } from "./composables/core/useTheme";
-import { TOAST_KEY } from "./composables/core/useToast";
+import { TOAST_KEY, type ToastApi } from "./composables/core/useToast";
 import { useModalStack } from "./composables/modals/useModalStack";
 import { usePictureViewerUrl } from "./composables/modals/usePictureViewerUrl";
 import { useStickerModal } from "./composables/modals/useStickerModal";
@@ -96,9 +96,16 @@ const loadingScreenRef = ref<InstanceType<typeof LoadingScreen>>();
 const loadingBarRef = ref<InstanceType<typeof LoadingBar>>();
 const toastStackRef = ref<InstanceType<typeof ToastStack>>();
 
-// ---- Router guards (LoadingBar, dimming, indicators, title, ?lang=) ----
+/** Toast API, provided below and shared with the router watchdog. */
+const toast: ToastApi = {
+  showToast: (type, message, durationMs) =>
+    toastStackRef.value?.showToast(type, message, durationMs) ?? -1,
+  dismissToast: (id) => toastStackRef.value?.dismissToast(id),
+};
 
-usePageNavigation(router, loadingBarRef, t);
+// ---- Router guards (LoadingBar, dimming, indicators, title, ?lang=, failover) ----
+
+usePageNavigation(router, loadingBarRef, t, toast);
 
 // ---- Modal stack (all modals coordinate through the shared stack) ----
 
@@ -148,11 +155,7 @@ watch(
  * ToastStack is a sibling, not an ancestor, of the modal components.
  * Before the stack mounts no toast can be shown yet, so the id is -1.
  */
-provide(TOAST_KEY, {
-  showToast: (type, message, durationMs) =>
-    toastStackRef.value?.showToast(type, message, durationMs) ?? -1,
-  dismissToast: (id) => toastStackRef.value?.dismissToast(id),
-});
+provide(TOAST_KEY, toast);
 
 // ---- Secret-hash sticker trigger (#47c4ee) ----
 
