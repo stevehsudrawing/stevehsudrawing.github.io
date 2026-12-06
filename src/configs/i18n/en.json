@@ -305,6 +305,6 @@
   "html-artworks-description": "Preferred styles: Chibi, Pixel Art. I mainly create original works, and occasionally fan-art. Commercial commissions for artworks are <strong>unavailable</strong> at this time.",
   "html-profile-7": "Character settings of Steve Hsu in the <cite>KOT</cite> worldview: ",
   "html-sponsorship-description": "Sponsorship is based on <strong>the principle of voluntariness</strong>.",
-  "html-steve-hsu-s-link-hub": "<strong>Steve Hsu <small>什五</small></strong><span class=\"text-secondary\">'s Link-Hub</span>",
+  "html-steve-hsu-s-link-hub": "<span class=\"text-nowrap\"><strong>Steve Hsu <small>什五</small></strong><span class=\"text-secondary\">'s</span></span> <span class=\"text-secondary text-nowrap\">Link-Hub</span>",
   "html-videos-description": "Videos are uploaded irregularly. The main content is currently recorded playthroughs of the video game <cite>Minecraft</cite>."
 }
