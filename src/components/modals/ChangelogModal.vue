@@ -15,7 +15,6 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
 import { useGithubCommits } from "../../composables/github/useGithubCommits";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -29,7 +28,7 @@ import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import InlineSvg from "../ui/InlineSvg.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // Types
@@ -71,17 +70,17 @@ const closeBtnRef = ref<HTMLElement | null>(null);
  */
 const listRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Close when opened via Tab. */
-const { onShown } = useModalFocus(closeBtnRef);
+/** The control the frame focuses on a keyboard open: Close. */
+const getFocusTarget = (): HTMLElement | null => closeBtnRef.value;
 
 /**
- * Runs once the modal is fully open: keyboard focus, then the list back to
- * the newest commit.  The body keeps its scroll position while the modal is
- * closed, and `.modal-body` cannot be scrolled before it is displayed — the
- * `shown` event is the first point where both are true.
+ * Runs once the modal is fully open: the list back to the newest commit.
+ * The body keeps its scroll position while the modal is closed, and
+ * `.modal-body` cannot be scrolled before it is displayed — the `shown`
+ * event is the first point where both are true.  Keyboard focus is the
+ * frame's step, which runs first.
  */
 function handleShown(): void {
-  onShown();
   listRef.value?.closest(".modal-body")?.scrollTo({ top: 0 });
 }
 
@@ -159,19 +158,13 @@ function openRefresh(): void {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="t('text-site-changelog')"
-    header-class="h5 modal-title"
+    :title="{ text: t('text-site-changelog') }"
     size="lg"
-    no-header-close
-    centered
-    scrollable
+    :focus="getFocusTarget"
     @shown="handleShown"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="t('text-site-changelog')" />
-    </template>
     <!-- ==== Loading / error / empty ==== -->
     <LoadingPlaceholder
       v-if="isLoading && !commits"
@@ -229,47 +222,46 @@ function openRefresh(): void {
     </ul>
 
     <!-- ==== Footer: GitHub history (left) + Close (right) ==== -->
-    <template #footer>
-      <div class="w-100 d-flex">
-        <TooltipTrigger :title="t('text-view-full-history-on-github')">
-          <TypeAwareLink
-            type="external"
-            :href="historyUrl"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="t('text-view-full-history-on-github')"
-            hide-indicator
-            no-underline
-          >
-            <InlineSvg
-              src="/images/svg/icons/github.svg"
-              class="changelog-github-mark"
-            />
-          </TypeAwareLink>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-refresh')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="t('text-refresh')"
-            :disabled="isLoading"
-            @click="openRefresh"
-          >
-            <MaterialSymbol name="refresh" />
-          </button>
-        </TooltipTrigger>
-        <div class="ms-auto">
-          <button
-            ref="closeBtnRef"
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-close") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <TooltipTrigger :title="t('text-view-full-history-on-github')">
+        <TypeAwareLink
+          type="external"
+          :href="historyUrl"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="t('text-view-full-history-on-github')"
+          hide-indicator
+          no-underline
+        >
+          <InlineSvg
+            src="/images/svg/icons/github.svg"
+            class="changelog-github-mark"
+          />
+        </TypeAwareLink>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-refresh')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="t('text-refresh')"
+          :disabled="isLoading"
+          @click="openRefresh"
+        >
+          <MaterialSymbol name="refresh" />
+        </button>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        ref="closeBtnRef"
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

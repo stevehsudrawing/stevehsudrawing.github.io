@@ -19,7 +19,6 @@ import {
   filterEventsByType,
   useGithubActivity,
 } from "../../composables/github/useGithubActivity";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -31,7 +30,7 @@ import type { IconName } from "../../types/icons";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -45,8 +44,8 @@ const { openRefreshWarningModal } = useRefreshWarningModal();
 /** Close-button element for keyboard auto-focus. */
 const closeBtnRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Close when opened via Tab. */
-const { onShown } = useModalFocus(closeBtnRef);
+/** The control the frame focuses on a keyboard open: Close. */
+const getFocusTarget = (): HTMLElement | null => closeBtnRef.value;
 
 // ---- Lazy data (created on the first open; mirrors the changelog) --------
 
@@ -244,24 +243,11 @@ const rows = computed<EventRow[]>(() =>
 </script>
 
 <template>
-  <BModal
-    v-model="visible"
-    :title="title"
-    header-class="h5 modal-title modal-header-meta"
-    size="lg"
-    no-header-close
-    centered
-    scrollable
-    @shown="onShown"
-  >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="title">
-        <template #meta>
-          <span class="text-body-secondary">
-            {{ $t("text-x-activities", [String(events.length)]) }}
-          </span>
-        </template>
-      </ModalHeader>
+  <ModalFrame v-model="visible" :title="{ text: title }" size="lg">
+    <template #meta>
+      <span class="text-body-secondary">
+        {{ $t("text-x-activities", [String(events.length)]) }}
+      </span>
     </template>
     <ul class="list-unstyled mb-0 github-events-list">
       <li
@@ -297,7 +283,7 @@ const rows = computed<EventRow[]>(() =>
       </li>
     </ul>
 
-    <template #footer>
+    <template #secondaryControl>
       <TooltipTrigger :title="$t('text-refresh')">
         <button
           type="button"
@@ -309,18 +295,19 @@ const rows = computed<EventRow[]>(() =>
           <MaterialSymbol name="refresh" />
         </button>
       </TooltipTrigger>
-      <div class="ms-auto">
-        <button
-          ref="closeBtnRef"
-          type="button"
-          class="btn btn-outline-primary btn-no-border ms-auto"
-          @click="pop()"
-        >
-          {{ $t("text-close") }}
-        </button>
-      </div>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        ref="closeBtnRef"
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

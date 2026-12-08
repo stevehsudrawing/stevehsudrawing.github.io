@@ -43,7 +43,7 @@ import TypeAwareLink from "../links/TypeAwareLink.vue";
 import PictureAltPopover from "../popovers/PictureAltPopover.vue";
 import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -570,27 +570,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="title"
-    header-class="h5 modal-title modal-header-meta"
-    no-header-close
-    dialog-class="full-bleed-dialog"
+    :title="{ text: title }"
+    full-bleed
     @shown="onShown"
     @hidden="onHidden"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="title">
-        <template #meta>
-          <TypeAwareLink
-            v-if="licenseLink"
-            v-bind="licenseLink"
-            class="picture-license-link fw-normal"
-          >
-            {{ licenseLink.label }}
-          </TypeAwareLink>
-        </template>
-      </ModalHeader>
+    <template #meta>
+      <TypeAwareLink
+        v-if="licenseLink"
+        v-bind="licenseLink"
+        class="picture-license-link fw-normal"
+      >
+        {{ licenseLink.label }}
+      </TypeAwareLink>
     </template>
     <!-- ==== Single-image stage (pan / zoom) ==== -->
     <div
@@ -606,84 +600,83 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <template #footer>
-      <div class="w-100 d-flex align-items-center">
-        <ViewerUsagePopover
-          :pointer="t('text-viewer-usage-pointer-zoom')"
-          :keyboard="t('text-viewer-usage-keyboard-zoom')"
-          :touch="t('text-viewer-usage-touch-zoom')"
-        />
-        <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
+    <template #secondaryControl>
+      <ViewerUsagePopover
+        :pointer="t('text-viewer-usage-pointer-zoom')"
+        :keyboard="t('text-viewer-usage-keyboard-zoom')"
+        :touch="t('text-viewer-usage-touch-zoom')"
+      />
+      <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="t('text-image-description')"
+        >
+          <MaterialSymbol name="info" />
+        </button>
+      </PictureAltPopover>
+      <!-- Zoom controls (left): step buttons flank the slider. -->
+      <div
+        class="picture-single-zoom-cluster d-flex align-items-center flex-grow-1 me-2"
+      >
+        <TooltipTrigger :title="t('text-zoom-out')">
           <button
             type="button"
             class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="t('text-image-description')"
+            :disabled="scaleValue <= 1"
+            :aria-label="$t('text-zoom-out')"
+            @click="zoomStep(-1)"
           >
-            <MaterialSymbol name="info" />
+            <MaterialSymbol name="remove" />
           </button>
-        </PictureAltPopover>
-        <!-- Zoom controls (left): step buttons flank the slider. -->
-        <div
-          class="picture-single-zoom-cluster d-flex align-items-center flex-grow-1 me-2"
-        >
-          <TooltipTrigger :title="t('text-zoom-out')">
-            <button
-              type="button"
-              class="btn btn-same-padding btn-outline-primary btn-no-border"
-              :disabled="scaleValue <= 1"
-              :aria-label="$t('text-zoom-out')"
-              @click="zoomStep(-1)"
-            >
-              <MaterialSymbol name="remove" />
-            </button>
-          </TooltipTrigger>
-          <BFormInput
-            type="range"
-            class="picture-single-zoom-range"
-            min="1"
-            :max="MAX_SCALE"
-            step="0.01"
-            :model-value="scaleValue"
-            :aria-label="$t('text-zoom-level')"
-            @update:model-value="onRangeUpdate"
-          />
-          <TooltipTrigger :title="t('text-zoom-in')">
-            <button
-              type="button"
-              class="btn btn-same-padding btn-outline-primary btn-no-border"
-              :disabled="scaleValue >= MAX_SCALE"
-              :aria-label="$t('text-zoom-in')"
-              @click="zoomStep(1)"
-            >
-              <MaterialSymbol name="add" />
-            </button>
-          </TooltipTrigger>
-        </div>
-        <div class="d-flex align-items-center">
-          <TooltipTrigger :title="t('text-open-related-page')">
-            <TypeAwareLink
-              v-if="relatedLink"
-              v-bind="relatedLink"
-              class="btn btn-same-padding btn-outline-primary btn-no-border"
-              :aria-label="$t('text-open-related-page')"
-              @click="onRelatedLinkClick()"
-              hide-indicator
-              no-underline
-            >
-              <MaterialSymbol name="open_in_new" />
-            </TypeAwareLink>
-          </TooltipTrigger>
+        </TooltipTrigger>
+        <BFormInput
+          type="range"
+          class="picture-single-zoom-range"
+          min="1"
+          :max="MAX_SCALE"
+          step="0.01"
+          :model-value="scaleValue"
+          :aria-label="$t('text-zoom-level')"
+          @update:model-value="onRangeUpdate"
+        />
+        <TooltipTrigger :title="t('text-zoom-in')">
           <button
             type="button"
-            class="btn btn-outline-primary btn-no-border ms-2"
-            @click="close()"
+            class="btn btn-same-padding btn-outline-primary btn-no-border"
+            :disabled="scaleValue >= MAX_SCALE"
+            :aria-label="$t('text-zoom-in')"
+            @click="zoomStep(1)"
           >
-            {{ $t("text-close") }}
+            <MaterialSymbol name="add" />
           </button>
-        </div>
+        </TooltipTrigger>
       </div>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <TooltipTrigger :title="t('text-open-related-page')">
+        <TypeAwareLink
+          v-if="relatedLink"
+          v-bind="relatedLink"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-open-related-page')"
+          @click="onRelatedLinkClick()"
+          hide-indicator
+          no-underline
+        >
+          <MaterialSymbol name="open_in_new" />
+        </TypeAwareLink>
+      </TooltipTrigger>
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-no-border ms-2"
+        @click="close()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

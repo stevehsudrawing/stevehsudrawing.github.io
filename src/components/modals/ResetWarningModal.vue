@@ -9,7 +9,6 @@ import { ref } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
 import { useStoredValue } from "../../composables/core/useStoredValue";
 import { useTheme } from "../../composables/core/useTheme";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -23,7 +22,7 @@ import {
   setStoredLang,
   setStoredOpenInNewTab,
 } from "../../platform/storage";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -53,8 +52,8 @@ const enableSwiper = useStoredValue(
 /** Cancel-button element for keyboard auto-focus. */
 const cancelBtnRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Cancel button when opened via Tab. */
-const { onShown } = useModalFocus(cancelBtnRef);
+/** The control the frame focuses on a keyboard open: Cancel. */
+const getFocusTarget = (): HTMLElement | null => cancelBtnRef.value;
 
 // =========================================================================
 // Actions
@@ -75,41 +74,31 @@ function resetAll(): void {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="$t('text-warning')"
-    header-class="h5 modal-title"
-    no-header-close
-    centered
-    @shown="onShown"
+    :title="{ text: $t('text-warning') }"
+    :focus="getFocusTarget"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="$t('text-warning')" />
-    </template>
     <p>
       {{ $t("text-warning-reset-description") }}
     </p>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <div class="ms-auto">
-          <button
-            ref="cancelBtnRef"
-            type="button"
-            class="btn btn-outline-secondary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-cancel") }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-danger btn-no-border"
-            @click="resetAll()"
-          >
-            {{ $t("text-continue") }}
-          </button>
-        </div>
-      </div>
+    <template #primaryControl>
+      <button
+        ref="cancelBtnRef"
+        type="button"
+        class="btn btn-outline-secondary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-cancel") }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-no-border"
+        @click="resetAll()"
+      >
+        {{ $t("text-continue") }}
+      </button>
     </template>
-  </BModal>
+  </ModalFrame>
 </template>

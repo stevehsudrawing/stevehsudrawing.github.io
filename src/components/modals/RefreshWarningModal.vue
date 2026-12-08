@@ -9,7 +9,6 @@
 import { computed, ref } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
 import { useToast } from "../../composables/core/useToast";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -21,7 +20,7 @@ import { ToastType } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -35,8 +34,8 @@ const { showToast } = useToast();
 /** Cancel-button element for keyboard auto-focus. */
 const cancelBtnRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Cancel button when opened via Tab. */
-const { onShown } = useModalFocus(cancelBtnRef);
+/** The control the frame focuses on a keyboard open: Cancel. */
+const getFocusTarget = (): HTMLElement | null => cancelBtnRef.value;
 
 /** True while the re-fetch is in flight (both buttons disabled). */
 const refreshing = ref(false);
@@ -100,18 +99,11 @@ async function confirmRefresh(): Promise<void> {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="$t('text-refresh-title')"
-    header-class="h5 modal-title"
-    no-header-close
-    centered
-    @shown="onShown"
+    :title="{ text: $t('text-refresh-title') }"
+    :focus="getFocusTarget"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="$t('text-refresh-title')" />
-    </template>
-
     <p class="mb-2">
       {{ $t("text-refresh-description", [apiMeta?.name ?? ""]) }}
     </p>
@@ -124,40 +116,39 @@ async function confirmRefresh(): Promise<void> {
       </TooltipTrigger>
     </p>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <TooltipTrigger :title="$t('text-refresh-learn-more')">
-          <TypeAwareLink
-            v-if="docsUrl"
-            type="external"
-            :href="docsUrl"
-            class="btn btn-outline-primary btn-same-padding btn-no-border"
-            no-underline
-            hide-indicator
-          >
-            <MaterialSymbol name="link" />
-          </TypeAwareLink>
-        </TooltipTrigger>
-        <div class="ms-auto">
-          <button
-            ref="cancelBtnRef"
-            type="button"
-            class="btn btn-outline-secondary btn-no-border"
-            :disabled="refreshing"
-            @click="pop()"
-          >
-            {{ $t("text-cancel") }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            :disabled="refreshing"
-            @click="confirmRefresh"
-          >
-            {{ $t("text-continue") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <TooltipTrigger :title="$t('text-refresh-learn-more')">
+        <TypeAwareLink
+          v-if="docsUrl"
+          type="external"
+          :href="docsUrl"
+          class="btn btn-outline-primary btn-same-padding btn-no-border"
+          no-underline
+          hide-indicator
+        >
+          <MaterialSymbol name="link" />
+        </TypeAwareLink>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        ref="cancelBtnRef"
+        type="button"
+        class="btn btn-outline-secondary btn-no-border"
+        :disabled="refreshing"
+        @click="pop()"
+      >
+        {{ $t("text-cancel") }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        :disabled="refreshing"
+        @click="confirmRefresh"
+      >
+        {{ $t("text-continue") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>

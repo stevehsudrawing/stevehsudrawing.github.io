@@ -28,7 +28,7 @@
  * `shlh-*` caches are deleted on activate.
  */
 
-const CACHE_VERSION = "2026.12.06.02";
+const CACHE_VERSION = "2026.12.08.01";
 const HTML_CACHE = `shlh-html-${CACHE_VERSION}`;
 const STATIC_CACHE = `shlh-static-${CACHE_VERSION}`;
 

@@ -60,7 +60,7 @@ import TypeAwareLink from "../links/TypeAwareLink.vue";
 import PictureAltPopover from "../popovers/PictureAltPopover.vue";
 import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -421,30 +421,24 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="groupTitle"
-    header-class="h5 modal-title modal-header-meta"
-    no-header-close
-    dialog-class="full-bleed-dialog"
+    :title="{ text: groupTitle }"
+    full-bleed
     @shown="onShown"
     @hidden="onHidden"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="groupTitle">
-        <template #meta>
-          <div class="picture-viewer-meta">
-            <div>
-              <TooltipTrigger v-if="pictureTitle" :title="pictureTitle">
-                <span class="picture-viewer-name">{{ pictureTitle }}</span>
-              </TooltipTrigger>
-            </div>
-            <span class="picture-viewer-fraction"
-              >{{ index + 1 }} / {{ contents.length }}</span
-            >
-          </div>
-        </template>
-      </ModalHeader>
+    <template #meta>
+      <div class="picture-viewer-meta">
+        <div>
+          <TooltipTrigger v-if="pictureTitle" :title="pictureTitle">
+            <span class="picture-viewer-name">{{ pictureTitle }}</span>
+          </TooltipTrigger>
+        </div>
+        <span class="picture-viewer-fraction"
+          >{{ index + 1 }} / {{ contents.length }}</span
+        >
+      </div>
     </template>
     <!-- ==== Image stage (Swiper coverflow / static fallback) ==== -->
     <div
@@ -511,91 +505,90 @@ onBeforeUnmount(() => {
       </Transition>
     </div>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <ViewerUsagePopover
-          :pointer="
-            isSwiper
-              ? t('text-viewer-usage-pointer-switch')
-              : t('text-viewer-usage-pointer-pager')
-          "
-          :keyboard="t('text-viewer-usage-keyboard-switch')"
-          :touch="isSwiper ? t('text-viewer-usage-touch-switch') : undefined"
-        />
-        <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-image-description')"
-          >
-            <MaterialSymbol name="info" />
-          </button>
-        </PictureAltPopover>
-        <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-previous-page')"
-            @click="fallbackGoTo(-1)"
-          >
-            <MaterialSymbol name="arrow_back" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger v-if="!isSwiper" :title="t('text-next-page')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-next-page')"
-            @click="fallbackGoTo(1)"
-          >
-            <MaterialSymbol name="arrow_forward" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-image-preview')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-image-preview')"
-            @click="openSingleViewer"
-          >
-            <MaterialSymbol name="zoom_in" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-share')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-share')"
-            @click="showQR"
-          >
-            <MaterialSymbol name="share" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-open-related-page')">
-          <TypeAwareLink
-            v-if="relatedLink"
-            v-bind="relatedLink"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-open-related-page')"
-            hide-indicator
-            no-underline
-            @click="onRelatedLinkClick()"
-          >
-            <MaterialSymbol name="open_in_new" />
-          </TypeAwareLink>
-        </TooltipTrigger>
-        <div class="ms-auto">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="close()"
-          >
-            {{ $t("text-close") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <ViewerUsagePopover
+        :pointer="
+          isSwiper
+            ? t('text-viewer-usage-pointer-switch')
+            : t('text-viewer-usage-pointer-pager')
+        "
+        :keyboard="t('text-viewer-usage-keyboard-switch')"
+        :touch="isSwiper ? t('text-viewer-usage-touch-switch') : undefined"
+      />
+      <PictureAltPopover v-if="altInfo" v-bind="altInfo" mode="click">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-image-description')"
+        >
+          <MaterialSymbol name="info" />
+        </button>
+      </PictureAltPopover>
+      <TooltipTrigger v-if="!isSwiper" :title="t('text-previous-page')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-previous-page')"
+          @click="fallbackGoTo(-1)"
+        >
+          <MaterialSymbol name="arrow_back" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger v-if="!isSwiper" :title="t('text-next-page')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-next-page')"
+          @click="fallbackGoTo(1)"
+        >
+          <MaterialSymbol name="arrow_forward" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-image-preview')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-image-preview')"
+          @click="openSingleViewer"
+        >
+          <MaterialSymbol name="zoom_in" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-share')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-share')"
+          @click="showQR"
+        >
+          <MaterialSymbol name="share" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-open-related-page')">
+        <TypeAwareLink
+          v-if="relatedLink"
+          v-bind="relatedLink"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-open-related-page')"
+          hide-indicator
+          no-underline
+          @click="onRelatedLinkClick()"
+        >
+          <MaterialSymbol name="open_in_new" />
+        </TypeAwareLink>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="close()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

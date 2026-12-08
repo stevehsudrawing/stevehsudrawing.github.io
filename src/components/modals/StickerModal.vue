@@ -10,7 +10,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -21,7 +20,7 @@ import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // Constants
@@ -80,15 +79,15 @@ watch(visible, (isVisible) => {
 /** Close-button element for keyboard auto-focus. */
 const closeBtnRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Close when opened via Tab. */
-const { onShown: onModalShown } = useModalFocus(closeBtnRef);
+/** The control the frame focuses on a keyboard open: Close. */
+const getFocusTarget = (): HTMLElement | null => closeBtnRef.value;
 
 /**
- * Shown handler — keyboard focus plus a small confetti burst from the
- * dialog's center, behind the modal (confetti zIndex is below the modal).
+ * Shown handler — a small confetti burst from the dialog's center, behind
+ * the modal (confetti zIndex is below the modal).  Keyboard focus is the
+ * frame's step, which runs first.
  */
 function onShown(): void {
-  onModalShown();
   const dialog = document.querySelector<HTMLElement>(
     ".modal.show .modal-dialog",
   );
@@ -109,22 +108,17 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="STICKER_MODAL_TITLE"
+    :title="{
+      text: STICKER_MODAL_TITLE,
+      truncate: false,
+      class: 'font-monospace',
+    }"
     header-class="sticker-modal-header"
-    no-header-close
-    centered
+    :focus="getFocusTarget"
     @shown="onShown"
   >
-    <template #header="{ id }">
-      <ModalHeader
-        :id="id"
-        :title="STICKER_MODAL_TITLE"
-        :truncate="false"
-        class="font-monospace"
-      />
-    </template>
     <div class="sticker-modal-body">
       <FeatureAwarePicture
         :src-map="stickerSrcMap"
@@ -139,34 +133,33 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
       <span class="text-secondary">{{ message }}</span>
     </div>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <TooltipTrigger :title="t('text-more-stickers')">
-          <TypeAwareLink
-            type="internal"
-            href="/gallery.html#sticker-collections"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="t('text-more-stickers')"
-            hide-indicator
-            no-underline
-            @click="pop()"
-          >
-            <MaterialSymbol name="sticker" />
-          </TypeAwareLink>
-        </TooltipTrigger>
-        <div class="ms-auto">
-          <button
-            ref="closeBtnRef"
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-close") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <TooltipTrigger :title="t('text-more-stickers')">
+        <TypeAwareLink
+          type="internal"
+          href="/gallery.html#sticker-collections"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="t('text-more-stickers')"
+          hide-indicator
+          no-underline
+          @click="pop()"
+        >
+          <MaterialSymbol name="sticker" />
+        </TypeAwareLink>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        ref="closeBtnRef"
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style>

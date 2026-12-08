@@ -21,7 +21,6 @@ import { useDragState } from "../../composables/core/useDragState";
 import { useI18n } from "../../composables/core/useI18n";
 import { useToast } from "../../composables/core/useToast";
 import { useMinecraftProfile } from "../../composables/minecraft/useMinecraftProfile";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -42,7 +41,7 @@ import TypeAwareLink from "../links/TypeAwareLink.vue";
 import ViewerUsagePopover from "../popovers/ViewerUsagePopover.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // Types
@@ -122,8 +121,8 @@ let stageRaf = 0;
 /** Generation token — invalidates stale async runs (close / reopen). */
 let generation = 0;
 
-/** Keyboard-aware focus: move focus to Close when opened via Tab. */
-const { onShown: onModalShown } = useModalFocus(closeBtnRef);
+/** The control the frame focuses on a keyboard open: Close. */
+const getFocusTarget = (): HTMLElement | null => closeBtnRef.value;
 
 // =========================================================================
 // State (derived)
@@ -425,12 +424,7 @@ async function start(): Promise<void> {
   phase.value = "ready";
 }
 
-/** BModal shown handler — keyboard-aware focus transfer. */
-function onShown(): void {
-  onModalShown();
-}
-
-/** BModal hidden handler — dispose the viewer and the resize binding. */
+/** Frame hidden handler — dispose the viewer and the resize binding. */
 function onHidden(): void {
   disposeStage();
   unbindStageResize();
@@ -462,21 +456,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="t('text-skin-viewer-title')"
-    header-class="h5 modal-title"
+    :title="{ text: t('text-skin-viewer-title') }"
     size="lg"
-    no-header-close
-    centered
-    scrollable
-    @shown="onShown"
+    :focus="getFocusTarget"
     @hidden="onHidden"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="t('text-skin-viewer-title')" />
-    </template>
-
     <!-- ==== Stage: square viewer + loading / error overlay ==== -->
     <div ref="areaRef" class="skin-viewer-area">
       <div
@@ -515,205 +501,203 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ==== Footer: attribution / name card / replay / pause / eyes + Close ==== -->
-    <template #footer>
-      <div class="d-flex align-items-center">
-        <ViewerUsagePopover
-          :pointer="t('text-viewer-usage-pointer-skin')"
-          :touch="t('text-viewer-usage-touch-skin')"
-        />
-        <BPopover
-          :title="t('text-skin-viewer-credits-title')"
-          placement="top"
-          click
-          lazy
-          teleport-to="body"
-        >
-          <template #target>
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-no-border btn-same-padding"
-              :aria-label="t('text-skin-viewer-credits')"
-            >
-              <MaterialSymbol name="info" />
-            </button>
-          </template>
-          <ul class="skin-viewer-credits mb-2">
-            <li>
-              <TypeAwareLink
-                type="external"
-                :href="SKINVIEW3D_URL"
-                class="link"
-                no-qr-code
-              >
-                skinview3d
-              </TypeAwareLink>
-              <span class="text-body-secondary">
-                (MIT) — {{ t("text-skin-viewer-credit-renderer") }}
-              </span>
-            </li>
-            <li>
-              <TypeAwareLink
-                type="external"
-                :href="SKINVIEW3D_ETF_URL"
-                class="link"
-                no-qr-code
-              >
-                skinview3d-etf
-              </TypeAwareLink>
-              <span class="text-body-secondary">
-                (MIT) — {{ t("text-skin-viewer-credit-etf") }}
-              </span>
-            </li>
-            <li>
-              <TypeAwareLink
-                type="external"
-                :href="SKINVIEW3D_BLOCKBENCH_URL"
-                class="link"
-                no-qr-code
-              >
-                skinview3d-blockbench
-              </TypeAwareLink>
-              <span class="text-body-secondary">
-                (MIT) — {{ t("text-skin-viewer-credit-blockbench") }}
-              </span>
-            </li>
-            <li>
-              <TypeAwareLink
-                type="external"
-                :href="PLAYERDB_URL"
-                class="link"
-                no-qr-code
-              >
-                playerdb.co
-              </TypeAwareLink>
-              <span class="text-body-secondary">
-                — {{ t("text-skin-viewer-credit-playerdb") }}
-              </span>
-            </li>
-          </ul>
-          <p class="small text-body-secondary mb-2">
-            {{ t("text-skin-viewer-credit-data") }}
-          </p>
-          <p class="small text-body-secondary mb-2">
-            {{ t("text-skin-viewer-credit-art") }}
-          </p>
-          <p class="small mb-0">
+    <template #secondaryControl>
+      <ViewerUsagePopover
+        :pointer="t('text-viewer-usage-pointer-skin')"
+        :touch="t('text-viewer-usage-touch-skin')"
+      />
+      <BPopover
+        :title="t('text-skin-viewer-credits-title')"
+        placement="top"
+        click
+        lazy
+        teleport-to="body"
+      >
+        <template #target>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-no-border btn-same-padding"
+            :aria-label="t('text-skin-viewer-credits')"
+          >
+            <MaterialSymbol name="info" />
+          </button>
+        </template>
+        <ul class="skin-viewer-credits mb-2">
+          <li>
             <TypeAwareLink
-              type="static"
-              :href="ARTICLES_RESTRICTED_ARTWORKS"
+              type="external"
+              :href="SKINVIEW3D_URL"
               class="link"
               no-qr-code
             >
-              <cite>{{ t("text-restricted-artworks-license") }}</cite>
+              skinview3d
             </TypeAwareLink>
-          </p>
-        </BPopover>
-
-        <BPopover
-          :title="t('text-skin-viewer-profile')"
-          placement="top"
-          click
-          lazy
-          teleport-to="body"
-        >
-          <template #target>
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-no-border btn-same-padding"
-              :aria-label="t('text-skin-viewer-profile')"
-              :disabled="phase !== 'ready'"
+            <span class="text-body-secondary">
+              (MIT) — {{ t("text-skin-viewer-credit-renderer") }}
+            </span>
+          </li>
+          <li>
+            <TypeAwareLink
+              type="external"
+              :href="SKINVIEW3D_ETF_URL"
+              class="link"
+              no-qr-code
             >
-              <MaterialSymbol name="id_card" />
-            </button>
-          </template>
-          <div class="skin-viewer-card">
-            <canvas
-              ref="faceCanvasRef"
-              class="skin-viewer-face no-copy"
-              width="128"
-              height="128"
-            ></canvas>
-            <div class="skin-viewer-card-info">
-              <div class="fw-semibold">{{ profileData?.username }}</div>
-              <div class="skin-viewer-uuid">
-                <CopyButton
-                  v-if="profileUuid"
-                  tag="button"
-                  :copy-text="profileUuid"
-                  class="text-secondary"
-                >
-                  <span class="font-monospace">{{ profileUuid }}</span>
-                  <MaterialSymbol name="content_copy" />
-                </CopyButton>
-              </div>
+              skinview3d-etf
+            </TypeAwareLink>
+            <span class="text-body-secondary">
+              (MIT) — {{ t("text-skin-viewer-credit-etf") }}
+            </span>
+          </li>
+          <li>
+            <TypeAwareLink
+              type="external"
+              :href="SKINVIEW3D_BLOCKBENCH_URL"
+              class="link"
+              no-qr-code
+            >
+              skinview3d-blockbench
+            </TypeAwareLink>
+            <span class="text-body-secondary">
+              (MIT) — {{ t("text-skin-viewer-credit-blockbench") }}
+            </span>
+          </li>
+          <li>
+            <TypeAwareLink
+              type="external"
+              :href="PLAYERDB_URL"
+              class="link"
+              no-qr-code
+            >
+              playerdb.co
+            </TypeAwareLink>
+            <span class="text-body-secondary">
+              — {{ t("text-skin-viewer-credit-playerdb") }}
+            </span>
+          </li>
+        </ul>
+        <p class="small text-body-secondary mb-2">
+          {{ t("text-skin-viewer-credit-data") }}
+        </p>
+        <p class="small text-body-secondary mb-2">
+          {{ t("text-skin-viewer-credit-art") }}
+        </p>
+        <p class="small mb-0">
+          <TypeAwareLink
+            type="static"
+            :href="ARTICLES_RESTRICTED_ARTWORKS"
+            class="link"
+            no-qr-code
+          >
+            <cite>{{ t("text-restricted-artworks-license") }}</cite>
+          </TypeAwareLink>
+        </p>
+      </BPopover>
+
+      <BPopover
+        :title="t('text-skin-viewer-profile')"
+        placement="top"
+        click
+        lazy
+        teleport-to="body"
+      >
+        <template #target>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-no-border btn-same-padding"
+            :aria-label="t('text-skin-viewer-profile')"
+            :disabled="phase !== 'ready'"
+          >
+            <MaterialSymbol name="id_card" />
+          </button>
+        </template>
+        <div class="skin-viewer-card">
+          <canvas
+            ref="faceCanvasRef"
+            class="skin-viewer-face no-copy"
+            width="128"
+            height="128"
+          ></canvas>
+          <div class="skin-viewer-card-info">
+            <div class="fw-semibold">{{ profileData?.username }}</div>
+            <div class="skin-viewer-uuid">
+              <CopyButton
+                v-if="profileUuid"
+                tag="button"
+                :copy-text="profileUuid"
+                class="text-secondary"
+              >
+                <span class="font-monospace">{{ profileUuid }}</span>
+                <MaterialSymbol name="content_copy" />
+              </CopyButton>
             </div>
           </div>
-        </BPopover>
+        </div>
+      </BPopover>
 
-        <TooltipTrigger :title="t('text-skin-viewer-replay')">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border btn-same-padding"
-            :aria-label="t('text-skin-viewer-replay')"
-            :disabled="
-              phase !== 'ready' || animationState !== 'idle' || replayBusy
-            "
-            @click="replayIntro"
-          >
-            <MaterialSymbol name="replay" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t(pauseLabelKey)">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border btn-same-padding"
-            :aria-label="t(pauseLabelKey)"
-            :disabled="phase !== 'ready' || replayBusy"
-            @click="togglePause"
-          >
-            <MaterialSymbol
-              :name="animationState === 'paused' ? 'play_arrow' : 'pause'"
-            />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t(eyesLabelKey)">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border btn-same-padding"
-            :aria-label="t(eyesLabelKey)"
-            :disabled="phase !== 'ready'"
-            @click="toggleEyes"
-          >
-            <MaterialSymbol
-              :name="eyesClosed ? 'visibility' : 'visibility_off'"
-            />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-refresh')">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border btn-same-padding"
-            :aria-label="t('text-refresh')"
-            :disabled="phase === 'loading'"
-            @click="openRefresh"
-          >
-            <MaterialSymbol name="refresh" />
-          </button>
-        </TooltipTrigger>
-      </div>
-
-      <div class="ms-auto">
+      <TooltipTrigger :title="t('text-skin-viewer-replay')">
         <button
-          ref="closeBtnRef"
           type="button"
-          class="btn btn-outline-primary btn-no-border"
-          @click="pop()"
+          class="btn btn-outline-primary btn-no-border btn-same-padding"
+          :aria-label="t('text-skin-viewer-replay')"
+          :disabled="
+            phase !== 'ready' || animationState !== 'idle' || replayBusy
+          "
+          @click="replayIntro"
         >
-          {{ $t("text-close") }}
+          <MaterialSymbol name="replay" />
         </button>
-      </div>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t(pauseLabelKey)">
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-no-border btn-same-padding"
+          :aria-label="t(pauseLabelKey)"
+          :disabled="phase !== 'ready' || replayBusy"
+          @click="togglePause"
+        >
+          <MaterialSymbol
+            :name="animationState === 'paused' ? 'play_arrow' : 'pause'"
+          />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t(eyesLabelKey)">
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-no-border btn-same-padding"
+          :aria-label="t(eyesLabelKey)"
+          :disabled="phase !== 'ready'"
+          @click="toggleEyes"
+        >
+          <MaterialSymbol
+            :name="eyesClosed ? 'visibility' : 'visibility_off'"
+          />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-refresh')">
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-no-border btn-same-padding"
+          :aria-label="t('text-refresh')"
+          :disabled="phase === 'loading'"
+          @click="openRefresh"
+        >
+          <MaterialSymbol name="refresh" />
+        </button>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        ref="closeBtnRef"
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

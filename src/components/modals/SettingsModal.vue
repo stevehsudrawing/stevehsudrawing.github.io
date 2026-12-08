@@ -15,7 +15,6 @@ import { useI18n } from "../../composables/core/useI18n";
 import { useStoredValue } from "../../composables/core/useStoredValue";
 import { useSwiperMode } from "../../composables/core/useSwiperMode";
 import { useTheme } from "../../composables/core/useTheme";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -32,7 +31,7 @@ import {
   setStoredOpenInNewTab,
 } from "../../platform/storage";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -82,8 +81,8 @@ const swiperToggle = computed({
   },
 });
 
-/** Keyboard-aware focus: move focus to language select when opened via Tab. */
-const { onShown } = useModalFocus(langSelectRef);
+/** The control the frame focuses on a keyboard open: the language select. */
+const getFocusTarget = (): HTMLElement | null => langSelectRef.value;
 
 // -------------------------------------------------------------------------
 // Reduced-motion detection
@@ -136,21 +135,11 @@ function openResetWarning(): void {
 
 <template>
   <!-- ==== Settings Modal ==== -->
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="$t('text-settings')"
-    header-class="h5 modal-title"
-    no-header-close
-    centered
-    ok-only
-    ok-title="Close"
-    ok-variant="outline-primary"
-    cancel-variant="outline-secondary"
-    @shown="onShown"
+    :title="{ text: $t('text-settings') }"
+    :focus="getFocusTarget"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="$t('text-settings')" />
-    </template>
     <div class="d-flex flex-column gap-3">
       <!-- Language -->
       <div class="settings-row">
@@ -259,27 +248,26 @@ function openResetWarning(): void {
     </div>
 
     <!-- Reset confirmation: pushed onto the stack by openResetWarning() -->
-    <template #footer>
-      <div class="w-100 d-flex">
-        <button
-          type="button"
-          class="btn btn-outline-danger btn-no-border"
-          @click="openResetWarning"
-        >
-          {{ $t("text-reset") }}
-        </button>
-        <div class="ms-auto">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-close") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-no-border"
+        @click="openResetWarning"
+      >
+        {{ $t("text-reset") }}
+      </button>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

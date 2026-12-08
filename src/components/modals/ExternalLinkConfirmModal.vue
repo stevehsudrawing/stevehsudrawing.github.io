@@ -10,7 +10,6 @@
 import { computed, ref } from "vue";
 import { useI18n } from "../../composables/core/useI18n";
 import { useStoredValue } from "../../composables/core/useStoredValue";
-import { useModalFocus } from "../../composables/modals/useModalFocus";
 import {
   useModalStack,
   useStackModal,
@@ -25,7 +24,7 @@ import CopyButton from "../buttons/CopyButton.vue";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -45,8 +44,8 @@ const { t } = useI18n();
 /** Open-button element for keyboard auto-focus. */
 const openBtnRef = ref<HTMLElement | null>(null);
 
-/** Keyboard-aware focus: move focus to Open button when opened via Tab. */
-const { onShown } = useModalFocus(openBtnRef);
+/** The control the frame focuses on a keyboard open: Open. */
+const getFocusTarget = (): HTMLElement | null => openBtnRef.value;
 
 // ---- Derived (narrowed from the stack entry) ----
 
@@ -112,17 +111,11 @@ function showQR(): void {
 </script>
 
 <template>
-  <BModal
+  <ModalFrame
     v-model="visible"
-    :title="$t('text-external-link')"
-    header-class="h5 modal-title"
-    no-header-close
-    centered
-    @shown="onShown"
+    :title="{ text: $t('text-external-link') }"
+    :focus="getFocusTarget"
   >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="$t('text-external-link')" />
-    </template>
     <p class="mb-2">
       {{ $t("text-you-are-about-to-leave") }}
     </p>
@@ -148,46 +141,45 @@ function showQR(): void {
       {{ $t("text-open-in-new-tab") }}
     </BFormCheckbox>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <TooltipTrigger :title="t('text-show-qr-code')">
-          <button
-            v-if="!hideQRButton"
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-show-qr-code')"
-            @click="showQR"
-          >
-            <MaterialSymbol name="qr_code" />
-          </button>
-        </TooltipTrigger>
-        <CopyButton
-          tag="button"
+    <template #secondaryControl>
+      <TooltipTrigger :title="t('text-show-qr-code')">
+        <button
+          v-if="!hideQRButton"
+          type="button"
           class="btn btn-same-padding btn-outline-primary btn-no-border"
-          :copy-text="url"
+          :aria-label="$t('text-show-qr-code')"
+          @click="showQR"
         >
-          <MaterialSymbol name="content_copy" />
-        </CopyButton>
-        <div class="ms-auto">
-          <button
-            type="button"
-            class="btn btn-outline-secondary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-cancel") }}
-          </button>
-          <button
-            ref="openBtnRef"
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="confirm"
-          >
-            {{ $t("text-open") }}
-          </button>
-        </div>
-      </div>
+          <MaterialSymbol name="qr_code" />
+        </button>
+      </TooltipTrigger>
+      <CopyButton
+        tag="button"
+        class="btn btn-same-padding btn-outline-primary btn-no-border"
+        :copy-text="url"
+      >
+        <MaterialSymbol name="content_copy" />
+      </CopyButton>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-cancel") }}
+      </button>
+      <button
+        ref="openBtnRef"
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="confirm"
+      >
+        {{ $t("text-open") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>

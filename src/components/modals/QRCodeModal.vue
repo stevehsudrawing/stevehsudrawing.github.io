@@ -24,7 +24,7 @@ import TypeAwareImage from "../images/TypeAwareImage.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 import InlineSvg from "../ui/InlineSvg.vue";
 import LoadingPlaceholder from "../ui/LoadingPlaceholder.vue";
-import ModalHeader from "../ui/ModalHeader.vue";
+import ModalFrame from "../ui/ModalFrame.vue";
 
 // =========================================================================
 // State
@@ -370,16 +370,7 @@ function openLink(): void {
 </script>
 
 <template>
-  <BModal
-    v-model="visible"
-    :title="$t('text-qr-code')"
-    header-class="h5 modal-title"
-    no-header-close
-    centered
-  >
-    <template #header="{ id }">
-      <ModalHeader :id="id" :title="$t('text-qr-code')" />
-    </template>
+  <ModalFrame v-model="visible" :title="{ text: $t('text-qr-code') }">
     <div class="d-flex justify-content-center">
       <!-- ==== QR share card (exact DOM structure for html-to-image) ==== -->
       <div id="qr-share-card">
@@ -456,65 +447,64 @@ function openLink(): void {
       </div>
     </div>
 
-    <template #footer>
-      <div class="w-100 d-flex">
-        <TooltipTrigger :title="t('text-open')">
-          <button
-            v-if="!isInternal && !hideOpenLink"
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-open')"
-            @click="openLink"
-          >
-            <MaterialSymbol name="open_in_new" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-share')">
-          <button
-            v-if="shareApiSupported"
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-share')"
-            @click="shareImage()"
-            :disabled="buttonsDisabled || !qrImageUrl"
-          >
-            <MaterialSymbol name="share" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-download')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border"
-            :aria-label="$t('text-download')"
-            @click="downloadPNG()"
-            :disabled="buttonsDisabled || !qrImageUrl"
-          >
-            <MaterialSymbol name="download" />
-          </button>
-        </TooltipTrigger>
-        <TooltipTrigger :title="t('text-copy')">
-          <button
-            type="button"
-            class="btn btn-same-padding btn-outline-primary btn-no-border me-auto"
-            :aria-label="$t('text-copy')"
-            @click="copyImage()"
-            :disabled="buttonsDisabled || !qrImageUrl"
-          >
-            <MaterialSymbol name="content_copy" />
-          </button>
-        </TooltipTrigger>
-        <div class="ms-auto">
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-no-border"
-            @click="pop()"
-          >
-            {{ $t("text-close") }}
-          </button>
-        </div>
-      </div>
+    <template #secondaryControl>
+      <TooltipTrigger :title="t('text-open')">
+        <button
+          v-if="!isInternal && !hideOpenLink"
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-open')"
+          @click="openLink"
+        >
+          <MaterialSymbol name="open_in_new" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-share')">
+        <button
+          v-if="shareApiSupported"
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-share')"
+          @click="shareImage()"
+          :disabled="buttonsDisabled || !qrImageUrl"
+        >
+          <MaterialSymbol name="share" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-download')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-download')"
+          @click="downloadPNG()"
+          :disabled="buttonsDisabled || !qrImageUrl"
+        >
+          <MaterialSymbol name="download" />
+        </button>
+      </TooltipTrigger>
+      <TooltipTrigger :title="t('text-copy')">
+        <button
+          type="button"
+          class="btn btn-same-padding btn-outline-primary btn-no-border"
+          :aria-label="$t('text-copy')"
+          @click="copyImage()"
+          :disabled="buttonsDisabled || !qrImageUrl"
+        >
+          <MaterialSymbol name="content_copy" />
+        </button>
+      </TooltipTrigger>
     </template>
-  </BModal>
+
+    <template #primaryControl>
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-no-border"
+        @click="pop()"
+      >
+        {{ $t("text-close") }}
+      </button>
+    </template>
+  </ModalFrame>
 </template>
 
 <style scoped>
