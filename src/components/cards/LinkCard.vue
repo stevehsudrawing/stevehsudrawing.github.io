@@ -138,7 +138,7 @@ const showQR = computed(() => {
 
 <style scoped>
 /*
- * Migrated from base.css — Cards / Image Utilities sections.
+ * Migrated from base.scss — Cards / Image Utilities sections.
  * These were build-time injected link-card styles, now owned by LinkCard.vue.
  */
 

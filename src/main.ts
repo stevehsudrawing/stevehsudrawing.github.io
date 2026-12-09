@@ -17,13 +17,13 @@ import "@fontsource-variable/roboto-mono/wght.css";
 
 // Project CSS. The order is the cascade: a sheet that restates a Bootstrap
 // component variable at equal specificity has to load after the framework and
-// after the sheets that restate the same variables, which is why `base.css`
+// after the sheets that restate the same variables, which is why `base.scss`
 // comes last.
 import "./styles/theme.scss";
 import "./styles/parameters.scss";
 import "./styles/fonts.scss";
 import "./styles/on-image-controls.css";
-import "./styles/base.css";
+import "./styles/base.scss";
 
 // =========================================================================
 // npm package imports

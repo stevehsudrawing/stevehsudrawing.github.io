@@ -13,7 +13,7 @@
   The arrow_outward indicator marks every link that leaves the main
   site / SPA — both `external` and `static`.
 
-  Carries the .link class for the sweeping hover underline (base.css:
+  Carries the .link class for the sweeping hover underline (base.scss:
   grows from the left, retreats toward the right on leave) unless
   `noUnderline` is set — button-styled links (`btn`) opt out.
 -->

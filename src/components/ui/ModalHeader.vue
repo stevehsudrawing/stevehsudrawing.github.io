@@ -3,7 +3,7 @@
   right-edge item.
 
   The span it renders keeps the framework's `.modal-title` class, because
-  the global clamp in `styles/base.css` selects the header's direct child.
+  the global clamp in `styles/base.scss` selects the header's direct child.
   The text is clamped to one line and re-measured (ResizeObserver plus a
   text watcher); while it overflows, the text also joins the tab order and
   mounts through `TooltipTrigger`, so hover or keyboard focus reveals the
@@ -117,7 +117,7 @@ onUnmounted(() => observer?.disconnect());
 
 <style scoped>
 /* The block span owns the ellipsis; its width follows the `.modal-title`
-   flex item (clamped by the global rule in base.css). */
+   flex item (clamped by the global rule in base.scss). */
 .modal-title-text {
   display: block;
   min-width: 0;

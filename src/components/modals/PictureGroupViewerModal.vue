@@ -6,7 +6,7 @@
   the active picture's title beside the `n / m` count; the footer has the
   usage popover, the description popover, zoom (the single-viewer hand-off),
   QR-share, related-link and Close.  The dialog fills the
-  whole viewport (shared `.full-bleed-dialog` rules in base.css —
+  whole viewport (shared `.full-bleed-dialog` rules in base.scss —
   both axes, zero margin) and the stage stretches the Swiper /
   fallback image.
   Navigation:
@@ -25,7 +25,7 @@
   to the stage width or height.
   Preview-only: `.no-copy` on a restricted picture, and no download /
   open-original buttons.
-  Open/close animation + backdrop come from base.css (Modal / .modal-backdrop).
+  Open/close animation + backdrop come from base.scss (Modal / .modal-backdrop).
 -->
 <script setup lang="ts">
 import "swiper/css";

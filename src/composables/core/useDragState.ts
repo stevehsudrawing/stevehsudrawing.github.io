@@ -1,6 +1,6 @@
 /**
  * Drag state composable — the shared pointer-driven `is-dragging` state
- * behind the `.drag-cursor` cursor pair (base.css).
+ * behind the `.drag-cursor` cursor pair (base.scss).
  *
  * A primary-button `pointerdown` starts the drag; the first
  * `pointerup` / `pointercancel` / `blur` on `window` ends it (the

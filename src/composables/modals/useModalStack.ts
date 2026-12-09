@@ -47,7 +47,7 @@ const top = computed<ModalStackItem | null>(
 );
 
 /**
- * Fade-out duration of `.modal.fade .modal-dialog` in base.css: its
+ * Fade-out duration of `.modal.fade .modal-dialog` in base.scss: its
  * transform and filter animate over `--shlh-duration-lg` (0.3s), so a change
  * to that token moves this constant with it. Outgoing props must outlive the
  * fade so the hide animation shows real content instead of an empty shell.
