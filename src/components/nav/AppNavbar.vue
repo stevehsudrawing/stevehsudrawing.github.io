@@ -404,7 +404,7 @@ defineExpose({
 }
 
 .navbar-scrolled {
-  border-bottom: 1px solid var(--shlh-hairline-color);
+  border-bottom: 1px solid var(--shlh-color-hairline);
 }
 
 /* --- Brand container --- */

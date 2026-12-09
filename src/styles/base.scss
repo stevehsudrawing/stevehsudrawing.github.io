@@ -31,15 +31,15 @@
    styling wherever the engine supports them, so the two never paint together. */
 :root {
   scrollbar-color: rgba(
-      var(--shlh-scrollbar-color-rgb),
+      var(--shlh-color-scrollbar-thumb-rgb),
       var(--shlh-opacity-scrollbar)
     )
-    var(--shlh-scrollbar-bg);
+    var(--shlh-color-scrollbar-track);
 }
 
 @mixin legacy-scrollbar-palette {
   &::-webkit-scrollbar {
-    background-color: var(--shlh-scrollbar-bg);
+    background-color: var(--shlh-color-scrollbar-track);
   }
 
   &::-webkit-scrollbar-button {
@@ -47,27 +47,27 @@
   }
 
   &::-webkit-scrollbar-track {
-    background-color: var(--shlh-scrollbar-bg);
+    background-color: var(--shlh-color-scrollbar-track);
     border-radius: 0;
   }
 
   &::-webkit-scrollbar-thumb {
     background-color: rgba(
-      var(--shlh-scrollbar-color-rgb),
+      var(--shlh-color-scrollbar-thumb-rgb),
       var(--shlh-opacity-scrollbar)
     );
     border-radius: 0;
 
     &:hover {
       background-color: rgba(
-        var(--shlh-scrollbar-color-rgb),
+        var(--shlh-color-scrollbar-thumb-rgb),
         var(--shlh-opacity-scrollbar-legacy-hover)
       );
     }
 
     &:active {
       background-color: rgba(
-        var(--shlh-scrollbar-color-rgb),
+        var(--shlh-color-scrollbar-thumb-rgb),
         var(--shlh-opacity-scrollbar-legacy-active)
       );
     }
@@ -267,7 +267,7 @@ code {
   word-break: break-all;
   color: inherit;
   background-color: var(--bs-tertiary-bg);
-  outline: 1px solid var(--shlh-hairline-color);
+  outline: 1px solid var(--shlh-color-hairline);
 }
 
 /* ==========================================================================
@@ -876,7 +876,7 @@ img.no-copy.solid-bg {
   position: fixed;
   inset: 0;
   z-index: var(--shlh-z-overlay);
-  background-color: rgba(var(--shlh-theme-transition-rgb), 0);
+  background-color: rgba(var(--shlh-color-theme-transition-rgb), 0);
   backdrop-filter: none;
   pointer-events: none;
   transition:
@@ -885,14 +885,14 @@ img.no-copy.solid-bg {
 }
 
 .theme-transition-overlay.active {
-  background-color: rgb(var(--shlh-theme-transition-rgb));
+  background-color: rgb(var(--shlh-color-theme-transition-rgb));
   backdrop-filter: var(--shlh-backdrop-filter-theme-transition);
   pointer-events: auto;
   cursor: wait;
 }
 
 .theme-transition-overlay.fade-out {
-  background-color: rgba(var(--shlh-theme-transition-rgb), 0);
+  background-color: rgba(var(--shlh-color-theme-transition-rgb), 0);
   backdrop-filter: none;
   pointer-events: none;
   transition:

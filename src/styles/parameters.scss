@@ -9,20 +9,19 @@
    `!important` and no cascade-order coupling.
 
    Families:
-   --shlh-space-*               The 7 spacing steps
-   --shlh-duration-*            Shared transition paces
-   --shlh-font-size-*           Absolute font sizes
-   --shlh-backdrop-filter-*     What a translucent surface does behind it
-   --shlh-content-filter-*      A blur of the element's own content
-   --shlh-opacity-*             Translucency factors
-   --shlh-z-*                   Coordinated stacking layers
-   --shlh-header-height         The navbar's height, without the inset
-   --shlh-theme-transition-rgb  The neutral the theme wipe fades through
-   --shlh-hairline-color        The hairline between glass and content
-   --shlh-cursor-*              The grab / grabbing drag cursors
-   --shlh-focus-ring-*          The ring's stroke and the space it needs
-   --shlh-border                The composed Bootstrap border
-   --shlh-width-*               The legacy fallback's strip width
+   --shlh-space-*            The 7 spacing steps
+   --shlh-duration-*         Shared transition paces
+   --shlh-font-size-*        Absolute font sizes
+   --shlh-backdrop-filter-*  What a translucent surface does behind it
+   --shlh-content-filter-*   A blur of the element's own content
+   --shlh-opacity-*          Translucency factors
+   --shlh-z-*                Coordinated stacking layers
+   --shlh-header-height      The navbar's height, without the inset
+   --shlh-color-*            The scrollbar, hairline and theme-wipe roles
+   --shlh-cursor-*           The grab / grabbing drag cursors
+   --shlh-focus-ring-*       The ring's stroke and the space it needs
+   --shlh-border             The composed Bootstrap border
+   --shlh-width-*            The legacy fallback's strip width
    ========================================================================== */
 
 /* --- Defaults --- */
@@ -110,13 +109,18 @@
   --shlh-header-height: 64px;
 
   /* The neutral the theme wipe fades through; the same in every theme. */
-  --shlh-theme-transition-rgb: 144, 144, 144;
+  --shlh-color-theme-transition-rgb: 144, 144, 144;
 
   /* The ink of a hairline that separates glass from content. It reads the
      ink rather than naming a color, so the row it paints still takes the
      color of whatever passes beneath it - a custom property reference
      resolves where it is used, not where it is written. */
-  --shlh-hairline-color: rgba(var(--bs-body-color-rgb), 0.2);
+  --shlh-color-hairline: rgba(var(--bs-body-color-rgb), 0.2);
+
+  /* The scrollbar's role aliases; they resolve against the per-theme
+     `--bs-tertiary-*`, so the dark theme restates nothing. */
+  --shlh-color-scrollbar-track: var(--bs-tertiary-bg);
+  --shlh-color-scrollbar-thumb-rgb: var(--bs-tertiary-color-rgb);
 
   /* Cursors */
   --shlh-cursor-grab: url("/images/svg/cursors/grab.svg") 18 17, grab;
@@ -141,11 +145,6 @@
 
   /* The legacy fallback's thin strip; 10px matches Chromium's thin width. */
   --shlh-width-scrollbar-legacy-thin: 10px;
-
-  /* The scrollbar's role aliases; they resolve against the per-theme
-     `--bs-tertiary-*`, so the dark theme restates nothing. */
-  --shlh-scrollbar-bg: var(--bs-tertiary-bg);
-  --shlh-scrollbar-color-rgb: var(--bs-tertiary-color-rgb);
 }
 
 /* Two ways transparency goes away: the engine cannot blur what sits behind
