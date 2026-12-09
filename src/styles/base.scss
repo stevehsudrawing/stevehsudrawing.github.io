@@ -22,6 +22,65 @@
 }
 
 /* ==========================================================================
+   Scrollbar
+   ========================================================================== */
+
+/* Standard `scrollbar-color` inherits from `:root`; the WebKit fallback needs
+   `*` because its pseudo-elements do not inherit, and it paints the same
+   palette through the mixin. The standard properties suppress the WebKit
+   styling wherever the engine supports them, so the two never paint together. */
+:root {
+  scrollbar-color: rgba(
+      var(--shlh-scrollbar-color-rgb),
+      var(--shlh-opacity-scrollbar)
+    )
+    var(--shlh-scrollbar-bg);
+}
+
+@mixin legacy-scrollbar-palette {
+  &::-webkit-scrollbar {
+    background-color: var(--shlh-scrollbar-bg);
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: var(--shlh-scrollbar-bg);
+    border-radius: 0;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(
+      var(--shlh-scrollbar-color-rgb),
+      var(--shlh-opacity-scrollbar)
+    );
+    border-radius: 0;
+
+    &:hover {
+      background-color: rgba(
+        var(--shlh-scrollbar-color-rgb),
+        var(--shlh-opacity-scrollbar-legacy-hover)
+      );
+    }
+
+    &:active {
+      background-color: rgba(
+        var(--shlh-scrollbar-color-rgb),
+        var(--shlh-opacity-scrollbar-legacy-active)
+      );
+    }
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  * {
+    @include legacy-scrollbar-palette;
+  }
+}
+
+/* ==========================================================================
    Focus
    ========================================================================== */
 

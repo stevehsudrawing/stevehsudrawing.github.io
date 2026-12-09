@@ -542,11 +542,6 @@ defineExpose({
   }
 
   .navbar .navbar-nav.flex-grow-1 {
-    --shlh-navbar-scrollbar-color: rgba(
-      var(--bs-gray-500-rgb),
-      var(--shlh-opacity-navbar-scrollbar)
-    );
-
     min-width: 0;
     /* The strip clips on both axes, so the space the focus ring needs is given
        back here rather than cut off. The negative margin keeps the box the same
@@ -558,9 +553,14 @@ defineExpose({
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     position: relative;
-    scrollbar-width: thin;
-    scrollbar-color: var(--shlh-navbar-scrollbar-color) transparent;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
+
+    @supports not (scrollbar-color: auto) {
+      &::-webkit-scrollbar {
+        height: var(--shlh-width-scrollbar-legacy-thin);
+      }
+    }
   }
 
   .navbar .navbar-nav.flex-grow-1 .nav-item {
@@ -581,25 +581,6 @@ defineExpose({
 
   .navbar .navbar-nav:not(.flex-grow-1) {
     flex: 0 0 auto;
-  }
-
-  @supports not (scrollbar-width: thin) {
-    .navbar .navbar-nav.flex-grow-1::-webkit-scrollbar {
-      height: 6px;
-    }
-
-    .navbar .navbar-nav.flex-grow-1::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .navbar .navbar-nav.flex-grow-1::-webkit-scrollbar-thumb {
-      background: var(--shlh-navbar-scrollbar-color);
-      border-radius: 999px;
-    }
-
-    .navbar .navbar-nav.flex-grow-1:hover::-webkit-scrollbar-thumb {
-      background: rgba(112, 112, 112, 0.55);
-    }
   }
 }
 /* Forced colors repaints every outline in the browser's own link color and

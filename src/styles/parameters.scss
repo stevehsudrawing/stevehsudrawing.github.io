@@ -22,6 +22,7 @@
    --shlh-cursor-*              The grab / grabbing drag cursors
    --shlh-focus-ring-*          The ring's stroke and the space it needs
    --shlh-border                The composed Bootstrap border
+   --shlh-width-*               The legacy fallback's strip width
    ========================================================================== */
 
 /* --- Defaults --- */
@@ -76,11 +77,13 @@
   --shlh-opacity-changelog-timeline: 0.5;
   --shlh-opacity-dim: 0.5;
   --shlh-opacity-loading: 0.5;
-  --shlh-opacity-navbar-scrollbar: 0.4;
   --shlh-opacity-on-image-bar: 0.3;
   --shlh-opacity-on-image-toast: 0.3;
   --shlh-opacity-scrim: 0.75;
   --shlh-opacity-scroll-down-tip: 0.75;
+  --shlh-opacity-scrollbar: 0.5;
+  --shlh-opacity-scrollbar-legacy-hover: 0.6;
+  --shlh-opacity-scrollbar-legacy-active: 0.7;
   --shlh-opacity-shimmer: 0.08;
   --shlh-opacity-surface: 0.8;
   --shlh-opacity-swiper-slide-inactive: 0.5;
@@ -135,6 +138,14 @@
      stronger line overrides `border-*-color` at its call site. */
   --shlh-border: var(--bs-border-width) var(--bs-border-style)
     var(--bs-border-color);
+
+  /* The legacy fallback's thin strip; 10px matches Chromium's thin width. */
+  --shlh-width-scrollbar-legacy-thin: 10px;
+
+  /* The scrollbar's role aliases; they resolve against the per-theme
+     `--bs-tertiary-*`, so the dark theme restates nothing. */
+  --shlh-scrollbar-bg: var(--bs-tertiary-bg);
+  --shlh-scrollbar-color-rgb: var(--bs-tertiary-color-rgb);
 }
 
 /* Two ways transparency goes away: the engine cannot blur what sits behind
@@ -175,11 +186,13 @@
 @media (prefers-contrast: more) {
   :root {
     --shlh-opacity-dim: 0.6;
-    --shlh-opacity-navbar-scrollbar: 1;
     --shlh-opacity-on-image-bar: 0.5;
     --shlh-opacity-on-image-toast: 1;
     --shlh-opacity-scrim: 1;
     --shlh-opacity-scroll-down-tip: 1;
+    --shlh-opacity-scrollbar: 0.8;
+    --shlh-opacity-scrollbar-legacy-hover: 0.9;
+    --shlh-opacity-scrollbar-legacy-active: 1;
     --shlh-opacity-shimmer: 0.15;
     --shlh-opacity-surface: 1;
     --shlh-opacity-swiper-slide-inactive: 0.8;

@@ -96,6 +96,13 @@ onBeforeUnmount(() => {
   -webkit-overflow-scrolling: touch;
   padding: var(--shlh-focus-ring-offset);
   margin: calc(-1 * var(--shlh-focus-ring-offset));
+  scrollbar-width: thin;
+
+  @supports not (scrollbar-color: auto) {
+    &::-webkit-scrollbar {
+      height: var(--shlh-width-scrollbar-legacy-thin);
+    }
+  }
 }
 
 /* ==== Scroll Hint ==== */
