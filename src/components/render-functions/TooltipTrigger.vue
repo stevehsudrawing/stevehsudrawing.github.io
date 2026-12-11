@@ -9,6 +9,10 @@
   flex or grid item.  Shows on hover AND keyboard focus (focusin /
   focusout), so tooltips stay reachable without a mouse.
 
+  A blank title returns the slot child unchanged: no directive, no
+  chained handlers, no host span and no empty bubble.  A caller with an
+  optional title can therefore always wrap its child.
+
   The first slot child MUST be an ELEMENT (a plain element or a
   component with a single element root) — the directive binds to a DOM
   node, so a bare text child attaches nothing silently.
@@ -34,8 +38,11 @@ import {
 
 export default defineComponent({
   props: {
-    /** Tooltip text to display. */
-    title: { type: String, required: true },
+    /**
+     * Tooltip text to display; an empty or blank value renders the slot
+     * without a tooltip (no directive and no host span).
+     */
+    title: { type: String, default: "" },
     /** Bootstrap tooltip placement (top / bottom / left / right). */
     placement: { type: String, default: "top" },
     /** Hover delay before the tooltip appears, in milliseconds. */
@@ -77,6 +84,13 @@ export default defineComponent({
 
       const vnode = children[0] as VNode;
       if (!vnode) return null;
+
+      // Blank title: render the child unchanged.  Binding the directive
+      // would still create the host span under <body> and an empty bubble.
+      // The guard must run before the handler block below, which strips
+      // the child's own handlers so the chained versions cannot double
+      // fire — a child returned after that would never get them back.
+      if (!props.title.trim()) return vnode;
 
       // ---- Build tooltip directive value ----
       const tooltipValue: Record<string, unknown> = {

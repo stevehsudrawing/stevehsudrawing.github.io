@@ -432,11 +432,11 @@ onBeforeUnmount(() => {
       <div class="picture-viewer-meta">
         <!-- The name and the fraction are the row's two flex items; a
              title-less picture renders an empty name, which still grows and
-             keeps the fraction at the right edge. -->
-        <TooltipTrigger v-if="pictureTitle" :title="pictureTitle">
+             keeps the fraction at the right edge.  TooltipTrigger passes a
+             blank title's slot through untouched. -->
+        <TooltipTrigger :title="pictureTitle">
           <span class="picture-viewer-name">{{ pictureTitle }}</span>
         </TooltipTrigger>
-        <span v-else class="picture-viewer-name"></span>
         <span class="picture-viewer-fraction"
           >{{ index + 1 }} / {{ contents.length }}</span
         >

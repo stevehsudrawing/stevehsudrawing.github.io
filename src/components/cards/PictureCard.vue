@@ -62,11 +62,12 @@ function onActivate(): void {
 
 <template>
   <!--
-    The figure is the grid item.  The tooltip host <span> lives under
-    <body> (see TooltipTrigger), so it never becomes a second grid child;
-    the figure carries the grid item's min-width: 0 instead.
+    The figure is the grid item.  TooltipTrigger renders the slot child
+    directly — its directive host <span> lives under <body> — and a
+    title-less picture passes the same child through untouched.  The
+    figure carries the grid item's min-width: 0.
   -->
-  <TooltipTrigger v-if="titleText" :title="titleText">
+  <TooltipTrigger :title="titleText">
     <figure
       class="picture-card"
       role="button"
@@ -79,18 +80,6 @@ function onActivate(): void {
       <FeatureAwarePicture v-bind="imgProps" />
     </figure>
   </TooltipTrigger>
-  <figure
-    v-else
-    class="picture-card"
-    role="button"
-    tabindex="0"
-    :aria-label="alt"
-    @click="onActivate"
-    @keydown.enter="onActivate"
-    @keydown.space.prevent="onActivate"
-  >
-    <FeatureAwarePicture v-bind="imgProps" />
-  </figure>
 </template>
 
 <style scoped>
