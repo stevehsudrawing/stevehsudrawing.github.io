@@ -69,9 +69,7 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
 
       <!-- Illustration Carousel -->
       <div class="col-md-6 order-md-2 order-1 mb-4 mb-md-0">
-        <div class="hero-cover-box">
-          <Carousel pic-group-id="carousel-illustration" />
-        </div>
+        <Carousel pic-group-id="carousel-illustration" />
       </div>
     </div>
 
@@ -228,10 +226,10 @@ function findGroup(groupId: string): LinkButtonGroupData | undefined {
   padding-top: 100%;
 }
 
-/* Every selector here keeps the `>` combinator ON PURPOSE: a descendant
-   `.hero-cover-box picture` would also match the <picture> elements
-   INSIDE the carousel slides and collapse every `.carousel-item` to zero
-   height (the whole carousel disappears). */
+/* Every selector here keeps the `>` combinator ON PURPOSE: each rule
+   stays on one level of the wrapper chain, so the wrapper's own
+   <picture> is pinned without a descendant rule reaching deeper
+   images. */
 
 /* FeatureAwarePicture's unified wrapper (always emitted) takes
    the box, its picture / img take the wrapper, and the img keeps its

@@ -2,23 +2,26 @@
   Carousel.vue — Hero illustration carousel (IndexPage).
 
   Swiper v14 replacement for the old BCarousel + BCarouselSlide:
-    - Effect creative transition, `rewind` mode (loop breaks the
-      creative effect's progress)
+    - Effect creative transition with `loop: true`: the loop keeps the
+      slide geometry continuous, so the effect plays the right
+      forward/backward animation on wrap-around
     - Autoplay state derived from the Swiper instance (no drift)
     - Pool-driven slides from `src/configs/picture-groups.json` via the
       `picGroupId` prop (picture ids are resolved through the registry)
-    - One controls group: play/pause + per-slide countdown bars +
-      preview button (expanded on hover / always for keyboard+touch) —
-      the preview opens the GROUP lightbox, where the picture
-      description popover and the slide's related link live
-    - Adaptive control color from the active image's edge luminance
+    - A 1:1 stage, and one PERMANENT controls row below it: play/pause
+      at the left, per-slide countdown bars at the right, both
+      `btn-outline-secondary` on the body surface — no image-color
+      adaptation and no hover growth
+    - The slides' ALT and preview overlays come from
+      FeatureAwarePicture; the preview opens the GROUP lightbox
 
   Unsupported browsers (Swiper v14 baseline) and a disabled
   `enableSwiper` preference — both resolved by `useSwiperMode()` — get
   a static first-slide fallback (no-JS environments included): a single
-  FeatureAwarePicture carrying the picture's own overlay controls (ALT +
-  preview) and its `relatedLink`.
+  FeatureAwarePicture in the same stage, carrying the picture's own
+  overlay controls (ALT + preview) and its `relatedLink`, with no row.
 -->
+
 <script setup lang="ts">
 import "swiper/css";
 import "swiper/css/a11y";
@@ -28,15 +31,12 @@ import "swiper/css/keyboard";
 import { A11y, Autoplay, EffectCreative, Keyboard } from "swiper/modules";
 import type { Swiper as SwiperClass } from "swiper/types";
 import { Swiper, SwiperSlide } from "swiper/vue";
-import { computed, nextTick, ref, shallowRef, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { useDragState } from "../../composables/core/useDragState";
 import { useI18n } from "../../composables/core/useI18n";
 import { useSwiperMode } from "../../composables/core/useSwiperMode";
-import { useTheme } from "../../composables/core/useTheme";
-import { usePictureGroupViewerModal } from "../../composables/modals/usePictureGroupViewerModal";
 import { usePictureList } from "../../composables/pictures/usePictureList";
 import { usePictureRegistry } from "../../composables/pictures/usePictureRegistry";
-import { isImageEdgeDark } from "../../platform/image-luminance";
 import type { FeatureAwarePictureProps } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import FeatureAwarePicture from "../images/FeatureAwarePicture.vue";
@@ -84,12 +84,6 @@ const activeIndex = ref(0);
 /** Autoplay countdown fill for the active bar (0–1, elapsed fraction). */
 const progressElapsed = ref(0);
 
-/** URL of the active image (drives bottom-band luminance detection). */
-const luminanceSrc = ref<string | null>(null);
-
-/** `true` = dark bottom edge → white controls; `null` while loading. */
-const isDark = ref<boolean | null>(null);
-
 /** Whether OUR hover currently paused autoplay (vs. the user's pause). */
 const hoverPaused = ref(false);
 
@@ -114,26 +108,7 @@ const prevActiveIndex = ref(-1);
 /** Fill fraction captured at transition start (drain animation start). */
 const shrinkingFrom = ref(0);
 
-// Reactive luminance detection — bottom band of the active image only
-// (inlined from the former useEdgeLuminance composable; the sampling
-// lives in platform/image-luminance.ts, the math in core/).
-watch(
-  luminanceSrc,
-  (src) => {
-    isDark.value = null;
-    if (!src) return;
-    const token = src;
-    void isImageEdgeDark(src, { edge: "bottom", ratio: 0.05 }).then((dark) => {
-      // Ignore stale results after a rapid slide change.
-      if (luminanceSrc.value === token) isDark.value = dark;
-    });
-  },
-  { immediate: true },
-);
-
 const { t } = useI18n();
-const { appliedTheme } = useTheme();
-const { openPictureGroupViewerModal } = usePictureGroupViewerModal();
 const { isDragging, onPointerDown } = useDragState();
 
 // -------------------------------------------------------------------------
@@ -145,9 +120,6 @@ const { pictureProps } = usePictureRegistry();
 
 /** Picture ids of this carousel's group (empty while the pool loads). */
 const slides = computed(() => findGroup(props.picGroupId)?.contents ?? []);
-
-/** Id of the slide currently active (loop maps activeIndex → realIndex). */
-const currentSlide = computed(() => slides.value[activeIndex.value] ?? null);
 
 /**
  * Display props of ONE slide — the registry's identity plus the carousel's
@@ -282,45 +254,6 @@ function goToSlide(index: number): void {
 }
 
 /**
- * Preview click — open the GROUP lightbox for the active slide (the
- * static fallback branch reaches the same viewer through the
- * picture's `previewGroupId`).
- */
-function onPreviewClick(pictureId: string | null | undefined): void {
-  if (!pictureId) return;
-  openPictureGroupViewerModal({
-    picGroupId: props.picGroupId,
-    picId: pictureId,
-  });
-}
-
-/**
- * Re-read the active image URL for edge-luminance detection.
- * Guards against stale/destroyed instances (e.g. after HMR).
- * Loop mode reorders the slide DOM nodes, so the real index is mapped
- * via Swiper's `data-swiper-slide-index` attribute (same mechanism
- * Swiper core uses in slideToLoop), NOT by array position.
- */
-function readActiveSrc(instance: SwiperClass): void {
-  void nextTick(() => {
-    if (instance.destroyed) return;
-    const slideEl =
-      instance.slides?.find(
-        (el) =>
-          el.getAttribute("data-swiper-slide-index") ===
-          String(instance.realIndex),
-      ) ?? instance.slides?.[instance.realIndex];
-    const img = slideEl?.querySelector("img");
-    // Prefer the `src` attribute: it updates synchronously with the
-    // reactive theme/language swap, while `currentSrc` (the browser's
-    // selected source) settles asynchronously — reading it right
-    // after a theme flip returned the OUTGOING variant, so the
-    // luminance ref never changed and the re-detection was skipped.
-    luminanceSrc.value = img?.getAttribute("src") || img?.currentSrc || null;
-  });
-}
-
-/**
  * First-slide settle handler (wired to the slide images' `load` /
  * `error`): release the autoplay gate once — never for reduced motion
  * or after an explicit user pause.  Loop-mode clones are DOM copies
@@ -347,7 +280,6 @@ function onSwiper(instance: SwiperClass): void {
     isPlaying.value = instance.autoplay.running;
   }
   activeIndex.value = instance.realIndex;
-  readActiveSrc(instance);
 }
 
 function onSlideChange(instance: SwiperClass): void {
@@ -370,7 +302,6 @@ function onSlideChangeTransitionEnd(instance: SwiperClass): void {
   // continues seamlessly — no timer manipulation.
   activeIndex.value = instance.realIndex;
   isTransitioning.value = false;
-  readActiveSrc(instance);
 }
 
 function onAutoplayStart(): void {
@@ -400,16 +331,9 @@ function onAutoplayTimeLeft(
   progressElapsed.value = 1 - percentage;
 }
 
-// Theme switch swaps the follow-theme sources (slide 0) — wait for
-// the child DOM patch, then re-detect the new source's luminance.
-watch(appliedTheme, async () => {
-  await nextTick();
-  if (swiper.value) readActiveSrc(swiper.value);
-});
-
 // Disabling Swiper unmounts the Swiper branch — clear the transient
-// state so nothing reads a destroyed instance (the theme watcher above
-// included) and a later re-enable starts fresh.
+// state so nothing reads a destroyed instance and a later re-enable
+// starts fresh.
 watch(swiperEnabled, (enabled) => {
   if (enabled) return;
   swiper.value = null;
@@ -425,72 +349,81 @@ watch(swiperEnabled, (enabled) => {
   <!-- ==== Interactive carousel (supported browsers + slides loaded) ==== -->
   <div
     v-if="swiperEnabled && slides.length > 0"
-    class="illustration-carousel drag-cursor"
-    :class="[
-      isDark === true ? 'controls-on-image-dark' : 'controls-on-image-light',
-      { 'is-dragging': isDragging },
-    ]"
+    class="illustration-carousel"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
-    @pointerdown="onPointerDown"
   >
-    <Swiper
-      :modules="modules"
-      :loop="true"
-      :speed="600"
-      effect="creative"
-      :creative-effect="CREATIVE_EFFECT"
-      :autoplay="AUTOPLAY_CONFIG"
-      :keyboard="KEYBOARD_CONFIG"
-      :a11y="A11Y_CONFIG"
-      :lazy-preload="false"
-      class="hero-swiper"
-      @swiper="onSwiper"
-      @slide-change="onSlideChange"
-      @slide-change-transition-end="onSlideChangeTransitionEnd"
-      @autoplay-start="onAutoplayStart"
-      @autoplay-stop="onAutoplayStop"
-      @autoplay-pause="onAutoplayPause"
-      @autoplay-resume="onAutoplayResume"
-      @autoplay-time-left="onAutoplayTimeLeft"
+    <div
+      class="carousel-stage drag-cursor"
+      :class="{ 'is-dragging': isDragging }"
+      @pointerdown="onPointerDown"
     >
-      <SwiperSlide v-for="(slideId, i) in slides" :key="slideId">
-        <FeatureAwarePicture
-          v-bind="slideProps(slideId, i)"
-          class="d-block w-100 h-100 no-copy solid-bg"
-          @load="onSlideSettled(i)"
-          @error="onSlideSettled(i)"
-        />
-      </SwiperSlide>
-    </Swiper>
-
-    <!-- ==== Controls group (play/pause + bars + preview) ==== -->
-    <div class="carousel-controls">
-      <TooltipTrigger
-        :title="isPlaying ? t('text-carousel-pause') : t('text-carousel-play')"
-        teleport
+      <Swiper
+        :modules="modules"
+        :loop="true"
+        :speed="600"
+        effect="creative"
+        :creative-effect="CREATIVE_EFFECT"
+        :autoplay="AUTOPLAY_CONFIG"
+        :keyboard="KEYBOARD_CONFIG"
+        :a11y="A11Y_CONFIG"
+        :lazy-preload="false"
+        no-swiping-selector=".picture-overlay-controls"
+        class="hero-swiper"
+        @swiper="onSwiper"
+        @slide-change="onSlideChange"
+        @slide-change-transition-end="onSlideChangeTransitionEnd"
+        @autoplay-start="onAutoplayStart"
+        @autoplay-stop="onAutoplayStop"
+        @autoplay-pause="onAutoplayPause"
+        @autoplay-resume="onAutoplayResume"
+        @autoplay-time-left="onAutoplayTimeLeft"
       >
-        <button
-          type="button"
-          class="carousel-play-toggle"
-          :aria-label="
+        <SwiperSlide v-for="(slideId, i) in slides" :key="slideId">
+          <FeatureAwarePicture
+            v-bind="slideProps(slideId, i)"
+            show-alt-button
+            previewable
+            :preview-group-id="props.picGroupId"
+            class="d-block w-100 h-100 no-copy solid-bg"
+            @load="onSlideSettled(i)"
+            @error="onSlideSettled(i)"
+          />
+        </SwiperSlide>
+      </Swiper>
+    </div>
+
+    <!-- ==== Permanent controls row: play/pause, per-slide bars ==== -->
+    <div class="carousel-controls">
+      <div class="carousel-play-toggle-wrapper">
+        <TooltipTrigger
+          :title="
             isPlaying ? t('text-carousel-pause') : t('text-carousel-play')
           "
-          @click="togglePlay"
+          teleport
         >
-          <MaterialSymbol :name="isPlaying ? 'pause' : 'play_arrow'" fill />
-        </button>
-      </TooltipTrigger>
+          <button
+            type="button"
+            class="carousel-play-toggle btn btn-outline-secondary"
+            :aria-label="
+              isPlaying ? t('text-carousel-pause') : t('text-carousel-play')
+            "
+            @click="togglePlay"
+          >
+            <MaterialSymbol :name="isPlaying ? 'pause' : 'play_arrow'" fill />
+          </button>
+        </TooltipTrigger>
+      </div>
 
       <div class="carousel-bars">
         <button
           v-for="(slideId, i) in slides"
           :key="slideId"
           type="button"
-          class="carousel-bar"
+          class="carousel-bar btn btn-outline-secondary"
           :class="{
-            active: i === activeIndex,
-            draining: isTransitioning && i === prevActiveIndex,
+            'is-active': i === activeIndex,
+            'is-draining': isTransitioning && i === prevActiveIndex,
           }"
           :style="drainStyle(i)"
           :aria-label="t('text-carousel-go-to-slide', [String(i + 1)])"
@@ -500,179 +433,131 @@ watch(swiperEnabled, (enabled) => {
           <span class="carousel-bar-fill" :style="barFillStyle(i)"></span>
         </button>
       </div>
-
-      <TooltipTrigger :title="t('text-image-preview')" teleport>
-        <button
-          type="button"
-          class="carousel-preview-btn"
-          :aria-label="t('text-image-preview')"
-          @click="onPreviewClick(currentSlide)"
-        >
-          <MaterialSymbol name="zoom_in" />
-        </button>
-      </TooltipTrigger>
     </div>
   </div>
 
   <!-- ==== Static fallback (unsupported browsers / no-JS) ==== -->
-  <div v-else class="illustration-carousel illustration-carousel-static">
-    <template v-if="slides[0]">
+  <div v-else class="illustration-carousel">
+    <div class="carousel-stage">
       <FeatureAwarePicture
+        v-if="slides[0]"
         v-bind="slideProps(slides[0], 0)"
         show-alt-button
         previewable
         :preview-group-id="props.picGroupId"
         class="d-block w-100 h-100 no-copy solid-bg"
       />
-    </template>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ==== Carousel - Swiper hero carousel ==== */
+/* ==== Carousel — hero stage + permanent controls row ==== */
 
 .illustration-carousel {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: var(--bs-border-radius);
-  overflow: hidden;
-}
-
-/* --- Control palettes: shared global stylesheet (on-image-controls.css) ---
-   The `.controls-on-image-light/dark` classes + `--shlh-on-image-*`
-   variables are defined globally (consumed by Carousel and the Gallery
-   picture viewer fallback arrows).  Pure #000/#fff contract — see that
-   file. */
-
-/* --- Controls group (play/pause + bars + preview) --- */
-
-/* Bottom-anchored, SINGLE animation source: the group itself animates
-   height 0.25rem → 1.5rem (grows upward from the 1px bottom line); bars
-   and buttons are height: 100% and follow it. */
-.carousel-controls {
-  position: absolute;
-  bottom: 1px;
-  left: 1px;
-  right: 1px;
-  z-index: 10;
   display: flex;
-  align-items: flex-end;
-  gap: 1px;
-  height: 0.25rem;
-  transition: height var(--shlh-duration-sm) ease;
+  flex-direction: column;
+  width: 100%;
 }
 
-/* End buttons: 0.25rem collapsed squares (same look as the bar track),
-   growing from their corners to 1.5rem on expand. */
-.carousel-play-toggle,
-.carousel-preview-btn {
+/* The stage is a 1:1 box: padding-top reserves the height, and the
+   slides are absolutely filled inside it. */
+.carousel-stage {
+  position: relative;
+  width: 100%;
+  padding-top: 100%;
+  overflow: hidden;
+  border-radius: var(--bs-border-radius);
+}
+
+/* --- Permanent controls row (below the stage; never changes size) --- */
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shlh-space-xs);
+  height: var(--shlh-space-2xl);
+  margin-top: var(--shlh-space-xs);
+}
+
+/* Play/pause: a square outline button; the icon takes the secondary ink. */
+.carousel-play-toggle-wrapper {
+  display: flex;
+  height: 100%;
+}
+
+.carousel-play-toggle {
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-color: var(--bs-secondary);
+  --bs-btn-border-color: var(--bs-secondary);
+
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 0.25rem;
+  width: var(--shlh-space-2xl);
   height: 100%;
   padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--shlh-on-image-bar-bg);
-  color: var(--shlh-on-image-control-color);
-  text-decoration: none;
-  font-size: var(--shlh-font-size-xs);
-  line-height: 1;
-  overflow: hidden;
-  pointer-events: none;
-  backdrop-filter: var(--shlh-backdrop-filter-carousel-btn);
-  transition:
-    width var(--shlh-duration-sm) ease,
-    background-color var(--shlh-duration-sm) ease,
-    filter var(--shlh-duration-sm) ease;
-  cursor: pointer;
+  font-size: 1rem;
 }
 
-.carousel-play-toggle {
-  transform-origin: left bottom;
-}
-
-.carousel-preview-btn {
-  transform-origin: right bottom;
-}
-
-/* Icon hidden while collapsed; fades in on expand (opacity set in the
-   expanded-state rules). */
-.carousel-play-toggle > .material-symbols-sharp,
-.carousel-preview-btn > .material-symbols-sharp {
-  opacity: 0;
-  transition: opacity var(--shlh-duration-sm) ease;
-}
-
-/* Hover / active / keyboard-focus inversion via pixel invert (see the
-   palette note: pure #000/#fff only). */
-.carousel-play-toggle:hover,
-.carousel-play-toggle:active,
-.carousel-play-toggle:focus-visible,
-.carousel-preview-btn:hover,
-.carousel-preview-btn:active,
-.carousel-preview-btn:focus-visible {
-  filter: invert(1);
-}
-
-/* --- Per-slide long bars (countdown embedded) --- */
-
+/* The bars grow into the leftover width and right-align: Firefox
+   sizes this container's intrinsic width from the bars' borders and
+   gaps only, ignoring their flex-basis, so an auto width collapses. */
 .carousel-bars {
-  flex: 1 1 0;
-  height: 100%;
   display: flex;
-  gap: 1px;
-  min-width: 0;
-}
-
-.carousel-bar {
-  flex: 1 1 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: var(--shlh-space-xs);
   height: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--shlh-on-image-bar-bg);
-  backdrop-filter: var(--shlh-backdrop-filter-carousel-btn);
-  cursor: pointer;
-  overflow: hidden;
-  transition: filter var(--shlh-duration-sm) ease;
 }
 
-/* Hover inversion: the whole bar inverts (track + fill, incl. the
-   active progress) — same pixel-invert approach as the end buttons. */
-.carousel-bar:hover {
-  filter: invert(1);
+/* Bars: square while inactive, three steps wide while active.  The
+   hover/active tint is 20% so the countdown fill keeps its contrast
+   against the track; .bg-body would lose to !important, so the
+   background is set through Bootstrap's own --bs-btn-bg variable. */
+.carousel-bar {
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-color: var(--bs-secondary);
+  --bs-btn-border-color: var(--bs-secondary);
+  --bs-btn-hover-bg: rgba(var(--bs-secondary-rgb), 0.2);
+  --bs-btn-active-bg: rgba(var(--bs-secondary-rgb), 0.2);
+
+  flex: 0 0 var(--shlh-space-2xl);
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  transition: flex-basis var(--shlh-duration-sm) ease;
+}
+
+.carousel-bar.is-active {
+  flex-basis: calc(3 * var(--shlh-space-2xl));
 }
 
 .carousel-bar-fill {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--shlh-on-image-bar-fill);
+  background: var(--bs-secondary);
   transform-origin: left center;
   transform: scaleX(0);
 }
 
-/* forced-colors: the fill would be forced to `Canvas` (only marginally
-   distinguishable from the translucent track); a system color keeps the
-   countdown readable. */
+/* forced-colors: the fill would become Canvas (only marginally
+   distinguishable from the track); a system color keeps the countdown
+   readable. */
 @media (forced-colors: active) {
   .carousel-bar-fill {
     background-color: CanvasText;
   }
 }
 
-/* During a slide transition the previous bar's fill drains away in
-   the OPPOSITE direction of filling: fill grows left→right (left edge
+/* During a slide transition the previous bar's fill drains away in the
+   OPPOSITE direction of filling: fill grows left→right (left edge
    fixed), so it drains with the RIGHT edge fixed — the left part
-   recedes first. Mirrors the Swiper transition duration (speed 600). */
-.carousel-bar.draining .carousel-bar-fill {
+   recedes first.  Mirrors the Swiper transition duration (speed 600). */
+.carousel-bar.is-draining .carousel-bar-fill {
   transform-origin: right center;
   animation: shlh-carousel-drain 0.6s linear forwards;
 }
@@ -688,14 +573,18 @@ watch(swiperEnabled, (enabled) => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carousel-bar.draining .carousel-bar-fill {
+  .carousel-bar {
+    transition: none;
+  }
+
+  .carousel-bar.is-draining .carousel-bar-fill {
     animation: none;
   }
 }
 </style>
 
 <style>
-/* ==== Swiper internals + expanded-control state (prefixed) ==== */
+/* ==== Swiper internals + the static fallback's pinning (prefixed) ==== */
 
 .illustration-carousel .hero-swiper,
 .illustration-carousel .swiper-wrapper,
@@ -703,13 +592,19 @@ watch(swiperEnabled, (enabled) => {
   height: 100%;
 }
 
+/* The stage reserves the height; the Swiper fills it. */
+.illustration-carousel .hero-swiper {
+  position: absolute;
+  inset: 0;
+}
+
 .illustration-carousel .swiper-slide {
   overflow: hidden;
 }
 
-/* The always-present
-   `.feature-aware-picture` wrapper must fill the slide, so the img's
-   percentage height resolves against a definite box. */
+/* The always-present .feature-aware-picture wrapper must fill the
+   slide, so the img's percentage height resolves against a definite
+   box. */
 .illustration-carousel .swiper-slide .feature-aware-picture {
   display: block;
   width: 100%;
@@ -722,82 +617,23 @@ watch(swiperEnabled, (enabled) => {
   object-fit: cover;
 }
 
-/* --- Expanded state: hover (pointer), keyboard modality, touch --- */
-/* ONE source: the group height animates; buttons widen and fade in. */
-
-.illustration-carousel:hover .carousel-controls {
-  height: 1.5rem;
-}
-
-.illustration-carousel:hover .carousel-play-toggle,
-.illustration-carousel:hover .carousel-preview-btn {
-  width: 1.5rem;
-  pointer-events: auto;
-  background: var(--shlh-on-image-control-bg);
-}
-
-.illustration-carousel:hover .carousel-play-toggle > .material-symbols-sharp,
-.illustration-carousel:hover .carousel-preview-btn > .material-symbols-sharp {
-  opacity: 1;
-}
-
-html.user-input-keyboard .illustration-carousel .carousel-controls {
-  height: 1.5rem;
-}
-
-html.user-input-keyboard .illustration-carousel .carousel-play-toggle,
-html.user-input-keyboard .illustration-carousel .carousel-preview-btn {
-  width: 1.5rem;
-  pointer-events: auto;
-  background: var(--shlh-on-image-control-bg);
-}
-
-html.user-input-keyboard
-  .illustration-carousel
-  .carousel-play-toggle
-  > .material-symbols-sharp,
-html.user-input-keyboard
-  .illustration-carousel
-  .carousel-preview-btn
-  > .material-symbols-sharp {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .illustration-carousel .carousel-controls {
-    height: 1.5rem;
-  }
-
-  .illustration-carousel .carousel-play-toggle,
-  .illustration-carousel .carousel-preview-btn {
-    width: 1.5rem;
-    pointer-events: auto;
-    background: var(--shlh-on-image-control-bg);
-  }
-
-  .illustration-carousel .carousel-play-toggle > .material-symbols-sharp,
-  .illustration-carousel .carousel-preview-btn > .material-symbols-sharp {
-    opacity: 1;
-  }
-}
-
-/* --- Static fallback: wrapper-aware sizing (as in the hero carousel) --- */
+/* --- Static fallback: pin the wrapper chain to the stage --- */
 /* With the overlay controls the picture is wrapped in
-   `.feature-aware-picture` (inline-block, auto height), so the img's
-   `h-100` loses its definite basis.  The wrapper chain is therefore
-   pinned to the box and the img fills it with `object-fit: cover`.
-   `>` combinators only — a descendant selector would also match the
+   .feature-aware-picture (inline-block, auto height), so the img's
+   h-100 loses its definite basis.  The wrapper chain is therefore
+   pinned to the box and the img fills it with object-fit: cover.
+   > combinators only — a descendant selector would also match the
    <picture> elements inside the Swiper slides. */
 
-.illustration-carousel-static > .feature-aware-picture,
-.illustration-carousel-static > .feature-aware-picture > picture,
-.illustration-carousel-static > .feature-aware-picture > img {
+.carousel-stage > .feature-aware-picture,
+.carousel-stage > .feature-aware-picture > picture,
+.carousel-stage > .feature-aware-picture > img {
   position: absolute;
   inset: 0;
 }
 
-.illustration-carousel-static > .feature-aware-picture > picture > img,
-.illustration-carousel-static > .feature-aware-picture > img {
+.carousel-stage > .feature-aware-picture > picture > img,
+.carousel-stage > .feature-aware-picture > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
