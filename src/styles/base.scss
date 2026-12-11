@@ -425,13 +425,20 @@ h6,
    the wrapper takes the whole row, and an anchor that wide would underline
    on hover from anywhere in the row.  The anchor keeps its text width
    inside, so only the words trigger it.  `0.875rem` is the fine print's
-   step — the title owns the header's size. */
+   step — the title owns the header's size.
+
+   The item carries `min-width: 0`, so it shrinks below its content instead
+   of holding the row at the child's `min-content`: a long child with its
+   own ellipsis — the group viewer's picture name — clamps in place, and
+   whatever rides at the row's right edge stays there.  A title too long
+   even for that still wraps the item to its own line at `md` and up. */
 .modal-header-meta {
   flex-wrap: wrap;
   row-gap: var(--shlh-space-xs);
 }
 
 .modal-header-meta > .modal-header-meta-item {
+  min-width: 0;
   font-size: var(--shlh-font-size-sm);
   line-height: inherit;
   margin-left: auto;
