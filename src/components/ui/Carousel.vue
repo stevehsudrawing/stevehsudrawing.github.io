@@ -397,7 +397,6 @@ watch(swiperEnabled, (enabled) => {
     <div class="carousel-controls">
       <TooltipTrigger
         :title="isPlaying ? t('text-carousel-pause') : t('text-carousel-play')"
-        teleport
       >
         <button
           type="button"

@@ -42,7 +42,7 @@ function onClick(targetId: string): void {
 </script>
 
 <template>
-  <TooltipTrigger :title="$t('text-anchor')" teleport>
+  <TooltipTrigger :title="$t('text-anchor')">
     <a
       class="link title-link-anchor"
       :href="`#${targetId}`"

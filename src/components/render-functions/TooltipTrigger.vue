@@ -40,12 +40,6 @@ export default defineComponent({
     placement: { type: String, default: "top" },
     /** Hover delay before the tooltip appears, in milliseconds. */
     delay: { type: Number, default: 500 },
-    /**
-     * When true, teleports the tooltip to <body> via Bootstrap's
-     * teleportTo option.  Use this when the trigger element is inside
-     * an overflow: hidden / scroll container.
-     */
-    teleport: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
     // ---- Delayed tooltip state (inlined from useDelayedTooltip) ----
@@ -89,9 +83,6 @@ export default defineComponent({
         modelValue: tip.visible,
         title: props.title,
       };
-      if (props.teleport) {
-        tooltipValue.teleportTo = "body";
-      }
 
       // ---- Chain event handlers (tooltip action runs first) ----
       //

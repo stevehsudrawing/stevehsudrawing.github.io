@@ -142,7 +142,7 @@ function openRefresh(): void {
 
             <!-- Refresh button -->
             <div>
-              <TooltipTrigger :title="$t('text-refresh')" teleport>
+              <TooltipTrigger :title="$t('text-refresh')">
                 <button
                   type="button"
                   class="btn btn-same-padding btn-outline-secondary btn-sm"
@@ -219,7 +219,7 @@ function openRefresh(): void {
           <div class="my-auto">
             <!-- The only action here: go to the full card on the Softwares page. -->
             <div class="btn-group">
-              <TooltipTrigger :title="$t('text-more-information')" teleport>
+              <TooltipTrigger :title="$t('text-more-information')">
                 <TypeAwareLink
                   class="btn btn-same-padding btn-outline-secondary btn-sm"
                   no-underline

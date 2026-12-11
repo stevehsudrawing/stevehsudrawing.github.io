@@ -197,7 +197,7 @@ function openRefresh(): void {
           <div class="changelog-head">
             <span class="changelog-title">{{ row.title }}</span>
             <span class="changelog-meta">
-              <TooltipTrigger :title="row.absolute" teleport>
+              <TooltipTrigger :title="row.absolute">
                 <span class="changelog-time text-body-secondary">
                   {{ row.relative }}
                 </span>

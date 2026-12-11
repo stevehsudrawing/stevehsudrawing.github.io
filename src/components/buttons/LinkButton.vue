@@ -87,7 +87,7 @@ const tooltipTitle = computed(() => t("text-" + props.button.id));
 </script>
 
 <template>
-  <TooltipTrigger :title="tooltipTitle" teleport>
+  <TooltipTrigger :title="tooltipTitle">
     <TypeAwareLink
       v-bind="linkProps"
       :icon="modalIcon"

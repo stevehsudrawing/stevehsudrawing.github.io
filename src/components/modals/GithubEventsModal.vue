@@ -273,7 +273,7 @@ const rows = computed<EventRow[]>(() =>
           </TooltipTrigger>
           <span v-if="row.suffix" class="flex-shrink-0">{{ row.suffix }}</span>
         </div>
-        <TooltipTrigger :title="row.absoluteTime" teleport>
+        <TooltipTrigger :title="row.absoluteTime">
           <span
             class="text-body-secondary small text-nowrap flex-shrink-0 time-text"
           >

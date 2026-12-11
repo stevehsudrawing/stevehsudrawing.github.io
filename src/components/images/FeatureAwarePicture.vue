@@ -322,7 +322,6 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
       <TooltipTrigger
         v-if="previewable && !failed"
         :title="t('text-image-preview')"
-        teleport
       >
         <button
           type="button"

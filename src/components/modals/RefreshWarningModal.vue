@@ -111,7 +111,7 @@ async function confirmRefresh(): Promise<void> {
       requestUrl
     }}</code>
     <p v-if="fetchedAt !== null" class="small text-body-secondary mb-0">
-      <TooltipTrigger :title="absoluteTime" teleport>
+      <TooltipTrigger :title="absoluteTime">
         <span>{{ $t("text-refresh-last-fetched", [relativeTime]) }}</span>
       </TooltipTrigger>
     </p>
