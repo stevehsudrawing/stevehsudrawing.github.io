@@ -46,7 +46,7 @@ const titleKey = computed(() => `text-sticker-${props.stickerId}-title`);
         :width="150"
         :height="150"
         show-alt-button
-        class="no-copy solid-bg"
+        class="no-copy"
       />
       <p v-if="caption" class="opacity-75 mt-3">
         <span>{{ caption }}</span>

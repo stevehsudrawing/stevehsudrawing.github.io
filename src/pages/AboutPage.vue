@@ -41,7 +41,6 @@ const characterStoryHref = computed(
       pictureProps('illustration-1', {
         showAltButton: true,
         previewable: true,
-        class: 'solid-bg',
         relatedLink: { noQRCode: true },
       })
     "

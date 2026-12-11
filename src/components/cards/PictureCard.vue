@@ -113,6 +113,11 @@ function onActivate(): void {
 
 .picture-card:hover {
   outline: 2px solid var(--bs-secondary);
+  z-index: 1005;
+}
+
+.picture-card:focus-visible {
+  outline: var(--shlh-focus-ring-width) solid var(--shlh-focus-ring-color);
 }
 
 /* --- Poster image (fills the column, height auto) --- */

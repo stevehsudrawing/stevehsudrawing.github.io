@@ -847,11 +847,6 @@ a:active {
   -webkit-user-drag: none;
 }
 
-img.no-copy.solid-bg {
-  outline: 0.5px solid var(--bs-body-bg);
-  outline-offset: -0.5px;
-}
-
 /* ==========================================================================
    Drag Cursor
    (Shared opt-in pair for drag surfaces — both picture viewers, the hero

@@ -48,7 +48,6 @@ function onSelect(pictureId: string, groupId: string): void {
       pictureProps('artworks', {
         showAltButton: true,
         previewable: true,
-        class: 'solid-bg',
       })
     "
   />

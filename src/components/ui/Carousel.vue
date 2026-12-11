@@ -385,7 +385,7 @@ watch(swiperEnabled, (enabled) => {
             show-alt-button
             previewable
             :preview-group-id="props.picGroupId"
-            class="d-block w-100 h-100 no-copy solid-bg"
+            class="d-block w-100 h-100 no-copy"
             @load="onSlideSettled(i)"
             @error="onSlideSettled(i)"
           />
@@ -445,7 +445,7 @@ watch(swiperEnabled, (enabled) => {
         show-alt-button
         previewable
         :preview-group-id="props.picGroupId"
-        class="d-block w-100 h-100 no-copy solid-bg"
+        class="d-block w-100 h-100 no-copy"
       />
     </div>
   </div>

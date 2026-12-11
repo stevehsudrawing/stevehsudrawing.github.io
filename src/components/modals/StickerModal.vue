@@ -128,7 +128,7 @@ const message = computed(() => t(`text-sticker-${stickerId.value}-message`));
         :width="150"
         :height="150"
         show-alt-button
-        class="no-copy solid-bg"
+        class="no-copy"
       />
       <span class="text-secondary">{{ message }}</span>
     </div>
