@@ -2,10 +2,12 @@
   TooltipTrigger.vue — Renderless wrapper for Bootstrap tooltip with delayed show.
 
   Encapsulates v-b-tooltip.top.manual with a built-in delayed-show timer.
-  Does NOT introduce extra DOM — the tooltip directive, event
-  handlers, and click-to-dismiss are merged onto the first slot child via
-  cloneVNode + withDirectives.  Shows on hover AND keyboard focus
-  (focusin / focusout), so tooltips stay reachable without a mouse.
+  The tooltip directive, its event handlers and its click-to-dismiss are
+  merged onto the first slot child via cloneVNode + withDirectives.  The
+  directive's own host <span> is appended to <body> (its `.body`
+  modifier) rather than beside the target, so no parent counts it as a
+  flex or grid item.  Shows on hover AND keyboard focus (focusin /
+  focusout), so tooltips stay reachable without a mouse.
 
   The first slot child MUST be an ELEMENT (a plain element or a
   component with a single element root) — the directive binds to a DOM
@@ -134,7 +136,7 @@ export default defineComponent({
           vBTooltip,
           tooltipValue,
           undefined,
-          { [props.placement]: true, manual: true },
+          { [props.placement]: true, manual: true, body: true },
         ],
       ]);
     };

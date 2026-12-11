@@ -395,25 +395,21 @@ watch(swiperEnabled, (enabled) => {
 
     <!-- ==== Permanent controls row: play/pause, per-slide bars ==== -->
     <div class="carousel-controls">
-      <div class="carousel-play-toggle-wrapper">
-        <TooltipTrigger
-          :title="
+      <TooltipTrigger
+        :title="isPlaying ? t('text-carousel-pause') : t('text-carousel-play')"
+        teleport
+      >
+        <button
+          type="button"
+          class="carousel-play-toggle btn btn-outline-secondary"
+          :aria-label="
             isPlaying ? t('text-carousel-pause') : t('text-carousel-play')
           "
-          teleport
+          @click="togglePlay"
         >
-          <button
-            type="button"
-            class="carousel-play-toggle btn btn-outline-secondary"
-            :aria-label="
-              isPlaying ? t('text-carousel-pause') : t('text-carousel-play')
-            "
-            @click="togglePlay"
-          >
-            <MaterialSymbol :name="isPlaying ? 'pause' : 'play_arrow'" fill />
-          </button>
-        </TooltipTrigger>
-      </div>
+          <MaterialSymbol :name="isPlaying ? 'pause' : 'play_arrow'" fill />
+        </button>
+      </TooltipTrigger>
 
       <div class="carousel-bars">
         <button
@@ -482,11 +478,6 @@ watch(swiperEnabled, (enabled) => {
 }
 
 /* Play/pause: a square outline button; the icon takes the secondary ink. */
-.carousel-play-toggle-wrapper {
-  display: flex;
-  height: 100%;
-}
-
 .carousel-play-toggle {
   --bs-btn-bg: var(--bs-body-bg);
   --bs-btn-color: var(--bs-secondary);

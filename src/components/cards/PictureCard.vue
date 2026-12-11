@@ -62,27 +62,12 @@ function onActivate(): void {
 
 <template>
   <!--
-    The cell div is the grid item.  The b-tooltip directive mounts a
-    host <span> NEXT TO its target (the figure) — as a direct grid
-    child that span claims a cell of its own and leaves every other
-    cell empty.  The block cell confines it.
+    The figure is the grid item.  The tooltip host <span> lives under
+    <body> (see TooltipTrigger), so it never becomes a second grid child;
+    the figure carries the grid item's min-width: 0 instead.
   -->
-  <div class="picture-card-cell">
-    <TooltipTrigger v-if="titleText" :title="titleText">
-      <figure
-        class="picture-card"
-        role="button"
-        tabindex="0"
-        :aria-label="alt"
-        @click="onActivate"
-        @keydown.enter="onActivate"
-        @keydown.space.prevent="onActivate"
-      >
-        <FeatureAwarePicture v-bind="imgProps" />
-      </figure>
-    </TooltipTrigger>
+  <TooltipTrigger v-if="titleText" :title="titleText">
     <figure
-      v-else
       class="picture-card"
       role="button"
       tabindex="0"
@@ -93,18 +78,27 @@ function onActivate(): void {
     >
       <FeatureAwarePicture v-bind="imgProps" />
     </figure>
-  </div>
+  </TooltipTrigger>
+  <figure
+    v-else
+    class="picture-card"
+    role="button"
+    tabindex="0"
+    :aria-label="alt"
+    @click="onActivate"
+    @keydown.enter="onActivate"
+    @keydown.space.prevent="onActivate"
+  >
+    <FeatureAwarePicture v-bind="imgProps" />
+  </figure>
 </template>
 
 <style scoped>
-/* --- Grid cell (confines the tooltip host span; see the template) --- */
-.picture-card-cell {
-  min-width: 0;
-}
-
 /* --- Grid card --- */
 .picture-card {
   margin: 0;
+  /* The figure is the grid item; a wide picture must still shrink. */
+  min-width: 0;
   width: 100%;
   cursor: pointer;
   outline: 0 solid var(--bs-secondary);
