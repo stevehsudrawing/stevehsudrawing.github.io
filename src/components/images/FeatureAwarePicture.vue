@@ -43,7 +43,6 @@ import { useTheme } from "../../composables/core/useTheme";
 import { usePictureGroupViewerModal } from "../../composables/modals/usePictureGroupViewerModal";
 import { usePictureViewerModal } from "../../composables/modals/usePictureViewerModal";
 import { resolveLanguageAwareString } from "../../core/utils";
-import { isImageEdgeDark } from "../../platform/image-luminance";
 import type {
   FeatureAwarePictureProps,
   Lang,
@@ -89,22 +88,6 @@ const hasAltButton = computed(() => !!props.showAltButton && !!props.alt);
 /** Whether the positioned wrapper + overlay controls are rendered. */
 const hasOverlayControls = computed(
   () => hasAltButton.value || !!props.previewable,
-);
-
-/** Bottom-edge luminance of the current source (`null` while unknown). */
-const bottomDark = ref<boolean | null>(null);
-
-/**
- * Palette class for the overlay controls — the shared on-image palette
- * (`src/styles/on-image-controls.css`), also used by the Carousel
- * and the picture viewers.
- */
-const overlayPaletteClass = computed(() =>
-  bottomDark.value === true
-    ? "controls-on-image-dark"
-    : bottomDark.value === false
-      ? "controls-on-image-light"
-      : "",
 );
 
 // -------------------------------------------------------------------------
@@ -224,21 +207,6 @@ function onError(): void {
 }
 
 /**
- * Sample the bottom 5 % band of the current source — the corner
- * controls sit on the bottom edge.  Skipped entirely while no overlay
- * control is rendered (the platform service also caches per src).
- */
-function sampleBottomLuminance(): void {
-  if (!hasOverlayControls.value) return;
-  const img = imgRef.value;
-  const src = img?.currentSrc || img?.src;
-  if (!src) return;
-  void isImageEdgeDark(src, { edge: "bottom", ratio: 0.05 }).then((dark) => {
-    bottomDark.value = dark;
-  });
-}
-
-/**
  * Preview button click — the GROUP viewer when `previewGroupId` +
  * `pictureId` are set (a browsable group), the single-image viewer with
  * these props otherwise.
@@ -265,7 +233,6 @@ onMounted(() => {
       emit("error");
     }
   }
-  sampleBottomLuminance();
 });
 
 // Re-sample when the resolved source changes (theme / language switch)
@@ -274,8 +241,6 @@ onMounted(() => {
 watch([resolvedImgSrc, resolvedAvifSrc], () => {
   loaded.value = false;
   failed.value = false;
-  bottomDark.value = null;
-  sampleBottomLuminance();
 });
 </script>
 
@@ -338,11 +303,7 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
     />
 
     <!-- ==== Overlay controls: ALT (left) + preview (right) ==== -->
-    <div
-      v-if="hasOverlayControls"
-      class="picture-overlay-controls"
-      :class="overlayPaletteClass"
-    >
+    <div v-if="hasOverlayControls" class="picture-overlay-controls">
       <PictureAltPopover
         v-if="hasAltButton"
         :title="title"
@@ -352,7 +313,7 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
       >
         <button
           type="button"
-          class="picture-overlay-btn picture-overlay-btn-alt"
+          class="btn btn-outline-secondary picture-overlay-btn picture-overlay-btn-alt"
           :aria-label="t('text-image-description')"
         >
           ALT
@@ -365,7 +326,7 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
       >
         <button
           type="button"
-          class="picture-overlay-btn picture-overlay-btn-preview"
+          class="btn btn-outline-secondary picture-overlay-btn picture-overlay-btn-preview"
           :aria-label="t('text-image-preview')"
           @click="onPreviewClick"
         >
@@ -433,48 +394,48 @@ img[data-img-failed] {
   pointer-events: none;
 }
 
-/* Corner buttons: collapsed to a point, growing diagonally out of their
-   own corner in 0.1 s (same visual language as the Carousel controls).
-   The `transform` transition replaces width/height because the ALT
-   button's width follows its label and cannot animate from 0. */
+/* Corner buttons: `btn-outline-secondary` on the body surface. The scoped
+   rule owns the placement and the size; the border and the colors come
+   from the button variables, so the global solid hover applies. Collapsed
+   to a point, growing diagonally out of their own corner in 0.1 s (same
+   visual language as the Carousel controls). The `transform` transition
+   replaces width/height because the ALT button's width follows its label
+   and cannot animate from 0. */
 .picture-overlay-btn {
+  --bs-btn-bg: var(--bs-body-bg);
+
   position: absolute;
-  bottom: 1px;
+  bottom: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 1.5rem;
   padding: 0 var(--shlh-space-sm);
-  border: 0;
   border-radius: var(--bs-border-radius);
-  /* OPAQUE palette (no translucency, no backdrop blur): the label keeps
-     a constant high contrast on any image, and the hover `invert(1)`
-     below becomes a clean black<->white swap.  `#000` / `#fff` is the
-     pre-sampling fallback (luminance still unknown) — deliberately NOT a
-     theme colour, which would vanish over a bright cover in the light
-     theme. */
-  background: var(--shlh-on-image-control-bg, #000);
-  color: var(--shlh-on-image-control-color, #fff);
   font-size: var(--shlh-font-size-xs);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.02em;
   transform: scale(0);
-  transition: transform var(--shlh-duration-sm) ease;
+  transition:
+    transform var(--shlh-duration-sm) ease,
+    color var(--shlh-duration-sm) ease,
+    background-color var(--shlh-duration-sm) ease;
   pointer-events: none;
-  cursor: pointer;
 }
 
 .picture-overlay-btn-alt {
-  left: 1px;
+  left: 0;
   transform-origin: left bottom;
+  cursor: default;
 }
 
 .picture-overlay-btn-preview {
-  right: 1px;
+  right: 0;
   width: 1.5rem;
   padding: 0;
   transform-origin: right bottom;
+  cursor: pointer;
 }
 
 /* Reveal: pointer modality via wrapper hover / focus; the touch and
@@ -488,22 +449,14 @@ html.user-input-keyboard .picture-overlay-btn {
   pointer-events: auto;
 }
 
-/* Interaction feedback: the pill is opaque and the palette contract is
-   pure #000/#fff, so this flip lands on the opposite pure colour. */
-.picture-overlay-btn:hover,
-.picture-overlay-btn:active,
-.picture-overlay-btn:focus-visible {
-  filter: invert(1);
-}
-
 /* ==== Failure badge ==== */
 
 /* Bottom-right corner — where the preview button would sit (a failed
    image hides it).  A flat neutral plate that reads over any artwork. */
 .img-failure-badge {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
+  right: 0;
+  bottom: 0;
   z-index: var(--shlh-z-on-image);
   display: inline-flex;
   align-items: center;
