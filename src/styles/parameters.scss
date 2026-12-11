@@ -60,7 +60,6 @@
   --shlh-font-size-sm: 0.875rem;
 
   /* Backdrop filters - what a translucent surface does to what is behind it */
-  --shlh-backdrop-filter-carousel-btn: blur(0.5rem);
   --shlh-backdrop-filter-glass: blur(0.5rem) saturate(1.5);
   --shlh-backdrop-filter-scrim: blur(0.5rem);
   --shlh-backdrop-filter-theme-transition: blur(1rem);
@@ -76,8 +75,6 @@
   --shlh-opacity-changelog-timeline: 0.5;
   --shlh-opacity-dim: 0.5;
   --shlh-opacity-loading: 0.5;
-  --shlh-opacity-on-image-bar: 0.3;
-  --shlh-opacity-on-image-toast: 0.3;
   --shlh-opacity-scrim: 0.75;
   --shlh-opacity-scroll-down-tip: 0.75;
   --shlh-opacity-scrollbar: 0.5;
@@ -90,7 +87,7 @@
   --shlh-opacity-toast: 0.8;
 
   /* Z-index layers, bottom to top, each with what paints there. Only 5 sits
-     below 100: three components stack on-image controls, so it is shared,
+     below 100: a picture's overlay plates and its failed-image badge share it,
      while a value a single component owns stays a literal where it is used.
 
      5     on-image        controls drawn on top of a picture
@@ -156,14 +153,11 @@
 
 @mixin solid-surfaces {
   :root {
-    --shlh-backdrop-filter-carousel-btn: none;
     --shlh-backdrop-filter-glass: none;
     --shlh-backdrop-filter-scrim: none;
     --shlh-backdrop-filter-theme-transition: none;
     --shlh-content-filter-dim: none;
     --shlh-content-filter-modal-transition: none;
-    --shlh-opacity-on-image-bar: 0.5;
-    --shlh-opacity-on-image-toast: 1;
     --shlh-opacity-scrim: 1;
     --shlh-opacity-surface: 1;
     --shlh-opacity-toast: 1;
@@ -185,8 +179,6 @@
 @media (prefers-contrast: more) {
   :root {
     --shlh-opacity-dim: 0.6;
-    --shlh-opacity-on-image-bar: 0.5;
-    --shlh-opacity-on-image-toast: 1;
     --shlh-opacity-scrim: 1;
     --shlh-opacity-scroll-down-tip: 1;
     --shlh-opacity-scrollbar: 0.8;

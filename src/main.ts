@@ -22,7 +22,6 @@ import "@fontsource-variable/roboto-mono/wght.css";
 import "./styles/theme.scss";
 import "./styles/parameters.scss";
 import "./styles/fonts.scss";
-import "./styles/on-image-controls.css";
 import "./styles/base.scss";
 
 // =========================================================================
