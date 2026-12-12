@@ -31,7 +31,7 @@ import "swiper/css/keyboard";
 import { A11y, Autoplay, EffectCreative, Keyboard } from "swiper/modules";
 import type { Swiper as SwiperClass } from "swiper/types";
 import { Swiper, SwiperSlide } from "swiper/vue";
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { useDragState } from "../../composables/core/useDragState";
 import { useI18n } from "../../composables/core/useI18n";
 import { useSwiperMode } from "../../composables/core/useSwiperMode";
@@ -108,6 +108,9 @@ const prevActiveIndex = ref(-1);
 
 /** Fill fraction captured at transition start (drain animation start). */
 const shrinkingFrom = ref(0);
+
+/** Backstop timer for the bar settle when Swiper loses `transitionEnd`. */
+let settleTimer: number | undefined;
 
 const { t } = useI18n();
 const { isDragging, onPointerDown } = useDragState();
@@ -317,6 +320,7 @@ function onSlideChange(instance: SwiperClass): void {
   // Ignore init / loopFix noise: a real transition always changes the
   // real index (the no-animation initial slideChange has the same one).
   if (instance.realIndex === activeIndex.value) {
+    window.clearTimeout(settleTimer);
     isTransitioning.value = false;
     return;
   }
@@ -328,6 +332,7 @@ function onSlideChange(instance: SwiperClass): void {
   shrinkingFrom.value = displayedElapsed.value;
   prevActiveIndex.value = activeIndex.value;
   isTransitioning.value = true;
+  armSettleTimer(instance);
 }
 
 /**
@@ -340,10 +345,26 @@ function onSlideChange(instance: SwiperClass): void {
  * @param instance - The Swiper instance whose transition settled.
  */
 function onTransitionSettled(instance: SwiperClass): void {
+  window.clearTimeout(settleTimer);
   // progressElapsed keeps the real elapsed time (the timer re-arms at
   // slide change), so the new fill continues seamlessly.
   activeIndex.value = instance.realIndex;
   isTransitioning.value = false;
+}
+
+/**
+ * Settles the bars after the transition's own duration, as a backstop for the
+ * transitions Swiper ends without emitting `transitionEnd`.
+ *
+ * @param instance - The Swiper instance whose transition just started.
+ */
+function armSettleTimer(instance: SwiperClass): void {
+  window.clearTimeout(settleTimer);
+  settleTimer = window.setTimeout(
+    () => onTransitionSettled(instance),
+    // `speed` is typed optional; the template always sets 600.
+    (instance.params.speed ?? 600) + 150,
+  );
 }
 
 function onAutoplayStart(): void {
@@ -384,6 +405,10 @@ watch(swiperEnabled, (enabled) => {
   isTransitioning.value = false;
   prevActiveIndex.value = -1;
   hoverPaused.value = false;
+});
+
+onBeforeUnmount(() => {
+  window.clearTimeout(settleTimer);
 });
 </script>
 
