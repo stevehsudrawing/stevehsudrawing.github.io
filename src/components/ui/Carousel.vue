@@ -204,6 +204,41 @@ function drainStyle(index: number): Record<string, string> | undefined {
   return { "--shlh-carousel-drain-from": String(shrinkingFrom.value) };
 }
 
+/**
+ * Start the autoplay outright — the counterpart of `stopAutoplay()`.
+ *
+ * A stale `paused` flag is resumed first (Swiper's transition handlers set
+ * it when a paused timer is asked to pause); `start()` then arms a stopped
+ * timer, while a running one keeps its current tick.
+ *
+ * @param instance - The Swiper instance whose autoplay to start.
+ */
+function startAutoplay(instance: SwiperClass): void {
+  if (instance.autoplay.paused) instance.autoplay.resume();
+  if (!instance.autoplay.running) instance.autoplay.start();
+}
+
+/**
+ * Stop the autoplay outright — the model for both pause intents.
+ *
+ * Swiper's autoplay resumes a paused timer after a manual slide change
+ * (`beforeTransitionStart` pauses and `transitionEnd` resumes when
+ * `disableOnInteraction` is false), so a pause must be a stop. `stop()`
+ * leaves the transient `paused` flag as it was; clearing it keeps the next
+ * `start()` from inheriting it.
+ *
+ * @param instance - The Swiper instance whose autoplay to stop.
+ */
+function stopAutoplay(instance: SwiperClass): void {
+  if (instance.autoplay.paused) instance.autoplay.resume();
+  instance.autoplay.stop();
+}
+
+/** Jump to a slide via its real index (loop-safe). */
+function goToSlide(index: number): void {
+  swiper.value?.slideToLoop(index);
+}
+
 /** Toggle autoplay by the user's intent (`userPaused`); Swiper follows. */
 function togglePlay(): void {
   const instance = swiper.value;
@@ -213,60 +248,54 @@ function togglePlay(): void {
   hoverPaused.value = false;
   if (userPaused.value) {
     userPaused.value = false;
-    if (instance.autoplay.paused) {
-      instance.autoplay.resume();
-    } else {
-      // Gated (never started) or stopped: resume() would be a no-op.
-      instance.autoplay.start();
-    }
+    startAutoplay(instance);
   } else {
     userPaused.value = true;
-    instance.autoplay.pause();
+    stopAutoplay(instance);
   }
 }
 
 /**
  * Pointer entered the whole carousel (swiper + controls): pause while
- * hovering — but only if autoplay was already running, so a manual
- * pause is never overridden on leave.
+ * hovering — but never once the user's pause owns the state, and never
+ * start under the pointer before the first slide settles (onSlideSettled
+ * reads `hoverPaused`).
  */
 function onPointerEnter(event: PointerEvent): void {
   if (event.pointerType !== "mouse") return;
-  if (isPlaying.value) {
-    hoverPaused.value = true;
-    swiper.value?.autoplay.pause();
-  } else {
-    hoverPaused.value = false;
-  }
+  if (userPaused.value || hoverPaused.value) return;
+  hoverPaused.value = true;
+
+  const instance = swiper.value;
+  if (instance) stopAutoplay(instance);
 }
 
-/** Pointer left the whole carousel: resume only our own hover pause. */
+/** Pointer left the whole carousel: start again unless the user paused. */
 function onPointerLeave(event: PointerEvent): void {
   if (event.pointerType !== "mouse") return;
-  if (hoverPaused.value) {
-    hoverPaused.value = false;
-    swiper.value?.autoplay.resume();
-  }
-}
+  if (!hoverPaused.value) return;
+  hoverPaused.value = false;
+  if (userPaused.value) return;
 
-/** Jump to a slide via its real index (loop-safe). */
-function goToSlide(index: number): void {
-  swiper.value?.slideToLoop(index);
+  const instance = swiper.value;
+  if (!instance || !firstSlideSettled.value) return;
+  startAutoplay(instance);
 }
 
 /**
  * First-slide settle handler (wired to the slide images' `load` /
- * `error`): release the autoplay gate once — never after the intent is
- * paused (the user's pause or the reduced-motion default).  Loop-mode
- * clones are DOM copies without Vue listeners; the original slide-0
- * element reports.
+ * `error`): release the autoplay gate once — never after an intent paused
+ * it (the user's pause, the pointer, or the reduced-motion default).
+ * Loop-mode clones are DOM copies without Vue listeners; the original
+ * slide-0 element reports.
  */
 function onSlideSettled(index: number): void {
   if (index !== 0 || firstSlideSettled.value) return;
   firstSlideSettled.value = true;
-  if (userPaused.value) return;
-  if (swiper.value?.autoplay.running) return;
-  swiper.value?.autoplay.start();
+  if (userPaused.value || hoverPaused.value) return;
+
+  const instance = swiper.value;
+  if (instance) startAutoplay(instance);
 }
 
 /** Swiper instance handler — syncs autoplay state + first source read. */
@@ -276,7 +305,7 @@ function onSwiper(instance: SwiperClass): void {
   // first slide's image settles; a paused intent (the user's pause or
   // the reduced-motion default) blocks it as well.
   if (!firstSlideSettled.value || userPaused.value) {
-    instance.autoplay.stop();
+    stopAutoplay(instance);
     isPlaying.value = false;
   } else {
     isPlaying.value = instance.autoplay.running;
