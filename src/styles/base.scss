@@ -128,14 +128,6 @@
   *::before,
   *::after {
     transition: none !important;
-    animation: none !important;
-  }
-
-  /* Self-fading hint overlays lose their fade-out when animations are
-     disabled and would linger — hide them outright. */
-  .picture-single-hints,
-  .skin-viewer-hints {
-    display: none !important;
   }
 }
 
@@ -152,12 +144,6 @@
 .no-animations *::before,
 .no-animations *::after {
   transition: none !important;
-  animation: none !important;
-}
-
-.no-animations .picture-single-hints,
-.no-animations .skin-viewer-hints {
-  display: none !important;
 }
 
 /* ==========================================================================
