@@ -316,10 +316,13 @@ function onSwiper(instance: SwiperClass): void {
 function onSlideChange(instance: SwiperClass): void {
   // Ignore init / loopFix noise: a real transition always changes the
   // real index (the no-animation initial slideChange has the same one).
-  if (instance.realIndex === activeIndex.value) return;
+  if (instance.realIndex === activeIndex.value) {
+    isTransitioning.value = false;
+    return;
+  }
   // Transition START: keep the OLD bar active and let its fill drain
   // away (shrinkingFrom → 0) during the transition; the TARGET bar is
-  // activated on transition end (see onSlideChangeTransitionEnd).
+  // activated on transition end (see onTransitionSettled).
   // loop mode keeps activeIndex as the physical index — use realIndex
   // when activating.
   shrinkingFrom.value = displayedElapsed.value;
@@ -327,10 +330,18 @@ function onSlideChange(instance: SwiperClass): void {
   isTransitioning.value = true;
 }
 
-function onSlideChangeTransitionEnd(instance: SwiperClass): void {
-  // Transition END: activate the target bar. progressElapsed keeps the
-  // real elapsed time (timer re-armed at slide change), so the new fill
-  // continues seamlessly — no timer manipulation.
+/**
+ * Finalize the bar state when a slide transition ends — bound to
+ * `slideChangeTransitionEnd` and to `transitionEnd`: Swiper skips the
+ * former when the last transition does not change the active index (a bar
+ * click during a drag), and the latter still fires. Both runs are
+ * idempotent.
+ *
+ * @param instance - The Swiper instance whose transition settled.
+ */
+function onTransitionSettled(instance: SwiperClass): void {
+  // progressElapsed keeps the real elapsed time (the timer re-arms at
+  // slide change), so the new fill continues seamlessly.
   activeIndex.value = instance.realIndex;
   isTransitioning.value = false;
 }
@@ -403,7 +414,8 @@ watch(swiperEnabled, (enabled) => {
         class="hero-swiper"
         @swiper="onSwiper"
         @slide-change="onSlideChange"
-        @slide-change-transition-end="onSlideChangeTransitionEnd"
+        @slide-change-transition-end="onTransitionSettled"
+        @transition-end="onTransitionSettled"
         @autoplay-start="onAutoplayStart"
         @autoplay-stop="onAutoplayStop"
         @autoplay-pause="onAutoplayPause"
