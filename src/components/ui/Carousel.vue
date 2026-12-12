@@ -88,16 +88,17 @@ const progressElapsed = ref(0);
 const hoverPaused = ref(false);
 
 /**
+ * Whether autoplay is intentionally off — the user's pause or the
+ * reduced-motion default. The settle gate must not restart over it
+ * (hover pause is tracked separately above).
+ */
+const userPaused = ref(prefersReducedMotion);
+
+/**
  * Whether the first slide's image has settled (load or error) — the
  * autoplay gate; a failed image must not stall the carousel.
  */
 const firstSlideSettled = ref(false);
-
-/**
- * Whether the USER paused via the play/pause button — the settle gate
- * must not restart over it (hover pause is tracked separately above).
- */
-const userPaused = ref(false);
 
 /** True while a slide transition is running (bar activate is deferred). */
 const isTransitioning = ref(false);
@@ -203,17 +204,14 @@ function drainStyle(index: number): Record<string, string> | undefined {
   return { "--shlh-carousel-drain-from": String(shrinkingFrom.value) };
 }
 
-/** Toggle autoplay via the Swiper instance (single source of truth). */
+/** Toggle autoplay by the user's intent (`userPaused`); Swiper follows. */
 function togglePlay(): void {
   const instance = swiper.value;
   if (!instance) return;
-  // A manual toggle supersedes any hover-paused state.
+  // A manual toggle supersedes any hover-paused state: "Play" starts even
+  // under the cursor, and "Pause" survives the pointer leaving.
   hoverPaused.value = false;
-  if (isPlaying.value) {
-    // Explicit user pause — the settle gate must never restart over it.
-    userPaused.value = true;
-    instance.autoplay.pause();
-  } else {
+  if (userPaused.value) {
     userPaused.value = false;
     if (instance.autoplay.paused) {
       instance.autoplay.resume();
@@ -221,6 +219,9 @@ function togglePlay(): void {
       // Gated (never started) or stopped: resume() would be a no-op.
       instance.autoplay.start();
     }
+  } else {
+    userPaused.value = true;
+    instance.autoplay.pause();
   }
 }
 
@@ -255,14 +256,15 @@ function goToSlide(index: number): void {
 
 /**
  * First-slide settle handler (wired to the slide images' `load` /
- * `error`): release the autoplay gate once — never for reduced motion
- * or after an explicit user pause.  Loop-mode clones are DOM copies
- * without Vue listeners; the original slide-0 element reports.
+ * `error`): release the autoplay gate once — never after the intent is
+ * paused (the user's pause or the reduced-motion default).  Loop-mode
+ * clones are DOM copies without Vue listeners; the original slide-0
+ * element reports.
  */
 function onSlideSettled(index: number): void {
   if (index !== 0 || firstSlideSettled.value) return;
   firstSlideSettled.value = true;
-  if (prefersReducedMotion || userPaused.value) return;
+  if (userPaused.value) return;
   if (swiper.value?.autoplay.running) return;
   swiper.value?.autoplay.start();
 }
@@ -271,9 +273,9 @@ function onSlideSettled(index: number): void {
 function onSwiper(instance: SwiperClass): void {
   swiper.value = instance;
   // Autoplay gate: hold the init-started autoplay until the
-  // first slide's image settles; reduced motion and an explicit user
-  // pause block it as well.
-  if (prefersReducedMotion || !firstSlideSettled.value || userPaused.value) {
+  // first slide's image settles; a paused intent (the user's pause or
+  // the reduced-motion default) blocks it as well.
+  if (!firstSlideSettled.value || userPaused.value) {
     instance.autoplay.stop();
     isPlaying.value = false;
   } else {
@@ -396,17 +398,17 @@ watch(swiperEnabled, (enabled) => {
     <!-- ==== Permanent controls row: play/pause, per-slide bars ==== -->
     <div class="carousel-controls">
       <TooltipTrigger
-        :title="isPlaying ? t('text-carousel-pause') : t('text-carousel-play')"
+        :title="userPaused ? t('text-carousel-play') : t('text-carousel-pause')"
       >
         <button
           type="button"
           class="carousel-play-toggle btn btn-outline-secondary"
           :aria-label="
-            isPlaying ? t('text-carousel-pause') : t('text-carousel-play')
+            userPaused ? t('text-carousel-play') : t('text-carousel-pause')
           "
           @click="togglePlay"
         >
-          <MaterialSymbol :name="isPlaying ? 'pause' : 'play_arrow'" fill />
+          <MaterialSymbol :name="userPaused ? 'play_arrow' : 'pause'" fill />
         </button>
       </TooltipTrigger>
 
