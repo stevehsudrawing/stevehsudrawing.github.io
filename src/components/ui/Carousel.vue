@@ -301,9 +301,24 @@ function onSlideSettled(index: number): void {
   if (instance) startAutoplay(instance);
 }
 
+/**
+ * Snaps the native swiper box back to the origin when the browser scrolls it
+ * to reveal a focused control inside a looped, transformed slide.
+ */
+function resetSwiperScroll(): void {
+  const element = swiper.value?.el;
+  if (element) {
+    element.scrollLeft = 0;
+    element.scrollTop = 0;
+  }
+}
+
 /** Swiper instance handler — syncs autoplay state + first source read. */
 function onSwiper(instance: SwiperClass): void {
   swiper.value = instance;
+  // Closing a modal can return focus into a slide whose button sits far
+  // outside the stage; the browser would scroll the swiper box to reach it.
+  instance.el.addEventListener("scroll", resetSwiperScroll, { passive: true });
   // Autoplay gate: hold the init-started autoplay until the
   // first slide's image settles; a paused intent (the user's pause or
   // the reduced-motion default) blocks it as well.
@@ -409,6 +424,7 @@ watch(swiperEnabled, (enabled) => {
 
 onBeforeUnmount(() => {
   window.clearTimeout(settleTimer);
+  swiper.value?.el.removeEventListener("scroll", resetSwiperScroll);
 });
 </script>
 
@@ -654,6 +670,7 @@ onBeforeUnmount(() => {
 .illustration-carousel .hero-swiper {
   position: absolute;
   inset: 0;
+  overflow: clip;
 }
 
 .illustration-carousel .swiper-slide {
