@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 
   @supports not (scrollbar-color: auto) {
     &::-webkit-scrollbar {
-      height: var(--shlh-width-scrollbar-legacy-thin);
+      height: var(--shlh-size-scrollbar-legacy-thin);
     }
   }
 }

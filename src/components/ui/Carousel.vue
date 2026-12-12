@@ -556,7 +556,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--shlh-space-xs);
-  height: var(--shlh-space-2xl);
+  height: var(--shlh-size-picture-control-btn);
   margin-top: var(--shlh-space-xs);
 }
 
@@ -570,10 +570,10 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--shlh-space-2xl);
+  width: var(--shlh-size-picture-control-btn);
   height: 100%;
   padding: 0;
-  font-size: 1rem;
+  font-size: var(--shlh-font-size-picture-control-btn);
 }
 
 /* The bars grow into the leftover width and right-align: Firefox
@@ -598,15 +598,17 @@ onBeforeUnmount(() => {
   --bs-btn-hover-bg: rgba(var(--bs-secondary-rgb), 0.2);
   --bs-btn-active-bg: rgba(var(--bs-secondary-rgb), 0.2);
 
-  flex: 0 0 var(--shlh-space-2xl);
+  flex: 0 0 var(--shlh-size-picture-control-btn);
   height: 100%;
   padding: 0;
   overflow: hidden;
-  transition: flex-basis var(--shlh-duration-sm) ease;
+  transition:
+    flex-basis var(--shlh-duration-sm) ease,
+    background-color var(--shlh-duration-sm) ease;
 }
 
 .carousel-bar.is-active {
-  flex-basis: calc(3 * var(--shlh-space-2xl));
+  flex-basis: calc(3 * var(--shlh-size-picture-control-btn));
 }
 
 .carousel-bar-fill {

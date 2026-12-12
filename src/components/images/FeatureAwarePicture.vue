@@ -316,7 +316,7 @@ watch([resolvedImgSrc, resolvedAvifSrc], () => {
           class="btn btn-outline-secondary picture-overlay-btn picture-overlay-btn-alt"
           :aria-label="t('text-image-description')"
         >
-          ALT
+          <MaterialSymbol name="info" />
         </button>
       </PictureAltPopover>
       <TooltipTrigger
@@ -394,33 +394,33 @@ img[data-img-failed] {
 }
 
 /* Corner buttons: `btn-outline-secondary` on the body surface. The scoped
-   rule owns the placement and the size; the border and the colors come
-   from the button variables, so the global solid hover applies. Collapsed
-   to a point, growing diagonally out of their own corner in 0.1 s (same
-   visual language as the Carousel controls). The `transform` transition
-   replaces width/height because the ALT button's width follows its label
-   and cannot animate from 0. */
+   rule owns the placement and the size (one square from the shared
+   `--shlh-size-picture-control-btn`); the border and the colors come from
+   the button variables, so the global solid hover applies. Collapsed to a
+   point, growing diagonally out of their own corner in 0.1 s (same visual
+   language as the Carousel controls). Scaling keeps the reveal off the
+   layout: the buttons are absolutely placed, so `transform` paints the
+   growth without a reflow. */
 .picture-overlay-btn {
   --bs-btn-bg: var(--bs-body-bg);
 
-  position: absolute;
-  bottom: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 1.5rem;
-  padding: 0 var(--shlh-space-sm);
-  border-radius: var(--bs-border-radius);
-  font-size: var(--shlh-font-size-xs);
-  font-weight: 600;
+  width: var(--shlh-size-picture-control-btn);
+  height: var(--shlh-size-picture-control-btn);
+  font-size: var(--shlh-font-size-picture-control-btn);
   line-height: 1;
-  letter-spacing: 0.02em;
+  padding: 0;
+  border-radius: var(--bs-border-radius);
+  position: absolute;
+  bottom: 0;
   transform: scale(0);
+  pointer-events: none;
   transition:
     transform var(--shlh-duration-sm) ease,
     color var(--shlh-duration-sm) ease,
     background-color var(--shlh-duration-sm) ease;
-  pointer-events: none;
 }
 
 .picture-overlay-btn-alt {
@@ -431,8 +431,6 @@ img[data-img-failed] {
 
 .picture-overlay-btn-preview {
   right: 0;
-  width: 1.5rem;
-  padding: 0;
   transform-origin: right bottom;
   cursor: pointer;
 }
@@ -460,8 +458,8 @@ html.user-input-keyboard .picture-overlay-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--shlh-size-picture-control-btn);
+  height: var(--shlh-size-picture-control-btn);
   border-radius: var(--bs-border-radius);
   background: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);

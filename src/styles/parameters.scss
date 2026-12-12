@@ -21,7 +21,7 @@
    --shlh-cursor-*           The grab / grabbing drag cursors
    --shlh-focus-ring-*       The ring's stroke and the space it needs
    --shlh-border             The composed Bootstrap border
-   --shlh-width-*            The legacy fallback's strip width
+   --shlh-size-*             Element dimensions (the strip, the control square)
    ========================================================================== */
 
 /* --- Defaults --- */
@@ -58,6 +58,10 @@
      sm  0.875rem  14px */
   --shlh-font-size-xs: 0.75rem;
   --shlh-font-size-sm: 0.875rem;
+
+  /* The glyph inside the square picture-control box below; the extra-small
+     text step. */
+  --shlh-font-size-picture-control-btn: var(--shlh-font-size-xs);
 
   /* Backdrop filters - what a translucent surface does to what is behind it */
   --shlh-backdrop-filter-glass: blur(0.5rem) saturate(1.5);
@@ -140,8 +144,11 @@
   --shlh-border: var(--bs-border-width) var(--bs-border-style)
     var(--bs-border-color);
 
-  /* The legacy fallback's thin strip; 10px matches Chromium's thin width. */
-  --shlh-width-scrollbar-legacy-thin: 10px;
+  /* Element sizes - each a role, not a step: the legacy fallback's thin strip
+     (10px matches Chromium's thin width) and the square the picture-control
+     buttons share with the carousel's row and bars. */
+  --shlh-size-scrollbar-legacy-thin: 10px;
+  --shlh-size-picture-control-btn: 1.5rem;
 }
 
 /* Two ways transparency goes away: the engine cannot blur what sits behind
