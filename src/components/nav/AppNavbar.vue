@@ -267,7 +267,7 @@ defineExpose({
             id="lang-dropdown"
             :text="locale"
             toggle-class="nav-link"
-            menu-class="shadow"
+            menu-class="shadow-sm"
             drop="end"
             boundary="viewport"
           >
@@ -291,7 +291,7 @@ defineExpose({
           <BDropdown
             id="theme-dropdown"
             toggle-class="nav-link"
-            menu-class="shadow"
+            menu-class="shadow-sm"
             drop="end"
             boundary="viewport"
           >
@@ -428,16 +428,10 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  outline: var(--shlh-space-xs) solid transparent;
-  /* The outline is the block's own band - it paints outside the box - so the
-     box takes the same 4 px on its left to keep the band on the rail. The
-     page-name anchor carries no band and stays on the rail. */
-  margin-left: var(--shlh-space-xs);
-  outline-offset: 0;
+  padding: var(--shlh-space-xs);
   transition:
     color var(--shlh-duration-xs) linear,
-    background-color var(--shlh-duration-xs) linear,
-    outline-color var(--shlh-duration-xs) linear;
+    background-color var(--shlh-duration-xs) linear;
 }
 
 #navbar-brand-logo-slide .navbar-brand-logo:hover,
@@ -445,7 +439,10 @@ defineExpose({
 #navbar-brand-logo-slide .navbar-brand-logo:active {
   color: var(--shlh-primary-contrast);
   background-color: var(--bs-primary);
-  outline-color: var(--bs-primary);
+}
+
+#navbar-brand-logo-slide .navbar-brand-logo:focus-visible {
+  outline: none;
 }
 
 #navbar-brand-logo-slide .navbar-brand-logo::after {
