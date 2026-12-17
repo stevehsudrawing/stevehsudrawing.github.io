@@ -204,7 +204,7 @@ hr {
 /* Colors only — the `.link` underline sweep below animates its own. */
 a {
   text-decoration: none;
-  transition: color var(--shlh-duration-sm) linear;
+  transition: color var(--shlh-duration-xs) linear;
 }
 
 /* --- Link underline sweep ---
@@ -228,7 +228,7 @@ a {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform var(--shlh-duration-sm) ease;
+  transition: transform var(--shlh-duration-xs) ease;
 }
 
 .link:hover::after,
@@ -281,9 +281,9 @@ code {
 
 .fade {
   transition:
-    opacity var(--shlh-duration-sm) linear,
-    background-color var(--shlh-duration-sm) linear,
-    backdrop-filter var(--shlh-duration-sm) linear;
+    opacity var(--shlh-duration-xs) linear,
+    background-color var(--shlh-duration-xs) linear,
+    backdrop-filter var(--shlh-duration-xs) linear;
 }
 
 .modal.fade {

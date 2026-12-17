@@ -418,9 +418,9 @@ img[data-img-failed] {
   transform: scale(0);
   pointer-events: none;
   transition:
-    transform var(--shlh-duration-sm) ease,
-    color var(--shlh-duration-sm) ease,
-    background-color var(--shlh-duration-sm) ease;
+    transform var(--shlh-duration-xs) ease,
+    color var(--shlh-duration-xs) ease,
+    background-color var(--shlh-duration-xs) ease;
 }
 
 .picture-overlay-btn-alt {

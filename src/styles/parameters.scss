@@ -45,9 +45,10 @@
   --shlh-space-xl: 1rem;
   --shlh-space-2xl: 1.5rem;
 
-  /* Durations - the shared paces from the floor up. The floor is 0.1s, so
-     there is no `xs`: a faster pace would take that name below it. */
-  --shlh-duration-sm: 0.1s;
+  /* Durations - the shared paces from the floor up. `xs` is the old 0.1s
+     floor; `sm` is Bootstrap's component pace (0.15s). */
+  --shlh-duration-xs: 0.1s;
+  --shlh-duration-sm: 0.15s;
   --shlh-duration-md: 0.2s;
   --shlh-duration-lg: 0.3s;
   --shlh-duration-xl: 0.5s;

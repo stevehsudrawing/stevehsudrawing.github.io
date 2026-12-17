@@ -91,7 +91,7 @@ function onActivate(): void {
   width: 100%;
   cursor: pointer;
   outline: 0 solid var(--bs-secondary);
-  transition: outline var(--shlh-duration-sm) ease-in-out;
+  transition: outline var(--shlh-duration-xs) ease-in-out;
 }
 
 .picture-card:hover {

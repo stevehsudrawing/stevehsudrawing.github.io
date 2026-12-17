@@ -301,7 +301,7 @@ function openResetWarning(): void {
   width: auto;
   border: 0;
   background-color: transparent;
-  transition: background-color var(--shlh-duration-sm) ease-in-out;
+  transition: background-color var(--shlh-duration-xs) ease-in-out;
 }
 
 .settings-select:hover {

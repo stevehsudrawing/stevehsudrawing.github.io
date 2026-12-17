@@ -435,9 +435,9 @@ defineExpose({
   margin-left: var(--shlh-space-xs);
   outline-offset: 0;
   transition:
-    color var(--shlh-duration-sm) linear,
-    background-color var(--shlh-duration-sm) linear,
-    outline-color var(--shlh-duration-sm) linear;
+    color var(--shlh-duration-xs) linear,
+    background-color var(--shlh-duration-xs) linear,
+    outline-color var(--shlh-duration-xs) linear;
 }
 
 #navbar-brand-logo-slide .navbar-brand-logo:hover,

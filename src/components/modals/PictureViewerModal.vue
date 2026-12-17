@@ -739,7 +739,7 @@ onBeforeUnmount(() => {
    button-level rule; panzoom's drag surface is the box below, so the
    gesture keeps working. */
 .picture-single-pan :deep(.picture-overlay-controls) {
-  transition: opacity var(--shlh-duration-sm) ease;
+  transition: opacity var(--shlh-duration-xs) ease;
 }
 
 .picture-single-stage--zoomed :deep(.picture-overlay-controls) {

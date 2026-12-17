@@ -603,8 +603,8 @@ onBeforeUnmount(() => {
   padding: 0;
   overflow: hidden;
   transition:
-    flex-basis var(--shlh-duration-sm) ease,
-    background-color var(--shlh-duration-sm) ease;
+    flex-basis var(--shlh-duration-xs) ease,
+    background-color var(--shlh-duration-xs) ease;
 }
 
 .carousel-bar.is-active {
