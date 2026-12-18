@@ -4,6 +4,8 @@
  * parsing, which is inherently fragile. Crawlers are whitelisted by UA
  * to prevent SEO-impacting false negatives.
  * Written in ES5 for compatibility with older browsers.
+ * Also adds progressive capability classes to <html> when supported
+ * (`spinner-arc` for registered custom properties).
  * This file belongs to scripts/env-detections/ which uses ES5.
  */
 
@@ -126,4 +128,19 @@ function isEnvSupported() {
 
 if (!isEnvSupported()) {
   window.location.href = "/error-unsupported-browser.html";
+}
+
+/**
+ * Check whether the browser supports registered custom properties, which the
+ * spinner arc animations interpolate.
+ * @returns {boolean} True if CSS.registerProperty is available.
+ */
+function isRegisteredPropertySupported() {
+  return (
+    typeof CSS !== "undefined" && typeof CSS.registerProperty === "function"
+  );
+}
+
+if (isRegisteredPropertySupported()) {
+  document.documentElement.classList.add("spinner-arc");
 }
