@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { emitLegacyCss } from "./stages/legacy-css.mjs";
 import { emitLlmsTxt } from "./stages/llms-txt.ts";
 import { emitOriginDocuments } from "./stages/origin-documents.ts";
+import { auditStaticOutput } from "./stages/output-audit.ts";
 import { emitSitemap } from "./stages/sitemap.ts";
 import { injectSwScope } from "./stages/sw-scope.mjs";
 
@@ -22,9 +23,9 @@ const NUXT_CLI = resolve(ROOT, "node_modules", "nuxt", "bin", "nuxt.mjs");
 
 /**
  * The ordered post-generation stages. Later commits append their stage here
- * rather than wrapping this runner in another command. Future generators and
- * output checks belong before emitOriginDocuments, whose guard owns the
- * last word over every text file they add.
+ * rather than wrapping this runner in another command. Future writers belong
+ * before emitOriginDocuments, whose guard checks every text file they add;
+ * the final read-only audit inspects the tree after that guard has finished.
  */
 export const OUTPUT_STAGES = [
   emitLegacyCss,
@@ -32,6 +33,7 @@ export const OUTPUT_STAGES = [
   emitSitemap,
   emitLlmsTxt,
   emitOriginDocuments,
+  auditStaticOutput,
 ];
 
 /**
