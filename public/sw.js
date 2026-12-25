@@ -5,16 +5,17 @@
  *
  *   1. Tab navigations into a protected /images/** path get a synthetic
  *      403 page (`/403.html`) — the protected set is the glob list in
- *      `BLOCK_PATTERNS`, injected at build / dev-serve time from
- *      `public/images/README.md` by `build/sw-scope-plugin.ts` (the
+ *      `BLOCK_PATTERNS`, injected at build time from
+ *      `public/images/README.md` by `scripts/stages/sw-scope.mjs` (the
  *      copy-protection feature; the edge rejects off-site hotlinks, this
  *      worker answers the browser's own navigations).  The two notice
- *      files stay reachable.
+ *      files stay reachable.  The source template keeps an empty list;
+ *      scope checks run against the generated worker.
  *   2. Other tab navigations are network-first: the fresh HTML is
  *      cached per pathname, an offline request falls back to that
  *      cache — then to `error-offline.html`, served plainly as 200
  *      (the offline state is a client condition, not an HTTP claim).
- *   3. Hashed build assets under /assets/** are cache-first.
+ *   3. Hashed build assets under /_nuxt/** are cache-first.
  *
  * Everything else passes straight through — the /articles/ sub-site
  * (another repository, same origin), image subresources, external
@@ -28,7 +29,7 @@
  * `shlh-*` caches are deleted on activate.
  */
 
-const CACHE_VERSION = "2026.12.25.01";
+const CACHE_VERSION = "2026.12.25.02";
 const HTML_CACHE = `shlh-html-${CACHE_VERSION}`;
 const STATIC_CACHE = `shlh-static-${CACHE_VERSION}`;
 
@@ -37,9 +38,10 @@ const NOTICE_PATHS = new Set(["/images/llms.txt", "/images/README.md"]);
 
 /**
  * Glob patterns of the works documented in `public/images/README.md`
- * (relative to `/images/`), injected at build / dev-serve time by
- * `build/sw-scope-plugin.ts`.  An empty list (injection missing) falls
- * back to blocking every `/images/**` navigation — fail-safe.
+ * (relative to `/images/`).  `scripts/stages/sw-scope.mjs` injects them
+ * into the generated worker at build time; the source template keeps
+ * this placeholder.  An empty list (injection missing) falls back to
+ * blocking every `/images/**` navigation — fail-safe.
  */
 const BLOCK_PATTERNS = /* @__SW_SCOPE_PATTERNS__ */ [];
 
@@ -144,8 +146,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 4. Hashed build assets → cache-first.
-  if (url.pathname.startsWith("/assets/")) {
+  // 4. Nuxt's hashed build assets → cache-first.
+  if (url.pathname.startsWith("/_nuxt/")) {
     event.respondWith(assetResponse(request));
     return;
   }
@@ -268,10 +270,10 @@ function offlineResponse() {
  *
  * The browser keeps the original headers on a cached response while the
  * body is decoded, so `content-encoding` / `content-length` would lie —
- * and a `Vary` header (Vite preview sends `Vary: Origin`) makes later
- * matches miss even though the entry sits in the cache.  Stripping the
- * three headers keeps entries matchable and servable (the v3.16.0 war
- * story: render-blocking CSS failed offline while cached).
+ * and a `Vary` header (some static preview servers send `Vary: Origin`)
+ * makes later matches miss even though the entry sits in the cache.
+ * Stripping the three headers keeps entries matchable and servable (the
+ * v3.16.0 war story: render-blocking CSS failed offline while cached).
  *
  * @param {Cache} cache - The target cache.
  * @param {string | Request} key - Cache key (pathname or request).
@@ -322,7 +324,7 @@ async function navigationResponse(request, pathname) {
 }
 
 /**
- * Cache-first asset strategy (Vite hashes are immutable).
+ * Cache-first asset strategy (Nuxt's hashed build assets are immutable).
  *
  * @param {Request} request - The asset request.
  * @returns {Promise<Response>} The response to serve.
