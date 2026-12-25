@@ -1,11 +1,16 @@
 # Node.js Dependencies
 node_modules/
 
-# Generated / Build Vite files
-dist/
+# Generated / build files
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
 .vite/
+dist/
 *.local
 pnpm-lock.yaml
 
-# Generated (unplugin-vue-components)
-src/components.d.ts
+# Generated subset font
+app/assets/fonts/*.woff2

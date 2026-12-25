@@ -1,47 +1,36 @@
 /**
- * Vite plugin: compile the error pages' stylesheet from the site palette.
+ * Dev-server middleware: compile the error pages' stylesheet from the site
+ * palette.
  *
- * The static pages under `public/` (403, 404, the offline and
- * JavaScript-disabled notices, the copyright notice, the worldview draft)
- * cannot load the Vue app's sheets, so they carry their own broad-compatibility
- * stylesheet.  It is written as `src/styles/legacy.scss`, which reads the
- * accent ramp from `_palette.scss`, and is compiled here to the fixed path
- * `/legacy/base.css` so the pages keep one `href`.
- *
- * The output must stay plain CSS: no custom properties and no `var()`, because
- * these are the pages a browser sees when it fails the feature gate.  The
- * source is Sass only so that a colour is typed once.
- *
- * The build emits the asset in `generateBundle`; the dev server answers the
- * same path by compiling on request, so an error page tested locally is the
- * page that ships.
+ * The static pages under `public/` cannot load the application's sheets, so
+ * they link the fixed path `/legacy/base.css`. The Sass source
+ * `app/styles/legacy.scss` reads the accent ramp from `_palette.scss`. During
+ * development this middleware compiles that source in memory; `pnpm build`
+ * emits the compressed file into the generated tree from its output stage.
+ * The stylesheet stays plain CSS: no custom properties and no `var()`.
  */
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as sass from "sass";
-import type { Plugin } from "vite";
+import type { VitePlugin } from "nuxt/schema";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 
 /** The one source of the legacy sheet. */
-const ENTRY = resolve(ROOT, "src", "styles", "legacy.scss");
+const ENTRY = resolve(ROOT, "app", "styles", "legacy.scss");
 
 /** The accent map the entry imports; a change to it changes the output. */
-const PALETTE = resolve(ROOT, "src", "styles", "_palette.scss");
+const PALETTE = resolve(ROOT, "app", "styles", "_palette.scss");
 
-/** The path the seven static pages link. */
+/** The path the static pages link. */
 const OUTPUT_PATH = "/legacy/base.css";
 
-/** The bundle file name the build writes it to. */
-const BUNDLE_FILE_NAME = "legacy/base.css";
-
 /**
- * Compile the legacy sheet.
+ * Compile the legacy sheet for development.
  *
- * @returns The stylesheet source, unminified (`minify-plugin` compresses every
- * `dist` file whose path contains `legacy`).
+ * @returns The stylesheet source.
  */
 function compileLegacyCss(): string {
   return sass.compile(ENTRY, {
@@ -51,21 +40,14 @@ function compileLegacyCss(): string {
 }
 
 /**
- * Vite plugin that compiles `src/styles/legacy.scss` to `/legacy/base.css`.
+ * Vite plugin that answers `/legacy/base.css` from the source during `nuxt dev`.
  *
- * @returns A Vite plugin object (`generateBundle` + `configureServer` hooks).
+ * @returns A Vite plugin object with only a development middleware.
  */
-export function legacyCssPlugin(): Plugin {
+export function legacyCssPlugin(): VitePlugin {
   return {
     name: "legacy-css-plugin",
-
-    generateBundle(): void {
-      this.emitFile({
-        type: "asset",
-        fileName: BUNDLE_FILE_NAME,
-        source: compileLegacyCss(),
-      });
-    },
+    apply: "serve",
 
     configureServer(server): void {
       server.watcher.add([ENTRY, PALETTE]);
@@ -77,14 +59,18 @@ export function legacyCssPlugin(): Plugin {
 
       server.middlewares.use((req, res, next): void => {
         const url = (req.url ?? "").split("?")[0];
-        if (req.method !== "GET" || url !== OUTPUT_PATH) {
+        if (
+          (req.method !== "GET" && req.method !== "HEAD") ||
+          url !== OUTPUT_PATH
+        ) {
           next();
           return;
         }
         try {
+          res.statusCode = 200;
           res.setHeader("Content-Type", "text/css; charset=utf-8");
           res.setHeader("Cache-Control", "no-cache");
-          res.end(compileLegacyCss());
+          res.end(req.method === "HEAD" ? undefined : compileLegacyCss());
         } catch (error) {
           next(error as Error);
         }

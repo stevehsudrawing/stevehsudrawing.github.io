@@ -1,12 +1,19 @@
 # Node.js Dependencies
 node_modules/
 
-# Vite: Build output
-dist/
+# Nuxt and Nitro generated trees
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
 .vite/
 
-# Vite: Environment files
+# Vite build output (unregistered generators may still be run by hand)
+dist/
+
+# Local environment files
 *.local
 
 # Generated: Material Symbols subset font (build/icon-subset-plugin.ts)
-src/assets/fonts/*.woff2
+app/assets/fonts/*.woff2

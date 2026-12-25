@@ -1,6 +1,6 @@
 /**
  * Vite plugin: keep the Material Symbols subset font and the icon-name
- * manifest in sync with the names used across `src/`.
+ * manifest in sync with the names used across `app/`.
  *
  * Pipeline (runs at `buildStart` — `pnpm dev` and `pnpm build` — plus a
  * debounced watcher during `pnpm dev`):
@@ -32,12 +32,12 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Plugin } from "vite";
+import type { VitePlugin } from "nuxt/schema";
 import type * as Hb from "harfbuzzjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const SRC = resolve(ROOT, "src");
+const SRC = resolve(ROOT, "app");
 
 /** Fontsource source font — the latin full-axes variable woff2. */
 const SOURCE_FONT = resolve(
@@ -96,7 +96,7 @@ const LOG_PREFIX = "[icon-subset]";
 // =========================================================================
 
 /**
- * Read every `src/**` `.vue` / `.ts` file (the manifest itself excluded)
+ * Read every `app/**` `.vue` / `.ts` file (the manifest itself excluded)
  * as one concatenated scan text.
  *
  * @returns The concatenated source text.
@@ -114,8 +114,8 @@ function readScanText(): string {
 /**
  * Collect the icon names to carry in the subset — manifest union scan.
  *
- * @param manifestText - The current `src/types/icons.ts` contents.
- * @param scanText - The concatenated `src/**` scan text.
+ * @param manifestText - The current `app/types/icons.ts` contents.
+ * @param scanText - The concatenated `app/**` scan text.
  * @returns Sorted, deduplicated icon names.
  */
 function collectNames(manifestText: string, scanText: string): string[] {
@@ -435,11 +435,11 @@ async function ensureArtifacts(): Promise<void> {
 
 /**
  * Vite plugin that regenerates the Material Symbols subset font and the
- * icon-name manifest from the names used in `src/`.
+ * icon-name manifest from the names used in `app/`.
  *
  * @returns A Vite plugin object (buildStart + configureServer hooks).
  */
-export function iconSubsetPlugin(): Plugin {
+export function iconSubsetPlugin(): VitePlugin {
   /** Debounce timer for the dev watcher. */
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -466,7 +466,7 @@ export function iconSubsetPlugin(): Plugin {
     },
     configureServer(server): void {
       const onChange = (file: string): void => {
-        if (!/[\\/]src[\\/].*\.(vue|ts)$/.test(file)) return;
+        if (!/[\\/]app[\\/].*\.(vue|ts)$/.test(file)) return;
         clearTimeout(timer);
         timer = setTimeout(() => void run(false), 400);
       };
