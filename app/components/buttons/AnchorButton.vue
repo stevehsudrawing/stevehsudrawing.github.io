@@ -1,14 +1,15 @@
 <!--
   AnchorButton.vue — Heading anchor link with tooltip.
-  Renders <a href="#targetId"> with the paragraph icon, linking
-  to a specific heading section on the page with a smooth scroll
-  and 64 px navbar offset.
+  Renders <a href="#targetId"> with the paragraph icon and routes new hash
+  entries through Vue Router, which owns smooth scrolling and its navbar
+  offset. Activating the current hash directly repeats the smooth landing.
 
   Replaces the <a class="title-link-anchor"> + data-bs-toggle="tooltip"
   pattern previously handled by ui/accessibility.ts + ui/tooltips.ts.
 -->
 <script setup lang="ts">
-import { scrollToHashTarget } from "../../platform/accessibility";
+import { useRoute, useRouter } from "vue-router";
+import { scrollToHashTarget } from "../../platform/scroll";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TooltipTrigger from "../render-functions/TooltipTrigger.vue";
 
@@ -27,6 +28,13 @@ const props = defineProps<{
 }>();
 
 // =========================================================================
+// State
+// =========================================================================
+
+const router = useRouter();
+const route = useRoute();
+
+// =========================================================================
 // Actions
 // =========================================================================
 
@@ -36,8 +44,13 @@ const props = defineProps<{
 
 function onClick(targetId: string): void {
   const hash = `#${targetId}`;
-  history.pushState(null, "", hash);
-  scrollToHashTarget(hash);
+  if (route.hash === hash) {
+    scrollToHashTarget(hash);
+    return;
+  }
+  // A failed navigation is the router's to recover; this only stops an
+  // unhandled-rejection path from the returned promise.
+  router.push({ hash }).catch(() => {});
 }
 </script>
 

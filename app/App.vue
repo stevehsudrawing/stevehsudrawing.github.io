@@ -53,10 +53,7 @@ import {
 
 import { STICKER_TRIGGER_HASHES } from "./configs/easter-egg";
 import { normalizeInternalPath } from "./core/utils";
-import {
-  initHashChangeScroll,
-  initInputModalityDetection,
-} from "./platform/accessibility";
+import { initInputModalityDetection } from "./platform/accessibility";
 import { initBootstrapCSSDetection } from "./platform/bootstrap-css-detection";
 import { initNoCopyProtection } from "./platform/no-copy";
 import { initServiceWorker } from "./platform/service-worker";
@@ -219,7 +216,6 @@ onMounted(async () => {
     initServiceWorker();
     initLang();
     await nextTick();
-    initHashChangeScroll();
     loadingScreenRef.value?.hide();
   } catch (error) {
     console.error("Failed to initialize: " + error);
@@ -249,7 +245,7 @@ onMounted(async () => {
   <LoadingBar ref="loadingBarRef" />
 
   <!-- #page-content stays present while NuxtPage renders the current page. -->
-  <main id="page-content">
+  <main id="page-content" tabindex="-1">
     <NuxtPage />
   </main>
 

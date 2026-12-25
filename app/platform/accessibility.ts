@@ -1,42 +1,7 @@
 /**
  * Accessibility helpers.
- * Handles smooth-scroll to hash targets, keyboard/pointer/touch input
- * modality detection, and external link indicators.
+ * Detects keyboard, pointer and touch input modality for focus styling.
  */
-
-/**
- * Smooth-scroll the page to an element identified by a hash fragment.
- * @param hash - The hash fragment (with or without leading '#').
- * @param instant - If true, scroll instantly instead of smoothly.
- * @param offset - Offset position, in units of px, 64 in default.
- */
-export function scrollToHashTarget(
-  hash: string,
-  instant = false,
-  offset: number = 64,
-): void {
-  if (!hash) return;
-  if (hash.startsWith("#")) {
-    hash = hash.slice(1);
-  }
-
-  const target = document.getElementById(hash);
-  if (!target) return;
-
-  const targetTop = target.getBoundingClientRect().top + window.scrollY;
-  const scrollTop = Math.max(0, targetTop - offset);
-  window.scrollTo({ top: scrollTop, behavior: instant ? "auto" : "smooth" });
-}
-
-/**
- * Listen for hashchange events and scroll to the targeted element.
- * Used for in-page navigation via title-link-anchors and direct hash links.
- */
-export function initHashChangeScroll(): void {
-  window.addEventListener("hashchange", () => {
-    scrollToHashTarget(window.location.hash, true);
-  });
-}
 
 /**
  * Initialize input modality detection.

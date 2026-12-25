@@ -3,7 +3,25 @@
   Rendered as the first focusable element on every page so keyboard users
   can bypass the navbar and jump directly to <main id="page-content">.
 -->
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { scrollToHashTarget } from "../../platform/scroll";
+
+// =========================================================================
+// Actions
+// =========================================================================
+
+/**
+ * Move to the main landmark without adding a history entry.
+ *
+ * The explicit scroll keeps the navigation offset; focus cannot undo it.
+ * @param event - The activation click on the skip link.
+ */
+function onClick(event: MouseEvent): void {
+  event.preventDefault();
+  scrollToHashTarget("#page-content", true);
+  document.getElementById("page-content")?.focus({ preventScroll: true });
+}
+</script>
 
 <template>
   <a
@@ -11,6 +29,7 @@
     href="#page-content"
     class="btn btn-primary"
     role="button"
+    @click="onClick"
   >
     {{ $t("text-skip-to-content") }}
   </a>

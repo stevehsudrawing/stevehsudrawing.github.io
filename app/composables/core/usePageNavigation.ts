@@ -10,6 +10,7 @@
 import type { Ref } from "vue";
 import { START_LOCATION, type Router } from "vue-router";
 import { updatePageTitle } from "../../platform/page-title";
+import { beginScrollNavigation } from "../../platform/scroll";
 import { ToastType } from "../../types/app";
 import type { ToastApi } from "./useToast";
 
@@ -70,6 +71,7 @@ export function usePageNavigation(
   // Same-page navigations (only ?query / #hash change) are soft — skip the
   // LoadingBar so thumbnail clicks / prev / next / close stay silent.
   router.beforeEach((to, from) => {
+    beginScrollNavigation(to.fullPath);
     if (to.path !== from.path) loadingBarRef.value?.show();
   });
   router.afterEach((to, from) => {
