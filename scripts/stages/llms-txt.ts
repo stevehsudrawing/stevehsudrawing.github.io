@@ -1,28 +1,20 @@
 /**
- * Vite plugin: generate `llms.txt` + clean markdown page versions at build
- * time.
+ * Static stage: write llms.txt and clean markdown snapshots of full pages.
  *
- * Follows the llms.txt v2 spec (https://llmstxt.org/index.md):
- * - `dist/llms.txt` — a curated overview generated from `PAGE_META` (the
- *   page list stays in sync automatically) plus a hand-written intro
- *   template.
- * - `dist/<page>.html.md` — a clean markdown snapshot of every full page at
- *   the same URL with `.md` appended, for LLM/agent consumption.
- *
- * Generated markdown is exempt from the 80-column wrap rule (it is a build
- * output consumed by LLMs/agents, not hand-edited docs).
+ * Runs after Nuxt generation and before the final origin guard. The root guide
+ * comes from shared page metadata and site constants; each snapshot comes from
+ * the same English labels and content JSON the application renders.
  */
 
-import { writeFileSync } from "node:fs";
+import { stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import type { Plugin, ResolvedConfig } from "vite";
 import {
   ARTICLES_SUB_SITE_LLMS_TXT,
   ARTICLES_SUB_SITE_ROOT,
   ARTICLES_SUB_SITE_SITEMAP,
-} from "../src/configs/sub-sites.ts";
-import { BASE_URL, SITE_NAME } from "../src/configs/site-meta.ts";
-import { extractPlainText } from "../src/core/utils.ts";
+} from "../../app/configs/sub-sites.ts";
+import { BASE_URL, SITE_NAME } from "../../app/configs/site-meta.ts";
+import { extractPlainText } from "../../app/core/utils.ts";
 import {
   loadLinkButtonGroups,
   loadLinkCardGroups,
@@ -35,17 +27,19 @@ import {
   type LinkButtonGroup,
   type LinkCardGroup,
   type RegistryPicture,
-} from "./content-extract.ts";
-import { PAGE_META } from "./site-meta.ts";
-import type { PageMetaEntry } from "./types.ts";
+} from "../../build/content-extract.ts";
+import { PAGE_META } from "../../build/site-meta.ts";
+import type { PageMetaEntry } from "../../build/types.ts";
 
-// =========================================================================
-// Markdown naming
-// =========================================================================
+/** Locations supplied by the ordered static build runner. */
+interface LlmsTxtStageLocations {
+  root: string;
+  outputDir: string;
+}
 
 /**
- * Markdown file name for a page: append `.md` to the HTML file name
- * (e.g. "index.html.md", "about.html.md").
+ * Markdown file name for a page: append `.md` to its HTML file name.
+ *
  * @param pageName - Page name (e.g. "about").
  * @returns The markdown snapshot file name.
  */
@@ -53,15 +47,11 @@ function markdownFileName(pageName: string): string {
   return `${pageName}.html.md`;
 }
 
-// =========================================================================
-// Root llms.txt
-// =========================================================================
-
-/** Hand-written intro prose for the generated llms.txt (H1 + summary). */
+/** Hand-written intro prose for the generated llms.txt (H1 and summary). */
 const LLMS_TXT_INTRO = `# ${SITE_NAME}
 
 > Personal multi-language link-hub consolidating profiles across creative,
-> social, and development platforms. Built with TypeScript + Vite, deployed on
+> social, and development platforms. Built with TypeScript + Nuxt, deployed on
 > GitHub Pages. Supports English, Simplified Chinese (zh-Hans), and Traditional
 > Chinese (zh-Hant).
 
@@ -70,17 +60,16 @@ appended (e.g. \`/about.html.md\`), announced via
 \`rel="alternate" type="text/markdown"\`.`;
 
 /**
- * Sub-site section — nested discovery, not enumeration.
+ * Sub-site section: nested discovery, not enumeration.
  *
- * The articles live in another repository, so listing them here would be a
- * second source of truth that drifts on every publish.  The sub-site owns its
- * own inventory and sitemap; this file only points at them.
+ * The articles live in another repository and own their inventory and sitemap,
+ * so this guide only points at them.
  */
 const LLMS_TXT_SUB_SITES = `## Sub-sites
 
 - [Steve Hsu (什五)'s Articles](${BASE_URL}${ARTICLES_SUB_SITE_ROOT}): Personal blog sub-site, published from a separate repository under the same origin. Articles are available in English, Simplified Chinese and Traditional Chinese. Its agent-readable inventory is [/articles/llms.txt](${BASE_URL}${ARTICLES_SUB_SITE_LLMS_TXT}) and its URL list is [/articles/sitemap.xml](${BASE_URL}${ARTICLES_SUB_SITE_SITEMAP}).`;
 
-/** Static Project / Optional sections for the generated llms.txt. */
+/** Static Project and Optional sections for the generated llms.txt. */
 const LLMS_TXT_STATIC_SECTIONS = `## Project
 
 - [Source Code](https://github.com/stevehsudrawing/stevehsudrawing.github.io): GitHub repository.
@@ -97,22 +86,27 @@ const LLMS_TXT_STATIC_SECTIONS = `## Project
 
 /**
  * Display name for a page in the llms.txt Core Pages list.
+ *
  * @param pageName - Page name (e.g. "about").
  * @param meta - Page metadata entry.
- * @returns The human-readable page name (index → site name).
+ * @returns The human-readable page name; the index page uses the site name.
  */
 function pageDisplayName(pageName: string, meta: PageMetaEntry): string {
   return pageName === "index" ? SITE_NAME : (meta.jsonLDPageName ?? pageName);
 }
 
 /**
- * Generate the `## Core Pages` file list from `PAGE_META` (full-tier pages
- * only), each entry linking to the page's markdown snapshot.
+ * Generate the Core Pages file list from full-tier entries in the supplied
+ * page map, preserving its insertion order.
+ *
+ * @param pages - Page metadata entries to filter.
  * @returns The Core Pages markdown section.
  */
-function corePagesSection(): string {
+function corePagesSection(
+  pages: Readonly<Record<string, PageMetaEntry>>,
+): string {
   const lines = ["## Core Pages", ""];
-  for (const [pageName, meta] of Object.entries(PAGE_META)) {
+  for (const [pageName, meta] of Object.entries(pages)) {
     if (meta.tier !== "full") continue;
     lines.push(
       `- [${pageDisplayName(pageName, meta)}](${BASE_URL}/${markdownFileName(pageName)}): ${meta.description}`,
@@ -121,12 +115,19 @@ function corePagesSection(): string {
   return lines.join("\n");
 }
 
-/** Generate the complete llms.txt content. */
-function generateLlmsTxt(): string {
+/**
+ * Generate the complete root llms.txt content.
+ *
+ * @param pages - Page metadata entries; defaults to production metadata.
+ * @returns The complete UTF-8 markdown text.
+ */
+export function generateLlmsTxt(
+  pages: Readonly<Record<string, PageMetaEntry>> = PAGE_META,
+): string {
   return [
     LLMS_TXT_INTRO,
     "",
-    corePagesSection(),
+    corePagesSection(pages),
     "",
     LLMS_TXT_SUB_SITES,
     "",
@@ -135,11 +136,14 @@ function generateLlmsTxt(): string {
   ].join("\n");
 }
 
-// =========================================================================
-// Markdown page versions
-// =========================================================================
-
-/** Render link-card groups as markdown file lists (relative hrefs resolved). */
+/**
+ * Render link-card groups as markdown lists, absolutizing same-page query
+ * links against the supplied page URL.
+ *
+ * @param groups - Link-card groups for one page.
+ * @param pageName - Page name used to resolve same-page links.
+ * @returns The rendered groups, or an empty string when none have a heading.
+ */
 function renderCardGroups(groups: LinkCardGroup[], pageName: string): string {
   const base = pageUrl(pageName);
   const parts: string[] = [];
@@ -163,7 +167,12 @@ function renderCardGroups(groups: LinkCardGroup[], pageName: string): string {
   return parts.join("\n").trimEnd();
 }
 
-/** Render link-button groups as markdown file lists. */
+/**
+ * Render link-button groups as markdown lists.
+ *
+ * @param groups - Link-button groups for one page.
+ * @returns The rendered groups, or an empty string when none have a heading.
+ */
 function renderButtonGroups(groups: LinkButtonGroup[]): string {
   const parts: string[] = [];
   for (const group of groups) {
@@ -188,11 +197,12 @@ function renderButtonGroups(groups: LinkButtonGroup[]): string {
 }
 
 /**
- * Render picture groups as markdown file lists (picture ids resolved
- * through the registry; `relatedLink.href` is the link target).
+ * Render picture groups as markdown lists, resolving each picture id through
+ * the registry and using its related link as the target when present.
  *
  * @param groups - The pool, already filtered to this page.
  * @param pictures - The picture registry.
+ * @returns The rendered groups, or an empty string when none have a heading.
  */
 function renderPictureGroups(
   groups: DisplayPictureGroup[],
@@ -210,8 +220,7 @@ function renderPictureGroups(
       for (const pictureId of group.contents) {
         const picture = byId.get(pictureId);
         if (!picture) continue;
-        // Per-picture title key (`text-<id>-title`); a registry title wins
-        // (language-neutral pictures such as "SELF").
+        // A registry title wins for language-neutral pictures such as "SELF".
         const title =
           picture.pictureProps?.title || textFor(pictureId + "-title");
         const href = picture.pictureProps?.relatedLink?.href;
@@ -224,10 +233,11 @@ function renderPictureGroups(
 }
 
 /**
- * Build the markdown snapshot body for a page from its JSON configs
- * (link cards / link buttons / picture list).
+ * Build the markdown snapshot body for a page from its link-card,
+ * link-button and picture configs.
+ *
  * @param pageName - Page name (e.g. "about").
- * @returns The markdown body, or "" when the page has no content configs.
+ * @returns The markdown body, or an empty string when the page has no content.
  */
 function pageBody(pageName: string): string {
   const parts: string[] = [];
@@ -258,7 +268,9 @@ function pageBody(pageName: string): string {
 }
 
 /**
- * Generate the standard page header: `# <title>` + `> <description>`.
+ * Generate the standard page header: heading followed by a blockquote
+ * description.
+ *
  * @param meta - Page metadata entry.
  * @returns The header markdown block.
  */
@@ -267,8 +279,9 @@ function pageHeader(meta: PageMetaEntry): string {
 }
 
 /**
- * Full markdown snapshot for a config-driven page.
- * @param pageName - Page name.
+ * Generate the complete markdown snapshot for a page.
+ *
+ * @param pageName - Page name (e.g. "about").
  * @param meta - Page metadata entry.
  * @returns The complete markdown file content.
  */
@@ -276,41 +289,56 @@ function generatePageMarkdown(pageName: string, meta: PageMetaEntry): string {
   return `${pageHeader(meta)}\n${pageBody(pageName)}\n`;
 }
 
-// =========================================================================
-// Plugin export
-// =========================================================================
+/**
+ * Assert that the generated public directory is available for writing.
+ *
+ * @param outputDir - Generated public directory.
+ * @returns Resolves when the path is an existing directory.
+ * @throws Error when the directory is missing, unreadable or not a directory.
+ */
+async function assertOutputDirectory(outputDir: string): Promise<void> {
+  let info: Awaited<ReturnType<typeof stat>>;
+  try {
+    info = await stat(outputDir);
+  } catch {
+    throw new Error(
+      `llms: public output directory is missing or unreadable: ${outputDir}`,
+    );
+  }
+  if (!info.isDirectory()) {
+    throw new Error(
+      `llms: public output path is not a directory: ${outputDir}`,
+    );
+  }
+}
 
 /**
- * Vite plugin that generates `llms.txt` and markdown page versions in the
- * output directory after the bundle is written.
- * @returns A Vite Plugin object.
+ * Write llms.txt and one markdown snapshot per full-tier page into the
+ * generated public directory.
+ *
+ * @param locations - Build runner locations; only `outputDir` is used.
+ * @returns Resolves after every file is written and one summary is logged.
+ * @throws Error when the output directory is unavailable or writing fails.
  */
-export function llmsTxtPlugin(): Plugin {
-  let outDir = "";
+export async function emitLlmsTxt({
+  outputDir,
+}: LlmsTxtStageLocations): Promise<void> {
+  await assertOutputDirectory(outputDir);
+  await writeFile(resolve(outputDir, "llms.txt"), generateLlmsTxt(), {
+    encoding: "utf-8",
+  });
 
-  return {
-    name: "llms-txt-plugin",
-
-    configResolved(config: ResolvedConfig): void {
-      outDir = config.build.outDir;
-    },
-
-    writeBundle(): void {
-      // --- Root llms.txt ---
-      const llmsTxt = generateLlmsTxt();
-      writeFileSync(resolve(outDir, "llms.txt"), llmsTxt, "utf-8");
-      console.log("[llms-txt-plugin] Generated llms.txt");
-
-      // --- Markdown page versions (full-tier pages only) ---
-      for (const [pageName, meta] of Object.entries(PAGE_META)) {
-        if (meta.tier !== "full") continue;
-
-        const md = generatePageMarkdown(pageName, meta);
-        writeFileSync(resolve(outDir, markdownFileName(pageName)), md, "utf-8");
-        console.log(
-          `[llms-txt-plugin] Generated ${markdownFileName(pageName)}`,
-        );
-      }
-    },
-  };
+  let snapshots = 0;
+  for (const [pageName, meta] of Object.entries(PAGE_META)) {
+    if (meta.tier !== "full") continue;
+    await writeFile(
+      resolve(outputDir, markdownFileName(pageName)),
+      generatePageMarkdown(pageName, meta),
+      { encoding: "utf-8" },
+    );
+    snapshots += 1;
+  }
+  console.log(
+    `llms: wrote .output/public/llms.txt and ${snapshots} markdown snapshots`,
+  );
 }

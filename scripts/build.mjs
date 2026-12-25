@@ -11,6 +11,7 @@ import { existsSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emitLegacyCss } from "./stages/legacy-css.mjs";
+import { emitLlmsTxt } from "./stages/llms-txt.ts";
 import { emitOriginDocuments } from "./stages/origin-documents.ts";
 import { emitSitemap } from "./stages/sitemap.ts";
 import { injectSwScope } from "./stages/sw-scope.mjs";
@@ -22,13 +23,14 @@ const NUXT_CLI = resolve(ROOT, "node_modules", "nuxt", "bin", "nuxt.mjs");
 /**
  * The ordered post-generation stages. Later commits append their stage here
  * rather than wrapping this runner in another command. Future generators for
- * llms.txt, minification or audit output belong before emitOriginDocuments,
- * whose guard owns the last word over every text file they add.
+ * minification or audit output belong before emitOriginDocuments, whose guard
+ * owns the last word over every text file they add.
  */
 export const OUTPUT_STAGES = [
   emitLegacyCss,
   injectSwScope,
   emitSitemap,
+  emitLlmsTxt,
   emitOriginDocuments,
 ];
 

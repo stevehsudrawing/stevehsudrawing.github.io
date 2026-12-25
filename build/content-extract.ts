@@ -2,14 +2,13 @@
  * Shared build-time content extraction.
  *
  * Loads the link-card / link-button-group / picture-list JSON configs and
- * resolves English i18n text at build time. Consumed by
- * content-injection-plugin (HTML noscript) and llms-txt-plugin (markdown
- * page versions).
+ * resolves English i18n text at build time. The static llms stage consumes it
+ * to write page markdown snapshots from the live application configs.
  */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BASE_URL } from "../src/configs/site-meta.ts";
+import { BASE_URL } from "../app/configs/site-meta.ts";
 
 // =========================================================================
 // JSON config types (subset of runtime types)
@@ -68,7 +67,7 @@ export interface LinkButtonGroup {
   buttons?: LinkButton[];
 }
 
-/** One picture of the registry (`src/configs/picture-registry.json`). */
+/** One picture of the registry (`app/configs/picture-registry.json`). */
 export interface RegistryPicture {
   id: string;
   pictureProps?: {
@@ -83,7 +82,7 @@ export interface RegistryPicture {
   };
 }
 
-/** A picture group (`src/configs/picture-groups.json`). */
+/** A picture group (`app/configs/picture-groups.json`). */
 export interface DisplayPictureGroup {
   id: string;
   description?: HastNode | null;
@@ -103,7 +102,7 @@ let enCache: Record<string, string> | null = null;
 function getEn(): Record<string, string> {
   if (!enCache) {
     const raw = readFileSync(
-      resolve(process.cwd(), "src/configs/i18n/en.json"),
+      resolve(process.cwd(), "app/configs/i18n/en.json"),
       "utf-8",
     );
     enCache = JSON.parse(raw) as Record<string, string>;
@@ -141,11 +140,11 @@ export function textForTitle(id: string): string {
 /**
  * Load and parse a page-scoped JSON config, returning `null` when absent.
  * @param pageName - Page name (e.g. "about").
- * @param dir - Config subdirectory under src/configs (e.g. "link-cards").
+ * @param dir - Config subdirectory under app/configs (e.g. "link-cards").
  * @returns The parsed array, or `null` when the file does not exist.
  */
 function loadJson<T>(pageName: string, dir: string): T[] | null {
-  const path = resolve(process.cwd(), "src/configs", dir, `${pageName}.json`);
+  const path = resolve(process.cwd(), "app/configs", dir, `${pageName}.json`);
   try {
     const raw = readFileSync(path, "utf-8");
     return JSON.parse(raw) as T[];
@@ -155,12 +154,12 @@ function loadJson<T>(pageName: string, dir: string): T[] | null {
 }
 
 /**
- * Load one shared (page-independent) config file under `src/configs`.
+ * Load one shared (page-independent) config file under `app/configs`.
  * @param file - File name (e.g. "picture-groups.json").
  * @returns The parsed array, or `null` when the file does not exist.
  */
 function loadSingleton<T>(file: string): T[] | null {
-  const path = resolve(process.cwd(), "src/configs", file);
+  const path = resolve(process.cwd(), "app/configs", file);
   try {
     return JSON.parse(readFileSync(path, "utf-8")) as T[];
   } catch {
