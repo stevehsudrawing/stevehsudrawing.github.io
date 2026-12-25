@@ -22,9 +22,9 @@ const NUXT_CLI = resolve(ROOT, "node_modules", "nuxt", "bin", "nuxt.mjs");
 
 /**
  * The ordered post-generation stages. Later commits append their stage here
- * rather than wrapping this runner in another command. Future generators for
- * minification or audit output belong before emitOriginDocuments, whose guard
- * owns the last word over every text file they add.
+ * rather than wrapping this runner in another command. Future generators and
+ * output checks belong before emitOriginDocuments, whose guard owns the
+ * last word over every text file they add.
  */
 export const OUTPUT_STAGES = [
   emitLegacyCss,
