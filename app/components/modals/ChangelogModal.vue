@@ -7,9 +7,9 @@
   linking to the commit page — with the plain-text body always shown
   below it.
 
-  The fetch is LAZY: the modal is always mounted (App.vue), so setup
-  must NOT call the composable — the first open creates it and the
-  shared stale-while-revalidate cache serves reopens.
+  The fetch is LAZY: the modal is always mounted in
+  app/layouts/default.vue, so setup must NOT call the composable — the first
+  open creates it and the shared stale-while-revalidate cache serves reopens.
 -->
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";

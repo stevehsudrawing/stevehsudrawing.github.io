@@ -5,7 +5,8 @@
  * the group viewer (`PictureGroupViewerModal`, stack id
  * `picture-group-viewer`) and writes the entry parameters
  * (`?picGroupId=` + `?picId=`).  Afterwards `usePictureViewerUrl()`
- * (installed in App.vue) keeps the params in step with the stack.
+ * (installed in app/layouts/default.vue) keeps the params in step with the
+ * stack.
  *
  * `picId` wins over `picIndex`; an index is resolved to an id **before**
  * pushing, so the stack only ever carries ids and an index never reaches

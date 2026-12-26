@@ -1,8 +1,8 @@
 /**
  * usePictureViewerUrl — the single owner of the lightbox query params.
  *
- * Installed once in `App.vue`.  It keeps `?picGroupId=` / `?picId=` in
- * step with the modal stack in both directions:
+ * Installed once in `app/layouts/default.vue`.  It keeps `?picGroupId=` /
+ * `?picId=` in step with the modal stack in both directions:
  *
  *   route → stack   `?picGroupId=` (with `?picId=` or alone) opens the
  *                   group viewer; a bare `?picId=` opens the single-image
@@ -128,9 +128,9 @@ export function usePictureViewerUrl(): void {
   // ---- route → stack (deep links) ----
   //
   // Deep links resolve only after the router's initial navigation has
-  // settled: App.vue dismisses the viewers on a PATH change, and the first
-  // navigation (query + path together) would otherwise close the viewer
-  // this watcher had just opened.
+  // settled: app/layouts/default.vue dismisses the viewers on a PATH change,
+  // and the first navigation (query + path together) would otherwise close
+  // the viewer this watcher had just opened.
   const routerReady = ref(false);
   void router.isReady().then(() => {
     routerReady.value = true;
@@ -184,7 +184,7 @@ export function usePictureViewerUrl(): void {
         if (!pictureId && !groupId) {
           // Removing the params while a lightbox is open closes it
           // (Close button / Back).  Leaving the page is handled by
-          // App.vue.
+          // app/layouts/default.vue.
           pop();
           return;
         }

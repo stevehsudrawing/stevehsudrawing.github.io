@@ -103,10 +103,11 @@ function startAppliedThemeSync(): void {
  * Adopt browser-only theme state after hydration.
  *
  * The server cannot see localStorage or the system color scheme, so
- * the initial render uses the light/auto defaults above. App.vue calls
- * this from onMounted; updating the shared refs after hydration cannot
- * cause a mismatch. The plugin still applies the stored theme to
- * `<html data-bs-theme>` before mount so the CSS colors do not flash.
+ * the initial render uses the light/auto defaults above. The default layout
+ * (app/layouts/default.vue) calls this from onMounted; updating the shared
+ * refs after hydration cannot cause a mismatch. The plugin still applies the
+ * stored theme to `<html data-bs-theme>` before mount so the CSS colors do
+ * not flash.
  */
 export function hydrateThemeState(): void {
   if (typeof window === "undefined") return;

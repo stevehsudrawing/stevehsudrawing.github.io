@@ -88,8 +88,9 @@ const getFocusTarget = (): HTMLElement | null => langSelectRef.value;
 // Reduced-motion detection
 // -------------------------------------------------------------------------
 
-// App.vue renders every modal from the first render, so this setup also runs
-// during SSR. There is no window there; the query is created on the client.
+// app/layouts/default.vue renders every modal from the first render, so this
+// setup also runs during SSR. There is no window there; the query is created
+// on the client.
 const reducedMotionQuery =
   typeof window !== "undefined"
     ? window.matchMedia("(prefers-reduced-motion: reduce)")

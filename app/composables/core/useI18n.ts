@@ -40,7 +40,7 @@ export function useI18n(): {
   setLocale: (rawLang: string, persist?: boolean) => void;
   /**
    * Determine the preferred language (URL param -> storage -> default)
-   * and apply it.  Call once during App.vue onMounted.
+   * and apply it.  Call once from onMounted in app/layouts/default.vue.
    */
   initLang: () => void;
 } {
@@ -109,7 +109,8 @@ export function useI18n(): {
   /**
    * Apply the preferred language (URL param -> storage -> default)
    * without writing it back, after a one-time cleanup of the default an
-   * older release wrote on every load.  Call once during App.vue onMounted.
+   * older release wrote on every load.  Call once from onMounted in
+   * app/layouts/default.vue.
    */
   function initLang(): void {
     migrateStoredLang();

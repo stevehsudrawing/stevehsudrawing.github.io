@@ -1,9 +1,9 @@
 /**
  * Toast composable — inject the app's toast API.
  *
- * App.vue provides `TOAST_KEY`, delegating to the mounted ToastStack, so any
- * descendant of App.vue can show or dismiss a toast without importing the
- * stack.
+ * app/layouts/default.vue provides `TOAST_KEY`, delegating to the mounted
+ * ToastStack, so any descendant of the default layout can show or dismiss a
+ * toast without importing the stack.
  */
 import { inject, type InjectionKey } from "vue";
 import type { ToastType } from "../../types/app";
@@ -21,7 +21,9 @@ export interface ToastApi {
   dismissToast: (id: number) => void;
 }
 
-/** Injection key for the toast API (provided by App.vue). */
+/**
+ * Injection key for the toast API (provided by app/layouts/default.vue).
+ */
 export const TOAST_KEY: InjectionKey<ToastApi> = Symbol("toast");
 
 /**

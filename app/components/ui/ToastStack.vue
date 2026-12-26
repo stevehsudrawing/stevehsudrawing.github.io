@@ -1,8 +1,8 @@
 <!--
   ToastStack.vue — Reactive toast notification stack.
-  App.vue provides a `showToast` / `dismissToast` API under a shared key,
-  delegating here, so any descendant component can trigger a toast without
-  importing legacy modules.
+  app/layouts/default.vue provides a `showToast` / `dismissToast` API under a
+  shared key, delegating here, so any descendant component can trigger a toast
+  without importing legacy modules.
 
   The stack is a glass panel pinned to the bottom-right on tablet and wider
   and to the bottom-center on mobile. Each toast carries its kind as a border

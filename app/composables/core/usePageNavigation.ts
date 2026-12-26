@@ -1,8 +1,8 @@
 /**
  * usePageNavigation — Vue Router guard orchestration.
  *
- * Centralises all router-level side effects so App.vue stays lean:
- * LoadingBar integration, content dimming during navigation,
+ * Centralises all router-level side effects so app/layouts/default.vue stays
+ * lean: LoadingBar integration, content dimming during navigation,
  * page-title updates, `?lang=` query-parameter preservation, and the
  * failed / hung page-load fallback.
  */

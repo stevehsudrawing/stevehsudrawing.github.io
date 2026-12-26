@@ -2,9 +2,9 @@
  * useStickerModal — opener for the sticker modal.
  *
  * Pushes `StickerModal` (stack id `sticker`) onto the shared modal
- * stack.  Called by AboutPage's major-color sequence and by App.vue's
- * secret-hash trigger; omitting `props` lets the modal pick a random
- * pool member.
+ * stack.  Called by AboutPage's major-color sequence and by the secret-hash
+ * trigger in app/layouts/default.vue; omitting `props` lets the modal pick a
+ * random pool member.
  *
  * @example
  * const { openStickerModal } = useStickerModal();

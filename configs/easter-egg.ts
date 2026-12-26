@@ -1,8 +1,8 @@
 /**
  * Easter-egg config — the profile's "major color" and the secret
- * sticker-trigger hashes.  Single source of truth: consumed by App.vue
- * (secret-hash sticker trigger) and by the About page, which shows and
- * copies the same value.
+ * sticker-trigger hashes.  Single source of truth: consumed by
+ * app/layouts/default.vue (secret-hash sticker trigger) and by the About page,
+ * which shows and copies the same value.
  */
 
 /** The profile's major color, shown on the About page. */

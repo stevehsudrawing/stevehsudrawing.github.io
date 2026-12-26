@@ -3,8 +3,9 @@
  * Updates document.title based on the current page and active language.
  * Format: "Page Name - Site Name" (except homepage which shows only site name).
  *
- * Called from App.vue router.afterEach (navigation) and
- * useI18n.setLocale() (language switch).
+ * Called from the router.afterEach guard installed in
+ * app/layouts/default.vue (navigation) and useI18n.setLocale() (language
+ * switch).
  */
 
 import { extractPageName } from "../core/utils";

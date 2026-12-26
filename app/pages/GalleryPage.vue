@@ -2,8 +2,9 @@
   GalleryPage.vue — Gallery page hero section + picture groups.
   Renders every group whose `pages` includes `gallery` (sticker posters +
   the carousel illustrations); the lightbox URL flow (`?picGroupId=` /
-  `?picId=`) is owned by `usePictureViewerUrl()` (installed in App.vue), so
-  a card click only delegates to the group-viewer opener.
+  `?picId=`) is owned by `usePictureViewerUrl()` (installed in
+  `app/layouts/default.vue`), so a card click only delegates to the
+  group-viewer opener.
 -->
 <script setup lang="ts">
 import { computed } from "vue";
