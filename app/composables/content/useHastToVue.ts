@@ -7,7 +7,7 @@
  * pipeline.
  */
 
-import { INTERNAL_PAGES } from "../../configs/pages";
+import { INTERNAL_PAGES } from "../../../configs/pages";
 import { normalizeInternalPath } from "../../core/utils";
 import type {
   ColoredImgProps,

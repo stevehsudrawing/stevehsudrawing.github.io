@@ -44,7 +44,7 @@ import {
   DATE_LOCALES,
   LONG_DATE_FORMATS,
   SHORT_DATE_FORMATS,
-} from "../../configs/language-list";
+} from "../../../configs/language-list";
 import { cssVar } from "../../platform/css-var";
 import type { ActivityStat, DailyStat } from "../../types/app";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";

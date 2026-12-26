@@ -10,7 +10,7 @@
  */
 
 import { format, formatDistanceToNow } from "date-fns";
-import { DATE_LOCALES, DATETIME_FORMATS } from "../configs/language-list";
+import { DATE_LOCALES, DATETIME_FORMATS } from "../../configs/language-list";
 import type { Lang } from "../types/app";
 
 /**

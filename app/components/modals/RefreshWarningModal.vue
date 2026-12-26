@@ -13,7 +13,7 @@ import {
   useModalStack,
   useStackModal,
 } from "../../composables/modals/useModalStack";
-import { CACHED_APIS } from "../../configs/cached-apis";
+import { CACHED_APIS } from "../../../configs/cached-apis";
 import { formatAbsoluteTime, formatRelativeTime } from "../../core/time";
 import { resolveLanguageAwareString } from "../../core/utils";
 import { ToastType } from "../../types/app";

@@ -5,11 +5,11 @@
  * prerendered HTML.
  */
 import { computed, ref, type Ref } from "vue";
-import aboutCards from "../../configs/link-cards/about.json";
-import artworksCards from "../../configs/link-cards/artworks-and-videos.json";
-import blogsCards from "../../configs/link-cards/blogs-and-sponsor.json";
-import chattingCards from "../../configs/link-cards/chatting.json";
-import softwaresCards from "../../configs/link-cards/softwares.json";
+import aboutCards from "../../../configs/link-cards/about.json";
+import artworksCards from "../../../configs/link-cards/artworks-and-videos.json";
+import blogsCards from "../../../configs/link-cards/blogs-and-sponsor.json";
+import chattingCards from "../../../configs/link-cards/chatting.json";
+import softwaresCards from "../../../configs/link-cards/softwares.json";
 import type { LinkCardGroupData } from "../../types/app";
 
 // =========================================================================

@@ -15,7 +15,7 @@ import {
   useModalStack,
   useStackModal,
 } from "../../composables/modals/useModalStack";
-import { BASE_URL } from "../../configs/site-meta";
+import { BASE_URL } from "../../../configs/site-meta";
 import { cssVar } from "../../platform/css-var";
 import type { TypeAwareImageProps } from "../../types/app";
 import { ToastType } from "../../types/app";

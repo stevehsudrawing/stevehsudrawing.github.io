@@ -16,7 +16,7 @@
  * (data).  Keep them in step by hand.
  */
 
-import type { Lang } from "../types/app.ts";
+import type { Lang } from "../app/types/app.ts";
 
 /** Root of the articles sub-site (directory form — the canonical URL). */
 export const ARTICLES_SUB_SITE_ROOT = "/articles/";

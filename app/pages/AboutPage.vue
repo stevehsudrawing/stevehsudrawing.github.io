@@ -16,8 +16,8 @@ import { useLinkCards } from "../composables/content/useLinkCards";
 import { useI18n } from "../composables/core/useI18n";
 import { usePageHead } from "../composables/core/usePageHead";
 import { usePictureRegistry } from "../composables/pictures/usePictureRegistry";
-import { MAJOR_COLORS } from "../configs/easter-egg";
-import { ARTICLES_CHARACTER_STORY } from "../configs/sub-sites";
+import { MAJOR_COLORS } from "../../configs/easter-egg";
+import { ARTICLES_CHARACTER_STORY } from "../../configs/sub-sites";
 
 // =========================================================================
 // State

@@ -38,9 +38,9 @@ const props = defineProps<{
 /** Offcanvas visibility (shared with OffcanvasNav via v-model). */
 const showOffcanvas = ref(false);
 
-import { LANGUAGE_LIST } from "../../configs/language-list";
-import { ARTICLES_SUB_SITE_ROOT } from "../../configs/sub-sites";
-import { THEME_OPTIONS } from "../../configs/theme-options";
+import { LANGUAGE_LIST } from "../../../configs/language-list";
+import { ARTICLES_SUB_SITE_ROOT } from "../../../configs/sub-sites";
+import { THEME_OPTIONS } from "../../../configs/theme-options";
 
 const navItems: NavLinkItem[] = [
   { type: "link", href: "/index.html", i18nKey: "text-home" },

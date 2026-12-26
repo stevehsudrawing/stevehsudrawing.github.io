@@ -3,8 +3,8 @@
  * choices shown in the navbar dropdown and the settings modal.
  */
 
-import type { ThemeChoice } from "../types/app";
-import type { IconName } from "../types/icons";
+import type { ThemeChoice } from "../app/types/app";
+import type { IconName } from "../app/types/icons";
 
 /** One theme option: value, i18n key, and icon. */
 export interface ThemeOption {

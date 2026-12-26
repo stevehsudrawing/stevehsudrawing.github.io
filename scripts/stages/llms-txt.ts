@@ -12,8 +12,8 @@ import {
   ARTICLES_SUB_SITE_LLMS_TXT,
   ARTICLES_SUB_SITE_ROOT,
   ARTICLES_SUB_SITE_SITEMAP,
-} from "../../app/configs/sub-sites.ts";
-import { BASE_URL, SITE_NAME } from "../../app/configs/site-meta.ts";
+} from "../../configs/sub-sites.ts";
+import { BASE_URL, SITE_NAME } from "../../configs/site-meta.ts";
 import { extractPlainText } from "../../app/core/utils.ts";
 import {
   loadLinkButtonGroups,

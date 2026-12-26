@@ -1,13 +1,13 @@
 /**
  * I18n composable — reactive translation state for Vue 3.
  *
- * Translations are bundled at build time (src/configs/i18n/translations.ts);
+ * Translations are bundled at build time (configs/i18n/translations.ts);
  * language switching is fully synchronous — no runtime fetch.
  */
 
 import { inject, type Ref } from "vue";
-import { TRANSLATIONS } from "../../configs/i18n/translations";
-import { DEFAULT_LANG } from "../../configs/language-list";
+import { TRANSLATIONS } from "../../../configs/i18n/translations";
+import { DEFAULT_LANG } from "../../../configs/language-list";
 import { normalizeLang, translateMessage } from "../../core/i18n";
 import { updatePageTitle } from "../../platform/page-title";
 import {

@@ -7,7 +7,7 @@
  * (English fallback — missing variants are omitted, never duplicated).
  */
 
-import type { CachedApiId, LanguageAwareString } from "../types/app";
+import type { CachedApiId, LanguageAwareString } from "../app/types/app";
 
 /** Metadata for one externally cached API. */
 export interface CachedApiMeta {

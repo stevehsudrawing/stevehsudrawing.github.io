@@ -12,7 +12,7 @@
 import {
   MINECRAFT_PROFILE_UUID,
   PLAYERDB_PLAYER_ENDPOINT,
-} from "../../configs/minecraft";
+} from "../../../configs/minecraft";
 import { MINECRAFT_PROFILE_CACHE } from "../../platform/storage";
 import type { MinecraftProfile } from "../../types/app";
 import { useCachedFetch, type CachedFetchState } from "../core/useCachedFetch";

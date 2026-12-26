@@ -1,7 +1,7 @@
 /**
  * Picture list composable — the group pool.
  *
- * `app/configs/picture-groups.json` is the single pool: each group lists
+ * `configs/picture-groups.json` is the single pool: each group lists
  * picture ids (resolved through the registry) and the pages that render
  * it (`pages`).  Group ids and picture ids therefore share one global
  * space, which is what lets the lightboxes be addressed from any page.
@@ -12,8 +12,8 @@
  */
 import { computed, ref, type Ref } from "vue";
 import { useRoute } from "vue-router";
-import pictureGroupsData from "../../configs/picture-groups.json";
-import registryData from "../../configs/picture-registry.json";
+import pictureGroupsData from "../../../configs/picture-groups.json";
+import registryData from "../../../configs/picture-registry.json";
 import { findPictureEntry } from "../../core/picture-registry";
 import type {
   DisplayPictureGroupData,

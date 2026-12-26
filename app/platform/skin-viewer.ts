@@ -97,7 +97,7 @@ export async function initSkinViewerStage(
       import("skinview3d"),
       import("skinview3d-etf"),
       import("skinview3d-blockbench"),
-      import("../configs/blockbench-animations/player.animation.json"),
+      import("../../configs/blockbench-animations/player.animation.json"),
     ]);
 
   const { SkinViewer, IdleAnimation } = skinview3dModule;

@@ -2,7 +2,7 @@
  * Build-time TypeScript type definitions.
  */
 
-import type { PAGE_NAMES } from "../app/configs/pages.ts";
+import type { PAGE_NAMES } from "../configs/pages.ts";
 
 // ---------------------------------------------------------------------------
 // Page metadata

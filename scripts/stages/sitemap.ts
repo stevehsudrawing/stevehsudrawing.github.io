@@ -7,9 +7,9 @@
 
 import { stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { LANGUAGE_LIST } from "../../app/configs/language-list.ts";
-import type { LanguageEntry } from "../../app/configs/language-list.ts";
-import { BASE_URL } from "../../app/configs/site-meta.ts";
+import { LANGUAGE_LIST } from "../../configs/language-list.ts";
+import type { LanguageEntry } from "../../configs/language-list.ts";
+import { BASE_URL } from "../../configs/site-meta.ts";
 import { PAGE_META } from "../../build/site-meta.ts";
 import type { PageMetaEntry } from "../../build/types.ts";
 

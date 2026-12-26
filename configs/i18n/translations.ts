@@ -4,7 +4,7 @@
  * languages swaps the messages reference without any runtime fetch.
  */
 
-import type { Lang } from "../../types/app";
+import type { Lang } from "../../app/types/app";
 import en from "./en.json";
 import zhHans from "./zh-Hans.json";
 import zhHant from "./zh-Hant.json";

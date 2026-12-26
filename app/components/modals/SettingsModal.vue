@@ -20,8 +20,8 @@ import {
   useStackModal,
 } from "../../composables/modals/useModalStack";
 import { useResetWarningModal } from "../../composables/modals/useResetWarningModal";
-import { LANGUAGE_LIST } from "../../configs/language-list";
-import { THEME_OPTIONS } from "../../configs/theme-options";
+import { LANGUAGE_LIST } from "../../../configs/language-list";
+import { THEME_OPTIONS } from "../../../configs/theme-options";
 import {
   getStoredEnableAnimations,
   getStoredEnableSwiper,

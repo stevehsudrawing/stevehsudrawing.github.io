@@ -1,7 +1,7 @@
 /**
  * Picture registry — pure resolution helpers.
  *
- * `src/configs/picture-registry.json` owns every picture's identity
+ * `configs/picture-registry.json` owns every picture's identity
  * (sources, feature flags, own metadata).  The single resolution rule
  * lives here so the runtime composable and the build-time content
  * extraction can never drift:
@@ -13,7 +13,7 @@
  * consumer that renders the picture supplies them as overrides.
  */
 
-import { ARTICLES_RESTRICTED_ARTWORKS } from "../configs/sub-sites";
+import { ARTICLES_RESTRICTED_ARTWORKS } from "../../configs/sub-sites";
 import type {
   FeatureAwarePictureProps,
   PictureLicense,

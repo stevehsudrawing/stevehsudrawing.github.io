@@ -8,7 +8,7 @@
  */
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { BASE_URL } from "../../app/configs/site-meta.ts";
+import { BASE_URL } from "../../configs/site-meta.ts";
 import { PAGE_META } from "../../build/site-meta.ts";
 import type { PageMetaEntry } from "../../build/types.ts";
 import { assertCleanOriginOutput } from "./origin-documents.ts";

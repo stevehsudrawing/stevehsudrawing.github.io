@@ -13,7 +13,7 @@
  * - All accessors validate on read and fail closed to a safe default.
  */
 
-import { DEFAULT_LANG, LANGUAGE_LIST } from "../configs/language-list";
+import { DEFAULT_LANG, LANGUAGE_LIST } from "../../configs/language-list";
 import type {
   GithubCommit,
   GithubEvent,

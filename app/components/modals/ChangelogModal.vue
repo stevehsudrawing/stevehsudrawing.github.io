@@ -20,7 +20,7 @@ import {
   useStackModal,
 } from "../../composables/modals/useModalStack";
 import { useRefreshWarningModal } from "../../composables/modals/useRefreshWarningModal";
-import { GITHUB_REPO } from "../../configs/site-meta";
+import { GITHUB_REPO } from "../../../configs/site-meta";
 import { splitCommitMessage } from "../../core/commit-message";
 import { formatAbsoluteTime, formatRelativeTime } from "../../core/time";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";

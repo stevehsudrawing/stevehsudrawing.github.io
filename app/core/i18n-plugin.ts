@@ -5,15 +5,15 @@
  * and exposes a convenience `$t(key, params?)` method on every component
  * instance (mimicking vue-i18n's API for easier future migration).
  *
- * Translations are bundled at build time (app/configs/i18n); the initial
+ * Translations are bundled at build time (configs/i18n); the initial
  * messages are the default language, so `$t` always falls back to the
  * English text without a per-call fallback string.
  */
 
 import type { App } from "vue";
 import { ref } from "vue";
-import { TRANSLATIONS } from "../configs/i18n/translations";
-import { DEFAULT_LANG } from "../configs/language-list";
+import { TRANSLATIONS } from "../../configs/i18n/translations";
+import { DEFAULT_LANG } from "../../configs/language-list";
 import { translateMessage } from "../core/i18n";
 import type { Lang } from "../types/app";
 

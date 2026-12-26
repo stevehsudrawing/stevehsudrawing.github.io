@@ -6,7 +6,7 @@
  * the prerendered HTML.
  */
 import { ref, type Ref } from "vue";
-import indexButtons from "../../configs/link-button-groups/index.json";
+import indexButtons from "../../../configs/link-button-groups/index.json";
 import type { LinkButtonGroupData } from "../../types/app";
 
 // =========================================================================

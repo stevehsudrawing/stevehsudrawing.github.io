@@ -10,7 +10,7 @@
  * the shared cache then serves reopens instantly.
  */
 
-import { GITHUB_REPO } from "../../configs/site-meta";
+import { GITHUB_REPO } from "../../../configs/site-meta";
 import { GITHUB_COMMITS_CACHE } from "../../platform/storage";
 import type { GithubCommit } from "../../types/app";
 import type { CachedFetchState } from "../core/useCachedFetch";

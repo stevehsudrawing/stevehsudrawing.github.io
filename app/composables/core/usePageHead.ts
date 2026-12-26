@@ -7,9 +7,9 @@
  * JSON-LD structured data.  Metadata still comes from the single source
  * `build/site-meta.ts`.
  */
-import socialButtons from "../../configs/link-button-groups/index.json";
-import { LANGUAGE_LIST } from "../../configs/language-list";
-import { BASE_URL, SITE_AUTHOR, SITE_NAME } from "../../configs/site-meta";
+import socialButtons from "../../../configs/link-button-groups/index.json";
+import { LANGUAGE_LIST } from "../../../configs/language-list";
+import { BASE_URL, SITE_AUTHOR, SITE_NAME } from "../../../configs/site-meta";
 import type { LinkButtonGroupData } from "../../types/app";
 import appleSplashDevices from "../../../build/apple-splash-devices.json";
 import { OG_IMAGE, PAGE_META, TWITTER_CREATOR } from "../../../build/site-meta";

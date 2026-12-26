@@ -26,7 +26,7 @@ import {
   useStackModal,
 } from "../../composables/modals/useModalStack";
 import { useRefreshWarningModal } from "../../composables/modals/useRefreshWarningModal";
-import { ARTICLES_RESTRICTED_ARTWORKS } from "../../configs/sub-sites";
+import { ARTICLES_RESTRICTED_ARTWORKS } from "../../../configs/sub-sites";
 import { isWebGL2Supported } from "../../platform/advanced-feat-support";
 import {
   initSkinViewerStage,

@@ -164,7 +164,7 @@ export interface RegistryPictureProps {
   license?: PictureLicense;
 }
 
-/** One picture in `src/configs/picture-registry.json`. */
+/** One picture in `configs/picture-registry.json`. */
 export interface RegistryPictureEntry {
   /**
    * Unique picture id — the `text-<id>-*` i18n suffix, the group pool's
@@ -190,7 +190,7 @@ export type PicturePropsOverride = Omit<
   relatedLink?: Partial<TypeAwareLinkProps>;
 };
 
-/** A picture group — one entry of `src/configs/picture-groups.json`. */
+/** A picture group — one entry of `configs/picture-groups.json`. */
 export interface DisplayPictureGroupData {
   /**
    * i18n key suffix for the SectionHeading title (`t("text-" + id)`)

@@ -12,7 +12,7 @@ import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitePlugin } from "nuxt/schema";
-import { BASE_URL } from "../../app/configs/site-meta.ts";
+import { BASE_URL } from "../../configs/site-meta.ts";
 
 /** Repository root used by the development middleware. */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");

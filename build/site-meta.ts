@@ -7,9 +7,9 @@
 
 import type { PageMetaMap } from "./types.ts";
 
-// Single source of truth: runtime metadata lives in app/configs/site-meta.ts.
+// Single source of truth: runtime metadata lives in configs/site-meta.ts.
 // (build/* may import from app/*; the reverse is forbidden.)
-import { BASE_URL, SITE_NAME } from "../app/configs/site-meta.ts";
+import { BASE_URL, SITE_NAME } from "../configs/site-meta.ts";
 
 /** Absolute URL of the Open Graph / Twitter Card share image (1200x630). */
 export const OG_IMAGE = `${BASE_URL}/images/png/banner.png`;

@@ -1,6 +1,6 @@
 /**
  * Shared hast (Hypertext Abstract Syntax Tree) types.
- * Used by the card and picture components, their renderer and src/configs/*.
+ * Used by the card and picture components, their renderer and configs/*.
  *
  * Link-card / link-button config types (LinkCardData, LinkCardGroupData,
  * LinkButtonData, …) live in src/types/app.ts and are shared by the Vue

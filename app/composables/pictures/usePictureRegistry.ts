@@ -1,7 +1,7 @@
 /**
  * usePictureRegistry — runtime access to the picture registry.
  *
- * Every picture's identity lives in `src/configs/picture-registry.json`
+ * Every picture's identity lives in `configs/picture-registry.json`
  * (see `core/picture-registry.ts` for the resolution rule).  This
  * composable is the only runtime entry point: pages, cards, the carousel
  * and both lightboxes resolve their props through it.
@@ -15,7 +15,7 @@
  * const hero = pictureProps("artworks", { showAltButton: true, previewable: true });
  */
 
-import registryData from "../../configs/picture-registry.json";
+import registryData from "../../../configs/picture-registry.json";
 import {
   PICTURE_LICENSE_TERMS,
   findPictureEntry,

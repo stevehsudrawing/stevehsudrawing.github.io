@@ -15,7 +15,7 @@
  */
 
 import { computed, type ComputedRef } from "vue";
-import { GITHUB_USERNAME } from "../../configs/site-meta";
+import { GITHUB_USERNAME } from "../../../configs/site-meta";
 import { GITHUB_EVENTS_CACHE } from "../../platform/storage";
 import {
   type ActivityStat,

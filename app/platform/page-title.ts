@@ -8,7 +8,7 @@
  */
 
 import { extractPageName } from "../core/utils";
-import { SITE_NAME } from "../configs/site-meta";
+import { SITE_NAME } from "../../configs/site-meta";
 
 /**
  * Build the document title for a page in the active language.

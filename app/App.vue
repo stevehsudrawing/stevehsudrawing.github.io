@@ -51,7 +51,7 @@ import {
   setStoredOpenInNewTab,
 } from "./platform/storage";
 
-import { STICKER_TRIGGER_HASHES } from "./configs/easter-egg";
+import { STICKER_TRIGGER_HASHES } from "../configs/easter-egg";
 import { normalizeInternalPath } from "./core/utils";
 import { initInputModalityDetection } from "./platform/accessibility";
 import { initBootstrapCSSDetection } from "./platform/bootstrap-css-detection";

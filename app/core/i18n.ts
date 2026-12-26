@@ -1,7 +1,7 @@
 /**
  * Internationalization (i18n) pure logic — no DOM, no events.
  *
- * Translation CONTENT is bundled in src/configs/i18n/; language-switching
+ * Translation CONTENT is bundled in configs/i18n/; language-switching
  * orchestration and document side-effects live in useI18n() (composables).
  * Both the plugin's `$t()` and the composable's `t()` delegate the shared
  * lookup/fallback/param-replacement logic to `translateMessage()` here.

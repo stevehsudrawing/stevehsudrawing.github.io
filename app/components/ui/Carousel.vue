@@ -6,7 +6,7 @@
       slide geometry continuous, so the effect plays the right
       forward/backward animation on wrap-around
     - Autoplay state derived from the Swiper instance (no drift)
-    - Pool-driven slides from `src/configs/picture-groups.json` via the
+    - Pool-driven slides from `configs/picture-groups.json` via the
       `picGroupId` prop (picture ids are resolved through the registry)
     - A 1:1 stage, and one PERMANENT controls row below it: play/pause
       at the left, per-slide countdown bars at the right, both
