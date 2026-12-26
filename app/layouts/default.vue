@@ -4,6 +4,14 @@
   browser overlays isolated in client-only boundaries.
 -->
 <script setup lang="ts">
+import "~/styles/bootstrap.scss";
+import "@fontsource-variable/inter/opsz-italic.css";
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/roboto-mono/wght.css";
+import "~/styles/theme.scss";
+import "~/styles/parameters.scss";
+import "~/styles/fonts.scss";
+import "~/styles/base.scss";
 import { computed, nextTick, onMounted, provide, ref, watch } from "vue";
 
 // =========================================================================
@@ -52,6 +60,7 @@ import {
 } from "../platform/storage";
 
 import { STICKER_TRIGGER_HASHES } from "../../configs/easter-egg";
+import { SITE_NAME } from "../../configs/site-meta";
 import { normalizeInternalPath } from "../core/utils";
 import { initInputModalityDetection } from "../platform/accessibility";
 import { initBootstrapCSSDetection } from "../platform/bootstrap-css-detection";
@@ -61,6 +70,16 @@ import { initServiceWorker } from "../platform/service-worker";
 // =========================================================================
 // State
 // =========================================================================
+
+// Page head owns per-page title, language and metadata; these are the
+// shell defaults.
+useHead({
+  htmlAttrs: { lang: "en" },
+  title: SITE_NAME,
+  noscript: [
+    { innerHTML: "<style>#loading-screen{display:none !important}</style>" },
+  ],
+});
 
 useTheme();
 const { initLang, t, locale, setLocale } = useI18n();

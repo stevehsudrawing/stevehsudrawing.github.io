@@ -75,30 +75,24 @@ export default defineNuxtConfig({
     rootId: "app",
     baseURL: "/",
     head: {
-      htmlAttrs: { lang: "en" },
       charset: "utf-8",
       viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
-      title: "Steve Hsu (什五)'s Link-Hub",
-      // Without JavaScript the prerendered loading overlay would never be
-      // removed; only the global no-script rule hides it.
-      noscript: [
-        {
-          innerHTML: "<style>#loading-screen{display:none !important}</style>",
-        },
-      ],
     },
   },
 
-  css: [
-    "~/styles/bootstrap.scss",
-    "@fontsource-variable/inter/opsz-italic.css",
-    "@fontsource-variable/inter/opsz.css",
-    "@fontsource-variable/roboto-mono/wght.css",
-    "~/styles/theme.scss",
-    "~/styles/parameters.scss",
-    "~/styles/fonts.scss",
-    "~/styles/base.scss",
-  ],
+  // Nuxt inlines every Vue module's styles during SSR by default. The default
+  // layout's global sheets are already emitted as its linked stylesheet, so
+  // inlining them there would ship the complete CSS a second time. Component
+  // styles stay inline; layout styles stay in their linked sheet.
+  features: {
+    inlineStyles: (id) => {
+      if (!id) return false;
+      return (
+        id.includes(".vue") &&
+        !id.replace(/\\/g, "/").split("?")[0].includes("/app/layouts/")
+      );
+    },
+  },
 
   hooks: {
     "pages:extend"(pages) {
