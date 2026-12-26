@@ -8,7 +8,7 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Components from "unplugin-vue-components/vite";
-import { BootstrapVueNextResolver } from "unplugin-vue-components/resolvers";
+import { BootstrapVueNextResolver } from "bootstrap-vue-next";
 import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
 import { legacyCssPlugin } from "./scripts/vite-plugins/legacy-css-dev";
 import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
