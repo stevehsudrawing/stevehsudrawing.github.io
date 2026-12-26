@@ -9,9 +9,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Components from "unplugin-vue-components/vite";
 import { BootstrapVueNextResolver } from "unplugin-vue-components/resolvers";
-import { iconSubsetPlugin } from "./build/icon-subset-plugin";
-import { legacyCssPlugin } from "./build/legacy-css-plugin";
-import { originDocumentsDevPlugin } from "./build/origin-documents-plugin";
+import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
+import { legacyCssPlugin } from "./scripts/vite-plugins/legacy-css-dev";
+import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(ROOT, "app");

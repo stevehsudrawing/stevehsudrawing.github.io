@@ -6,7 +6,7 @@
  * debounced watcher during `pnpm dev`):
  *
  *   1. collect icon names — the committed `ICON_NAMES` manifest (keeps
- *      previously included names) union a literal scan of `src/**`
+ *      previously included names) union a literal scan of `app/**`
  *      (`name="…"` on `<MaterialSymbol>` tags, `icon: "…"` fields);
  *   2. decompress the fontsource source font (woff2 → sfnt);
  *   3. shape every name with harfbuzzjs — the shaping result IS the
@@ -36,7 +36,7 @@ import type { VitePlugin } from "nuxt/schema";
 import type * as Hb from "harfbuzzjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, "..");
+const ROOT = resolve(__dirname, "..", "..");
 const SRC = resolve(ROOT, "app");
 
 /** Fontsource source font — the latin full-axes variable woff2. */
@@ -340,7 +340,7 @@ function renderManifest(names: string[]): string {
     " * Material Symbols icon subset manifest — GENERATED FILE,",
     " * DO NOT EDIT BY HAND.",
     " *",
-    " * Regenerated automatically by `build/icon-subset-plugin.ts` (dev-server",
+    " * Regenerated automatically by `scripts/vite-plugins/icon-subset.ts` (dev-server",
     " * start / save and `pnpm build`).  Source font:",
     " * @fontsource-variable/material-symbols-sharp (latin full-axes woff2,",
     " * subsetted to the names below).",

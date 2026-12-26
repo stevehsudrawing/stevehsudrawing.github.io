@@ -2,7 +2,7 @@
  * Material Symbols icon subset manifest — GENERATED FILE,
  * DO NOT EDIT BY HAND.
  *
- * Regenerated automatically by `build/icon-subset-plugin.ts` (dev-server
+ * Regenerated automatically by `scripts/vite-plugins/icon-subset.ts` (dev-server
  * start / save and `pnpm build`).  Source font:
  * @fontsource-variable/material-symbols-sharp (latin full-axes woff2,
  * subsetted to the names below).

@@ -13,11 +13,11 @@ import {
   ORIGIN_TARGETS,
   readPublicSource,
   resolveOrigin,
-} from "../scripts/lib/origin-documents.ts";
-import type { OriginTarget } from "../scripts/lib/origin-documents.ts";
+} from "../lib/origin-documents.ts";
+import type { OriginTarget } from "../lib/origin-documents.ts";
 
 /** Repository root containing the live `public/` sources. */
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
  * Select the development response content type for a declared document.

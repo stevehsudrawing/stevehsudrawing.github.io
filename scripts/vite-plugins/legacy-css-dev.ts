@@ -16,7 +16,7 @@ import * as sass from "sass";
 import type { VitePlugin } from "nuxt/schema";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, "..");
+const ROOT = resolve(__dirname, "..", "..");
 
 /** The one source of the legacy sheet. */
 const ENTRY = resolve(ROOT, "app", "styles", "legacy.scss");
