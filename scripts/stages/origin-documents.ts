@@ -3,35 +3,20 @@
  *
  * The emitted HTML error pages and `robots.txt` come from `public/`, where
  * they carry the placeholder `%SITE_ORIGIN%`. This stage resolves that
- * placeholder from the runtime `BASE_URL`, writes the six documents into the
- * generated public tree, and then checks the final text output for either an
- * unresolved placeholder or the retired origin. A development-only Vite
- * middleware reads the same live sources through the same replacement.
+ * placeholder from the shared origin rules, writes the six documents into the
+ * generated public tree, and checks the final text output for either an
+ * unresolved placeholder or the retired origin. The development plugin reads
+ * the same live sources through the same rules.
  */
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
-import { dirname, extname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import type { VitePlugin } from "nuxt/schema";
-import { BASE_URL } from "../../configs/site-meta.ts";
-
-/** Repository root used by the development middleware. */
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-
-/** Placeholder replaced with the canonical site origin in static documents. */
-export const ORIGIN_PLACEHOLDER = "%SITE_ORIGIN%";
-
-/** The retired origin; no generated text file may name it. */
-export const RETIRED_ORIGIN = "https://stevehsudrawing.github.io";
-
-/** Public documents whose origin placeholder is resolved after generation. */
-export const ORIGIN_TARGETS = [
-  "403.html",
-  "404.html",
-  "error-javascript-disabled.html",
-  "error-offline.html",
-  "error-unsupported-browser.html",
-  "robots.txt",
-] as const;
+import { extname, relative, resolve } from "node:path";
+import {
+  ORIGIN_PLACEHOLDER,
+  ORIGIN_TARGETS,
+  RETIRED_ORIGIN,
+  readPublicSource,
+  resolveOrigin,
+} from "../lib/origin-documents.ts";
 
 /** Text extensions scanned by the final output guard. */
 export const ORIGIN_GUARD_EXTENSIONS = [
@@ -42,9 +27,6 @@ export const ORIGIN_GUARD_EXTENSIONS = [
   ".json",
   ".md",
 ] as const;
-
-/** One of the declared origin-carrying public documents. */
-type OriginTarget = (typeof ORIGIN_TARGETS)[number];
 
 /** Build locations shared by the stage and the output guard. */
 interface OriginStageLocations {
@@ -87,57 +69,6 @@ async function requireOutputDirectory(outputDir: string): Promise<void> {
       `origin-documents: generated output path is not a directory at ${outputDir}`,
     );
   }
-}
-
-/**
- * Read one placeholder-carrying public document from the source tree.
- *
- * @param root - Repository root.
- * @param target - Declared public document name.
- * @returns The raw UTF-8 source text.
- * @throws When the source cannot be read.
- */
-async function readPublicSource(
-  root: string,
-  target: OriginTarget,
-): Promise<string> {
-  const source = resolve(root, "public", target);
-  try {
-    return await readFile(source, "utf-8");
-  } catch (error) {
-    throw new Error(`origin-documents: cannot read public/${target}`, {
-      cause: error,
-    });
-  }
-}
-
-/**
- * Replace every origin placeholder in one source document.
- *
- * @param source - Raw public document text.
- * @param description - File name used in errors.
- * @returns The text with every placeholder resolved to `BASE_URL`.
- * @throws When the required placeholder is absent.
- */
-function resolveOrigin(source: string, description: string): string {
-  if (!source.includes(ORIGIN_PLACEHOLDER)) {
-    throw new Error(
-      `origin-documents: placeholder ${ORIGIN_PLACEHOLDER} not found in ${description}`,
-    );
-  }
-  return source.replaceAll(ORIGIN_PLACEHOLDER, BASE_URL);
-}
-
-/**
- * Select the development response content type for a declared document.
- *
- * @param target - Declared public document name.
- * @returns The HTML or plain-text UTF-8 content type.
- */
-function contentTypeFor(target: OriginTarget): string {
-  return target.endsWith(".html")
-    ? "text/html; charset=utf-8"
-    : "text/plain; charset=utf-8";
 }
 
 /**
@@ -250,41 +181,4 @@ export async function emitOriginDocuments({
   console.log(
     `origin-documents: resolved ${resolvedPlaceholders} placeholders across ${ORIGIN_TARGETS.length} documents; guarded ${scannedFiles} text files in .output/public`,
   );
-}
-
-/**
- * Vite plugin that answers the six origin-carrying document paths from the
- * live `public/` sources during development.
- *
- * @returns A Vite plugin with only a development-server middleware.
- */
-export function originDocumentsDevPlugin(): VitePlugin {
-  return {
-    name: "origin-documents-dev-plugin",
-    configureServer(server): void {
-      server.middlewares.use((req, res, next): void => {
-        const pathname = (req.url ?? "").split("?")[0];
-        const target = ORIGIN_TARGETS.find((file) => pathname === `/${file}`);
-        const method = req.method ?? "";
-        if (!target || (method !== "GET" && method !== "HEAD")) {
-          next();
-          return;
-        }
-
-        void (async (): Promise<void> => {
-          try {
-            const source = await readPublicSource(ROOT, target);
-            const body = resolveOrigin(source, `public/${target}`);
-            res.statusCode = 200;
-            res.setHeader("Content-Type", contentTypeFor(target));
-            res.setHeader("Cache-Control", "no-cache");
-            res.setHeader("Content-Length", String(Buffer.byteLength(body)));
-            res.end(method === "HEAD" ? undefined : body);
-          } catch (error) {
-            next(error as Error);
-          }
-        })();
-      });
-    },
-  };
 }

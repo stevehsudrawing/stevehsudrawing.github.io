@@ -11,7 +11,7 @@ import Components from "unplugin-vue-components/vite";
 import { BootstrapVueNextResolver } from "unplugin-vue-components/resolvers";
 import { iconSubsetPlugin } from "./build/icon-subset-plugin";
 import { legacyCssPlugin } from "./build/legacy-css-plugin";
-import { originDocumentsDevPlugin } from "./scripts/stages/origin-documents.ts";
+import { originDocumentsDevPlugin } from "./build/origin-documents-plugin";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(ROOT, "app");
