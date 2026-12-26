@@ -2,12 +2,20 @@
  * Static stage: write llms.txt and clean markdown snapshots of full pages.
  *
  * Runs after Nuxt generation and before the final origin guard. The root guide
- * comes from shared page metadata and site constants; each snapshot comes from
- * the same English labels and content JSON the application renders.
+ * comes from shared page metadata and site constants; each snapshot reads the
+ * same English labels and content JSON the application renders.
  */
 
+import { readFileSync } from "node:fs";
 import { stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { extractPlainText } from "../../app/core/utils.ts";
+import type {
+  DisplayPictureGroupData,
+  LinkButtonGroupData,
+  LinkCardGroupData,
+  RegistryPictureEntry,
+} from "../../app/types/app.ts";
 import {
   ARTICLES_SUB_SITE_LLMS_TXT,
   ARTICLES_SUB_SITE_ROOT,
@@ -15,25 +23,136 @@ import {
 } from "../../configs/sub-sites.ts";
 import { BASE_URL, PAGE_META, SITE_NAME } from "../../configs/site-meta.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
-import { extractPlainText } from "../../app/core/utils.ts";
-import {
-  loadLinkButtonGroups,
-  loadLinkCardGroups,
-  loadPictureGroups,
-  loadPictureRegistry,
-  pageUrl,
-  textFor,
-  textForTitle,
-  type DisplayPictureGroup,
-  type LinkButtonGroup,
-  type LinkCardGroup,
-  type RegistryPicture,
-} from "../../build/content-extract.ts";
 
 /** Locations supplied by the ordered static build runner. */
 interface LlmsTxtStageLocations {
   root: string;
   outputDir: string;
+}
+
+// =========================================================================
+// Configuration readers and English labels
+// =========================================================================
+
+let enCache: Record<string, string> | null = null;
+
+/**
+ * Load the English translations once for titles and icon alt fallbacks.
+ *
+ * @returns The English message map.
+ */
+function getEn(): Record<string, string> {
+  if (!enCache) {
+    const raw = readFileSync(
+      resolve(process.cwd(), "configs/i18n/en.json"),
+      "utf-8",
+    );
+    enCache = JSON.parse(raw) as Record<string, string>;
+  }
+  return enCache;
+}
+
+/**
+ * Resolve `text-<id>` from the English translations, falling back to the raw id.
+ *
+ * @param id - The config id (e.g. "pixiv").
+ * @returns The English label for the id.
+ */
+function textFor(id: string): string {
+  return getEn()["text-" + id] ?? id;
+}
+
+/**
+ * Resolve a link-card label from `text-<id>-title`, then `text-<id>`, falling
+ * back to the raw id. A card whose id is also a picture id shares that
+ * picture's title key, matching `LinkCard.vue`.
+ *
+ * @param id - The config id (e.g. "sticker-collection-series-1-vol-1").
+ * @returns The English label for the id.
+ */
+function textForTitle(id: string): string {
+  const en = getEn();
+  return en["text-" + id + "-title"] ?? en["text-" + id] ?? id;
+}
+
+/**
+ * Load and parse a page-scoped JSON config, returning `null` when absent.
+ *
+ * @param pageName - Page name (e.g. "about").
+ * @param dir - Config subdirectory under configs (e.g. "link-cards").
+ * @returns The parsed array, or `null` when the file does not exist.
+ */
+function loadJson<T>(pageName: string, dir: string): T[] | null {
+  const path = resolve(process.cwd(), "configs", dir, `${pageName}.json`);
+  try {
+    const raw = readFileSync(path, "utf-8");
+    return JSON.parse(raw) as T[];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load one shared (page-independent) config file under `configs`.
+ *
+ * @param file - File name (e.g. "picture-groups.json").
+ * @returns The parsed array, or `null` when the file does not exist.
+ */
+function loadSingleton<T>(file: string): T[] | null {
+  const path = resolve(process.cwd(), "configs", file);
+  try {
+    return JSON.parse(readFileSync(path, "utf-8")) as T[];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Absolute URL of a page for resolving same-page query links in Markdown.
+ *
+ * @param pageName - Page name (e.g. "gallery"); the index page is "index".
+ * @returns The absolute page URL (no trailing slash).
+ */
+function pageUrl(pageName: string): string {
+  return `${BASE_URL}${pageName === "index" ? "/" : `/${pageName}.html`}`;
+}
+
+/**
+ * Load the link-card groups for a page.
+ *
+ * @param pageName - Page name (e.g. "about").
+ * @returns The groups, or `null` when the page has no link-card file.
+ */
+function loadLinkCardGroups(pageName: string): LinkCardGroupData[] | null {
+  return loadJson<LinkCardGroupData>(pageName, "link-cards");
+}
+
+/**
+ * Load the link-button groups for a page.
+ *
+ * @param pageName - Page name (e.g. "index").
+ * @returns The groups, or `null` when the page has no link-button file.
+ */
+function loadLinkButtonGroups(pageName: string): LinkButtonGroupData[] | null {
+  return loadJson<LinkButtonGroupData>(pageName, "link-button-groups");
+}
+
+/**
+ * Load the whole picture group pool.
+ *
+ * @returns The groups, or `null` when the pool file is absent.
+ */
+function loadPictureGroups(): DisplayPictureGroupData[] | null {
+  return loadSingleton<DisplayPictureGroupData>("picture-groups.json");
+}
+
+/**
+ * Load the picture registry.
+ *
+ * @returns The registry entries, or `null` when the registry file is absent.
+ */
+function loadPictureRegistry(): RegistryPictureEntry[] | null {
+  return loadSingleton<RegistryPictureEntry>("picture-registry.json");
 }
 
 /**
@@ -143,7 +262,10 @@ export function generateLlmsTxt(
  * @param pageName - Page name used to resolve same-page links.
  * @returns The rendered groups, or an empty string when none have a heading.
  */
-function renderCardGroups(groups: LinkCardGroup[], pageName: string): string {
+function renderCardGroups(
+  groups: LinkCardGroupData[],
+  pageName: string,
+): string {
   const base = pageUrl(pageName);
   const parts: string[] = [];
   for (const group of groups) {
@@ -153,7 +275,8 @@ function renderCardGroups(groups: LinkCardGroup[], pageName: string): string {
     if (group.contents && group.contents.length > 0) {
       for (const card of group.contents) {
         const cardTitle = textForTitle(card.id);
-        const cardHref = card.titleLink?.href;
+        const cardHref =
+          card.available === false ? undefined : card.titleLink.href;
         const cardDesc = extractPlainText(card.description);
         const href = cardHref?.startsWith("?") ? base + cardHref : cardHref;
         const link = href ? `[${cardTitle}](${href})` : cardTitle;
@@ -172,7 +295,7 @@ function renderCardGroups(groups: LinkCardGroup[], pageName: string): string {
  * @param groups - Link-button groups for one page.
  * @returns The rendered groups, or an empty string when none have a heading.
  */
-function renderButtonGroups(groups: LinkButtonGroup[]): string {
+function renderButtonGroups(groups: LinkButtonGroupData[]): string {
   const parts: string[] = [];
   for (const group of groups) {
     const groupTitle = group.groupId
@@ -204,8 +327,8 @@ function renderButtonGroups(groups: LinkButtonGroup[]): string {
  * @returns The rendered groups, or an empty string when none have a heading.
  */
 function renderPictureGroups(
-  groups: DisplayPictureGroup[],
-  pictures: RegistryPicture[],
+  groups: DisplayPictureGroupData[],
+  pictures: RegistryPictureEntry[],
 ): string {
   const byId = new Map(pictures.map((picture) => [picture.id, picture]));
   const parts: string[] = [];
