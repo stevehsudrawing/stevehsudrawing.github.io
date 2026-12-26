@@ -15,7 +15,7 @@ import {
 } from "../../../configs/site-meta";
 import type { PageMetaEntry, PageName } from "../../../configs/site-meta";
 import type { LinkButtonGroupData } from "../../types/app";
-import appleSplashDevices from "../../../build/apple-splash-devices.json";
+import appleSplashDevices from "../../../configs/apple-splash-devices.json";
 import { getPageTitle } from "../../platform/page-title";
 import { useI18n } from "./useI18n";
 
