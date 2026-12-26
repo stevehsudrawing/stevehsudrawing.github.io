@@ -1,19 +1,21 @@
 /**
- * Page head composable — the runtime replacement for build/head-tags-plugin.ts.
- *
- * Emits the same per-page and site-wide tags the Vite plugin injected into
- * each HTML entry: SEO, Open Graph, Twitter Card, hreflang alternates, PWA
- * icons and splash screens, theme colours, llms.txt discovery links and
- * JSON-LD structured data.  Metadata still comes from the single source
- * `build/site-meta.ts`.
+ * Page head composable — emits per-page and site-wide SEO, Open Graph, Twitter
+ * Card, hreflang alternate, PWA icon and splash, theme colour, llms.txt
+ * discovery and JSON-LD tags. Metadata comes from `configs/site-meta.ts`.
  */
 import socialButtons from "../../../configs/link-button-groups/index.json";
 import { LANGUAGE_LIST } from "../../../configs/language-list";
-import { BASE_URL, SITE_AUTHOR, SITE_NAME } from "../../../configs/site-meta";
+import {
+  BASE_URL,
+  OG_IMAGE,
+  PAGE_META,
+  SITE_AUTHOR,
+  SITE_NAME,
+  TWITTER_CREATOR,
+} from "../../../configs/site-meta";
+import type { PageMetaEntry, PageName } from "../../../configs/site-meta";
 import type { LinkButtonGroupData } from "../../types/app";
 import appleSplashDevices from "../../../build/apple-splash-devices.json";
-import { OG_IMAGE, PAGE_META, TWITTER_CREATOR } from "../../../build/site-meta";
-import type { PageMetaEntry, PageName } from "../../../build/types";
 import { getPageTitle } from "../../platform/page-title";
 import { useI18n } from "./useI18n";
 

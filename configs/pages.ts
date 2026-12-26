@@ -1,7 +1,7 @@
 /**
  * Page inventory — the single source of truth for the site's page names.
  * Consumed by the HAST link classifier (internal vs static, via
- * `INTERNAL_PAGES`) and by build/site-meta (the `PAGE_META` completeness
+ * `INTERNAL_PAGES`) and by configs/site-meta (the `PAGE_META` completeness
  * check, which is keyed by this tuple).
  */
 

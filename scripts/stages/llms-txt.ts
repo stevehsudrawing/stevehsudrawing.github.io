@@ -13,7 +13,8 @@ import {
   ARTICLES_SUB_SITE_ROOT,
   ARTICLES_SUB_SITE_SITEMAP,
 } from "../../configs/sub-sites.ts";
-import { BASE_URL, SITE_NAME } from "../../configs/site-meta.ts";
+import { BASE_URL, PAGE_META, SITE_NAME } from "../../configs/site-meta.ts";
+import type { PageMetaEntry } from "../../configs/site-meta.ts";
 import { extractPlainText } from "../../app/core/utils.ts";
 import {
   loadLinkButtonGroups,
@@ -28,8 +29,6 @@ import {
   type LinkCardGroup,
   type RegistryPicture,
 } from "../../build/content-extract.ts";
-import { PAGE_META } from "../../build/site-meta.ts";
-import type { PageMetaEntry } from "../../build/types.ts";
 
 /** Locations supplied by the ordered static build runner. */
 interface LlmsTxtStageLocations {
