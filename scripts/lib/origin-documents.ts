@@ -17,14 +17,7 @@ export const ORIGIN_PLACEHOLDER = "%SITE_ORIGIN%";
 export const RETIRED_ORIGIN = "https://stevehsudrawing.github.io";
 
 /** Public documents whose origin placeholder is resolved after generation. */
-export const ORIGIN_TARGETS = [
-  "403.html",
-  "404.html",
-  "error-javascript-disabled.html",
-  "error-offline.html",
-  "error-unsupported-browser.html",
-  "robots.txt",
-] as const;
+export const ORIGIN_TARGETS = ["robots.txt"] as const;
 
 /** One of the declared origin-carrying public documents. */
 export type OriginTarget = (typeof ORIGIN_TARGETS)[number];

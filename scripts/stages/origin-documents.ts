@@ -1,12 +1,12 @@
 /**
- * Restore the hand-written static documents and guard their canonical origin.
+ * Restore the remaining hand-written static document and guard its canonical origin.
  *
- * The emitted HTML error pages and `robots.txt` come from `public/`, where
- * they carry the placeholder `%SITE_ORIGIN%`. This stage resolves that
- * placeholder from the shared origin rules, writes the six documents into the
- * generated public tree, and checks the final text output for either an
- * unresolved placeholder or the retired origin. The development plugin reads
- * the same live sources through the same rules.
+ * Emitted `robots.txt` comes from `public/`, where it carries the placeholder
+ * `%SITE_ORIGIN%`. This stage resolves that placeholder from the shared origin
+ * rules, writes the generated document into the public tree, and checks the
+ * final text output for either an unresolved placeholder or the retired
+ * origin. The development plugin reads the same live source through the same
+ * rules.
  */
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { extname, relative, resolve } from "node:path";
@@ -144,8 +144,8 @@ export async function assertCleanOriginOutput({
 }
 
 /**
- * Restore the six origin-carrying documents in the generated public tree and
- * run the final guard over that tree.
+ * Restore the origin-carrying document in the generated public tree and run
+ * the final guard over that tree.
  *
  * @param options - Repository root and generated public directory.
  * @param options.root - Repository root containing `public/`.

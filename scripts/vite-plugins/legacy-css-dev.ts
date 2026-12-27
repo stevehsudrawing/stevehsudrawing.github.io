@@ -1,43 +1,34 @@
 /**
- * Dev-server middleware: compile the error pages' stylesheet from the site
+ * Dev-server middleware: compile the standalone legacy stylesheet from the site
  * palette.
  *
- * The static pages under `public/` cannot load the application's sheets, so
- * they link the fixed path `/legacy/base.css`. The Sass source
- * `app/styles/legacy.scss` reads the accent ramp from `_palette.scss`. During
- * development this middleware compiles that source in memory; `pnpm build`
- * emits the compressed file into the generated tree from its output stage.
- * The stylesheet stays plain CSS: no custom properties and no `var()`.
+ * The two hand-written redirect documents under `public/` link the fixed path
+ * `/legacy/base.css`. This middleware compiles the Sass source in memory and
+ * answers that path; the build's output stage emits the compressed file from
+ * the same source and shared helper. The stylesheet stays plain CSS: no custom
+ * properties and no `var()`.
  */
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as sass from "sass";
 import type { VitePlugin } from "nuxt/schema";
+import {
+  compileLegacyCss,
+  legacyCssEntryPath,
+  legacyCssPalettePath,
+} from "../lib/legacy-css.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
 
 /** The one source of the legacy sheet. */
-const ENTRY = resolve(ROOT, "app", "styles", "legacy.scss");
+const ENTRY = legacyCssEntryPath(ROOT);
 
 /** The accent map the entry imports; a change to it changes the output. */
-const PALETTE = resolve(ROOT, "app", "styles", "_palette.scss");
+const PALETTE = legacyCssPalettePath(ROOT);
 
-/** The path the static pages link. */
+/** The path the two redirect documents link. */
 const OUTPUT_PATH = "/legacy/base.css";
-
-/**
- * Compile the legacy sheet for development.
- *
- * @returns The stylesheet source.
- */
-function compileLegacyCss(): string {
-  return sass.compile(ENTRY, {
-    style: "expanded",
-    loadPaths: [resolve(ROOT, "node_modules")],
-  }).css;
-}
 
 /**
  * Vite plugin that answers `/legacy/base.css` from the source during `nuxt dev`.
@@ -70,7 +61,11 @@ export function legacyCssPlugin(): VitePlugin {
           res.statusCode = 200;
           res.setHeader("Content-Type", "text/css; charset=utf-8");
           res.setHeader("Cache-Control", "no-cache");
-          res.end(req.method === "HEAD" ? undefined : compileLegacyCss());
+          res.end(
+            req.method === "HEAD"
+              ? undefined
+              : compileLegacyCss(ROOT, "expanded"),
+          );
         } catch (error) {
           next(error as Error);
         }

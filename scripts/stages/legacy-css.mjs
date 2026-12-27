@@ -1,13 +1,14 @@
 /**
- * Compile the standalone error pages' stylesheet into the generated tree.
+ * Compile the standalone documents' legacy stylesheet into the generated tree.
  *
- * The stylesheet is written only to `.output/public/legacy/base.css`; the
- * tracked `public/` tree stays unchanged. A missing source or Sass error
- * rejects the stage and leaves the build command with a nonzero exit.
+ * The stylesheet is written only to `.output/public/legacy/base.css`, where
+ * the two hand-written redirect documents still link it. The tracked `public/`
+ * tree stays unchanged. A missing source or Sass error rejects the stage and
+ * leaves the build command with a nonzero exit.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import * as sass from "sass";
+import { compileLegacyCss } from "../lib/legacy-css.ts";
 
 /**
  * Compile and emit the compressed legacy stylesheet.
@@ -18,13 +19,8 @@ import * as sass from "sass";
  * @returns {Promise<void>} Resolves after the generated file is written.
  */
 export async function emitLegacyCss({ root, outputDir }) {
-  const entry = resolve(root, "app", "styles", "legacy.scss");
   const output = resolve(outputDir, "legacy", "base.css");
-  const css = sass.compile(entry, {
-    style: "compressed",
-    loadPaths: [resolve(root, "node_modules")],
-  }).css;
-  if (!css.trim()) throw new Error("legacy-css: Sass produced an empty sheet");
+  const css = compileLegacyCss(root, "compressed");
   await mkdir(resolve(outputDir, "legacy"), { recursive: true });
   await writeFile(output, css, "utf-8");
   console.log(

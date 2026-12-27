@@ -1,19 +1,21 @@
 /* ==========================================================================
-   Legacy Stylesheet - Broad-compatibility CSS for the static error pages
+   Legacy Stylesheet - Broad-compatibility CSS for the standalone documents
    ========================================================================== */
 /*
- * The sheets in this folder serve the Vue app. This one serves the pages that
- * still have to render when nothing else does: 403, 404, the two offline and
- * JavaScript-disabled notices, the copyright notice and the worldview draft.
+ * The normal layout's sheets serve the Vue application. This one belongs to
+ * the standalone documents that still have to render when nothing else does:
+ * the error pages, the copyright notice and the worldview draft. Its shared
+ * compiler in scripts/lib/legacy-css.ts feeds the standalone layout's inline
+ * style, the generated /legacy/base.css still linked by the two redirects, and
+ * the development middleware.
  *
- * It is compiled to /legacy/base.css by scripts/vite-plugins/legacy-css-dev.ts, which is
- * why no accent is written here: the palette below is the site's own map, and
- * a value is typed once. The output carries no custom properties, because the
+ * No accent is written here: the palette below is the site's own map, and a
+ * value is typed once. The output carries no custom properties, because the
  * browsers that see these pages are the ones that failed the feature gate.
  */
 
 @use "sass:map";
-@use "palette" as *;
+@use "../../styles/palette" as *;
 
 /**
  * Read one step of the accent ramp.

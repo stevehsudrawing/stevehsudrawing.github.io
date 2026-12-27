@@ -9,7 +9,10 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { BASE_URL, PAGE_META } from "../../configs/site-meta.ts";
+import { STANDALONE_DOCUMENTS } from "../../configs/standalone-documents.ts";
+import type { StandaloneDocument } from "../../configs/standalone-documents.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
+import { compileLegacyCss } from "../lib/legacy-css.ts";
 import { assertCleanOriginOutput } from "./origin-documents.ts";
 
 /** Prerendered application documents in the page inventory. */
@@ -21,17 +24,6 @@ const APPLICATION_DOCUMENTS = [
   "blogs-and-sponsor.html",
   "chatting.html",
   "softwares.html",
-] as const;
-
-/** Legacy standalone documents copied from `public/`. */
-const STANDALONE_DOCUMENTS = [
-  "403.html",
-  "404.html",
-  "copyright-notice.html",
-  "error-javascript-disabled.html",
-  "error-offline.html",
-  "error-unsupported-browser.html",
-  "worldview.html",
 ] as const;
 
 /** Exact markup fragment emitted by the prototype stub pages. */
@@ -295,17 +287,56 @@ function auditApplicationMarkup(
 }
 
 /**
- * Assert that a standalone legacy document has complete HTML framing.
+ * Normalize the line endings of emitted HTML and compiled CSS for comparison.
  *
- * @param documentName - Emitted output-relative document name.
+ * @param text - Text to normalize.
+ * @returns Text with CRLF and lone CR line endings converted to LF.
+ */
+function normalizeLineEndings(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
+}
+
+/**
+ * Detect a `<link>` element whose rel token list includes stylesheet.
+ *
  * @param html - Complete emitted HTML document.
+ * @returns True when any link element declares the stylesheet relation.
+ */
+function hasStylesheetLink(html: string): boolean {
+  return [...html.matchAll(/<link\b([^>]*)>/gi)].some((tag) => {
+    const rel =
+      /(?:^|\s)rel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(tag[1]);
+    if (!rel) return false;
+    return decodeAttribute(rel[1] ?? rel[2] ?? rel[3] ?? "")
+      .toLowerCase()
+      .split(/\s+/)
+      .includes("stylesheet");
+  });
+}
+
+/**
+ * Assert that a standalone document has complete HTML framing and, for an
+ * error document, the negative standalone contract.
+ *
+ * Error documents may not reference application assets, embed scripts, carry
+ * the Nuxt payload or link a stylesheet. Exactly one inline style must equal
+ * the compressed legacy stylesheet compiled from source, without its leading
+ * byte-order mark: the mark identifies a linked resource's encoding, whereas
+ * inside a `<style>` element it would join the first selector and drop the
+ * rule.
+ *
+ * @param document - Manifest entry for the emitted document.
+ * @param html - Complete emitted HTML document.
+ * @param legacyCss - Compressed legacy stylesheet compiled from source.
  * @param report - Collector for independent violations.
  */
 function auditStandaloneMarkup(
-  documentName: string,
+  document: StandaloneDocument,
   html: string,
+  legacyCss: string,
   report: (message: string) => void,
 ): void {
+  const documentName = document.fileName;
   if (!/^\s*<!doctype html>/i.test(html)) {
     report(
       `standalone document ${documentName} must open with a <!doctype html> declaration`,
@@ -313,6 +344,67 @@ function auditStandaloneMarkup(
   }
   if (!/<\/html>\s*$/i.test(html)) {
     report(`standalone document ${documentName} must end with </html>`);
+  }
+  if (!/<html\b[^>]*>[\s\S]*<\/html>/i.test(html)) {
+    report(`standalone document ${documentName} must contain <html>...</html>`);
+  }
+  if (!/<head\b[^>]*>[\s\S]*?<\/head>/i.test(html)) {
+    report(`standalone document ${documentName} must contain <head>...</head>`);
+  }
+  if (!/<body\b[^>]*>[\s\S]*?<\/body>/i.test(html)) {
+    report(`standalone document ${documentName} must contain <body>...</body>`);
+  }
+  if (document.kind !== "error") return;
+
+  if (html.includes("/_nuxt/")) {
+    report(
+      `standalone error document ${documentName} must not reference /_nuxt/ assets`,
+    );
+  }
+  if (/<script\b/i.test(html)) {
+    report(
+      `standalone error document ${documentName} must not contain a <script> element`,
+    );
+  }
+  if (html.includes("__NUXT__")) {
+    report(
+      `standalone error document ${documentName} must not contain a __NUXT__ payload`,
+    );
+  }
+  if (hasStylesheetLink(html)) {
+    report(
+      `standalone error document ${documentName} must not contain a stylesheet <link> element`,
+    );
+  }
+  if (/<div\b[^>]*\bid="app"/i.test(html)) {
+    report(
+      `standalone error document ${documentName} must not contain Nuxt's application root wrapper`,
+    );
+  }
+  if (/<div\b[^>]*\bid="teleports"/i.test(html)) {
+    report(
+      `standalone error document ${documentName} must not contain Nuxt's teleport wrapper`,
+    );
+  }
+
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)];
+  if (styles.length !== 1) {
+    report(
+      `standalone error document ${documentName} must contain exactly one <style> element, found ${styles.length}`,
+    );
+    return;
+  }
+  const inlineStyle = normalizeLineEndings(styles[0][1]);
+  const compiledStyle = normalizeLineEndings(legacyCss).replace(/^\uFEFF/, "");
+  if (inlineStyle !== compiledStyle) {
+    report(
+      `standalone error document ${documentName} inline <style> content must equal the compiled legacy stylesheet without its leading byte-order mark`,
+    );
+  }
+  if (inlineStyle.includes("\uFEFF")) {
+    report(
+      `standalone error document ${documentName} inline <style> content must not contain a byte-order mark`,
+    );
   }
 }
 
@@ -776,16 +868,17 @@ export async function auditStaticOutput({
   }
 
   let verifiedStandalone = 0;
-  for (const documentName of STANDALONE_DOCUMENTS) {
+  const compiledLegacyCss = compileLegacyCss(root, "compressed");
+  for (const document of STANDALONE_DOCUMENTS) {
     const html = await requireTextFile(
       outputDir,
-      documentName,
+      document.fileName,
       "standalone document",
       report,
     );
     if (html === null) continue;
     verifiedStandalone += 1;
-    auditStandaloneMarkup(documentName, html, report);
+    auditStandaloneMarkup(document, html, compiledLegacyCss, report);
   }
 
   let emittedHtmlFiles = 0;

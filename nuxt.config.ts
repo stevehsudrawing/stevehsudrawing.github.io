@@ -9,7 +9,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Components from "unplugin-vue-components/vite";
 import { BootstrapVueNextResolver } from "bootstrap-vue-next";
+import { STANDALONE_DOCUMENTS } from "./configs/standalone-documents";
 import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
+import { legacyCssInlinePlugin } from "./scripts/vite-plugins/legacy-css-inline";
 import { legacyCssPlugin } from "./scripts/vite-plugins/legacy-css-dev";
 import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
 
@@ -62,8 +64,47 @@ const PAGE_ROUTES = [
   },
 ] as const;
 
-/** The seven documents `nuxt generate` must prerender. */
-const PRERENDER_ROUTES = PAGE_ROUTES.map((page) => page.path);
+/** Vue components for the manifest's standalone documents. */
+const STANDALONE_COMPONENTS = {
+  "403.html": "ForbiddenPage.vue",
+  "404.html": "NotFoundPage.vue",
+  "error-javascript-disabled.html": "JavaScriptDisabledPage.vue",
+  "error-offline.html": "OfflinePage.vue",
+  "error-unsupported-browser.html": "UnsupportedBrowserPage.vue",
+} as const satisfies Record<
+  (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
+  string
+>;
+
+/** Stable route names for the manifest's standalone documents. */
+const STANDALONE_ROUTE_NAMES = {
+  "403.html": "standalone-403",
+  "404.html": "standalone-404",
+  "error-javascript-disabled.html": "standalone-javascript-disabled",
+  "error-offline.html": "standalone-offline",
+  "error-unsupported-browser.html": "standalone-unsupported-browser",
+} as const satisfies Record<
+  (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
+  string
+>;
+
+/** Standalone routes derived from the single document manifest. */
+const STANDALONE_ROUTES = STANDALONE_DOCUMENTS.map((document) => ({
+  name: STANDALONE_ROUTE_NAMES[document.fileName],
+  path: document.route,
+  component: STANDALONE_COMPONENTS[document.fileName],
+}));
+
+/** The full pages and standalone documents `nuxt generate` must prerender. */
+const PRERENDER_ROUTES = [
+  ...PAGE_ROUTES.map((page) => page.path),
+  ...STANDALONE_DOCUMENTS.map((document) => document.route),
+];
+
+/** Standalone documents load no application scripts. */
+const ROUTE_RULES = Object.fromEntries(
+  STANDALONE_DOCUMENTS.map((document) => [document.route, { noScripts: true }]),
+);
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-25",
@@ -79,6 +120,8 @@ export default defineNuxtConfig({
       viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
     },
   },
+
+  routeRules: ROUTE_RULES,
 
   // Nuxt inlines every Vue module's styles during SSR by default. The default
   // layout's global sheets are already emitted as its linked stylesheet, so
@@ -106,6 +149,14 @@ export default defineNuxtConfig({
           meta: { pageName: page.name },
         });
       }
+      for (const page of STANDALONE_ROUTES) {
+        pages.push({
+          name: page.name,
+          path: page.path,
+          alias: [],
+          file: resolve(APP, "standalone", "pages", page.component),
+        });
+      }
     },
   },
 
@@ -118,6 +169,12 @@ export default defineNuxtConfig({
   // A sibling payload directory would collide with the flat *.html documents.
   experimental: {
     payloadExtraction: false,
+    // Render /404.html through the custom error page during prerendering,
+    // instead of writing Nuxt's empty SPA fallback for this reserved path.
+    prerenderErrorPages: [404],
+    // Scriptless routes would otherwise gain declarative speculation-rule
+    // scripts, and every full page would mention them as navigation targets.
+    speculationRules: false,
   },
 
   nitro: {
@@ -157,6 +214,7 @@ export default defineNuxtConfig({
       iconSubsetPlugin(),
       legacyCssPlugin(),
       originDocumentsDevPlugin(),
+      legacyCssInlinePlugin(ROOT),
     ],
   },
 });
