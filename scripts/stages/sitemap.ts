@@ -9,6 +9,8 @@ import { stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { LANGUAGE_LIST } from "../../configs/language-list.ts";
 import type { LanguageEntry } from "../../configs/language-list.ts";
+import { PAGE_NAMES, fullPagePath } from "../../configs/routes.ts";
+import type { PageName } from "../../configs/routes.ts";
 import { BASE_URL, PAGE_META } from "../../configs/site-meta.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
 
@@ -37,6 +39,7 @@ export function isIndexable(meta: PageMetaEntry): boolean {
  * Build one URL block with its language alternates.
  *
  * @param meta - Indexable page metadata.
+ * @param pagePath - Canonical root-relative path of the page.
  * @param languages - Ordered supported languages.
  * @param lastmod - Build date in YYYY-MM-DD form.
  * @returns An unindented multi-line `<url>` block.
@@ -44,16 +47,15 @@ export function isIndexable(meta: PageMetaEntry): boolean {
  */
 function generateUrlEntry(
   meta: PageMetaEntry,
+  pagePath: string,
   languages: readonly LanguageEntry[],
   lastmod: string,
 ): string {
   if (meta.changefreq === undefined || meta.priority === undefined) {
-    throw new Error(
-      `sitemap: ${meta.pagePath} is missing changefreq or priority`,
-    );
+    throw new Error(`sitemap: ${pagePath} is missing changefreq or priority`);
   }
 
-  const loc = `${BASE_URL}${meta.pagePath}`;
+  const loc = `${BASE_URL}${pagePath}`;
   const lines: string[] = ["<url>", `<loc>${loc}</loc>`];
   for (const language of languages) {
     lines.push(
@@ -74,19 +76,24 @@ function generateUrlEntry(
  * Generate the complete sitemap document.
  *
  * @param lastmod - Build date in YYYY-MM-DD form.
- * @param pages - Page entries to filter; defaults to production metadata.
+ * @param pages - Page metadata keyed by full-page name; defaults to production
+ *   metadata.
  * @returns The UTF-8 XML text, ending with a newline.
  */
 export function generateSitemap(
   lastmod: string,
-  pages: readonly PageMetaEntry[] = Object.values(PAGE_META),
+  pages: Readonly<Record<PageName, PageMetaEntry>> = PAGE_META,
 ): string {
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ];
-  for (const page of pages.filter(isIndexable)) {
-    lines.push(generateUrlEntry(page, LANGUAGE_LIST, lastmod));
+  for (const name of PAGE_NAMES) {
+    const page = pages[name];
+    if (!isIndexable(page)) continue;
+    lines.push(
+      generateUrlEntry(page, fullPagePath(name), LANGUAGE_LIST, lastmod),
+    );
   }
   lines.push("</urlset>");
   return `${lines.join("\n")}\n`;

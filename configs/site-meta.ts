@@ -4,7 +4,7 @@
  * this module must not import browser-only code.
  */
 
-import type { PAGE_NAMES } from "./pages.ts";
+import type { PageName } from "./routes.ts";
 
 /** Canonical base URL of the deployed site (for copy-link generation). */
 export const BASE_URL = "https://stevehsu.link";
@@ -46,8 +46,6 @@ export interface PageMetaEntry {
   title: string;
   /** Meta description for SEO and social sharing. */
   description: string;
-  /** URL path relative to site root (e.g. "/about.html", "/"). */
-  pagePath: string;
   /** Robots meta value (e.g. "index, follow", "noindex"). */
   robots: string;
   /** Type of JSON-LD structured data to generate for this page. */
@@ -62,9 +60,6 @@ export interface PageMetaEntry {
   priority?: number;
 }
 
-/** Page identifier (without .html extension), derived from `configs/pages.ts`. */
-export type PageName = (typeof PAGE_NAMES)[number];
-
 /** Map of page names to their metadata entries. */
 export type PageMetaMap = Record<PageName, PageMetaEntry>;
 
@@ -74,7 +69,6 @@ export const PAGE_META: PageMetaMap = {
     title: SITE_NAME,
     description:
       "A curated collection of links to Steve Hsu (什五)'s artworks, software projects, social media, and more. Find all of Steve Hsu (什五)'s online presence in one place.",
-    pagePath: "/",
     robots: "index, follow",
     jsonLDType: "homepage",
     tier: "full",
@@ -85,7 +79,6 @@ export const PAGE_META: PageMetaMap = {
     title: `About - ${SITE_NAME}`,
     description:
       "Learn more about Steve Hsu (什五) - an artist, developer, and creator. Find contact information, emails, and ways to get in touch.",
-    pagePath: "/about.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "About",
@@ -97,7 +90,6 @@ export const PAGE_META: PageMetaMap = {
     title: `Artworks & Videos - ${SITE_NAME}`,
     description:
       "Explore Steve Hsu (什五)'s artworks and video creations. Links to Pixiv, art portfolios, video channels, and creative projects.",
-    pagePath: "/artworks-and-videos.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "Artworks & Videos",
@@ -109,7 +101,6 @@ export const PAGE_META: PageMetaMap = {
     title: `Gallery - ${SITE_NAME}`,
     description:
       "Explore the poster gallery of Steve Hsu (什五)'s artwork series, including the page covers and Sticker Collections.",
-    pagePath: "/gallery.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "Gallery",
@@ -121,7 +112,6 @@ export const PAGE_META: PageMetaMap = {
     title: `Blogs & Sponsor - ${SITE_NAME}`,
     description:
       "Read Steve Hsu (什五)'s blog posts and discover ways to support his work through sponsorship and donations.",
-    pagePath: "/blogs-and-sponsor.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "Blogs & Sponsor",
@@ -133,7 +123,6 @@ export const PAGE_META: PageMetaMap = {
     title: `Chatting - ${SITE_NAME}`,
     description:
       "Join Steve Hsu (什五)'s community on QQ, Discord, and other social platforms. Connect and chat with like-minded people.",
-    pagePath: "/chatting.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "Chatting",
@@ -145,7 +134,6 @@ export const PAGE_META: PageMetaMap = {
     title: `Softwares - ${SITE_NAME}`,
     description:
       "Discover software projects by Steve Hsu (什五), including the Quanto Series and other development tools and utilities.",
-    pagePath: "/softwares.html",
     robots: "index, follow",
     jsonLDType: "breadcrumb",
     jsonLDPageName: "Softwares",

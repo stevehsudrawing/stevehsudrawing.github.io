@@ -9,7 +9,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Components from "unplugin-vue-components/vite";
 import { BootstrapVueNextResolver } from "bootstrap-vue-next";
-import { STANDALONE_DOCUMENTS } from "./configs/standalone-documents";
+import {
+  SITE_ROUTES,
+  STANDALONE_ROUTES,
+  routeFileName,
+} from "./configs/routes";
 import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
 import { legacyCssInlinePlugin } from "./scripts/vite-plugins/legacy-css-inline";
 import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
@@ -17,96 +21,23 @@ import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-document
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(ROOT, "app");
 
-/** Every public page URL and the real component that renders it. */
-const PAGE_ROUTES = [
-  {
-    name: "index",
-    path: "/",
-    aliases: ["/index.html"],
-    component: "IndexPage.vue",
-  },
-  {
-    name: "about",
-    path: "/about.html",
-    aliases: [],
-    component: "AboutPage.vue",
-  },
-  {
-    name: "artworks-and-videos",
-    path: "/artworks-and-videos.html",
-    aliases: [],
-    component: "ArtworksPage.vue",
-  },
-  {
-    name: "gallery",
-    path: "/gallery.html",
-    aliases: [],
-    component: "GalleryPage.vue",
-  },
-  {
-    name: "blogs-and-sponsor",
-    path: "/blogs-and-sponsor.html",
-    aliases: [],
-    component: "BlogsPage.vue",
-  },
-  {
-    name: "chatting",
-    path: "/chatting.html",
-    aliases: [],
-    component: "ChattingPage.vue",
-  },
-  {
-    name: "softwares",
-    path: "/softwares.html",
-    aliases: [],
-    component: "SoftwaresPage.vue",
-  },
-] as const;
-
-/** Vue components for the manifest's standalone documents. */
-const STANDALONE_COMPONENTS = {
-  "403.html": "ForbiddenPage.vue",
-  "404.html": "NotFoundPage.vue",
-  "error-javascript-disabled.html": "JavaScriptDisabledPage.vue",
-  "error-offline.html": "OfflinePage.vue",
-  "error-unsupported-browser.html": "UnsupportedBrowserPage.vue",
-  "copyright-notice.html": "CopyrightNoticePage.vue",
-  "worldview.html": "WorldviewPage.vue",
-} as const satisfies Record<
-  (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
-  string
->;
-
-/** Stable route names for the manifest's standalone documents. */
-const STANDALONE_ROUTE_NAMES = {
-  "403.html": "standalone-403",
-  "404.html": "standalone-404",
-  "error-javascript-disabled.html": "standalone-javascript-disabled",
-  "error-offline.html": "standalone-offline",
-  "error-unsupported-browser.html": "standalone-unsupported-browser",
-  "copyright-notice.html": "standalone-copyright-notice",
-  "worldview.html": "standalone-worldview",
-} as const satisfies Record<
-  (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
-  string
->;
-
-/** Standalone routes derived from the single document manifest. */
-const STANDALONE_ROUTES = STANDALONE_DOCUMENTS.map((document) => ({
-  name: STANDALONE_ROUTE_NAMES[document.fileName],
-  path: document.route,
-  component: STANDALONE_COMPONENTS[document.fileName],
-}));
+/**
+ * Derive the stable Nuxt route name of one standalone document.
+ *
+ * @param path - Canonical root-relative standalone path.
+ * @returns The `standalone-*` route name used by the router.
+ */
+function standaloneRouteName(path: string): string {
+  const stem = routeFileName(path).replace(/\.html$/, "");
+  return `standalone-${stem.replace(/^error-/, "")}`;
+}
 
 /** The full pages and standalone documents `nuxt generate` must prerender. */
-const PRERENDER_ROUTES = [
-  ...PAGE_ROUTES.map((page) => page.path),
-  ...STANDALONE_DOCUMENTS.map((document) => document.route),
-];
+const PRERENDER_ROUTES = SITE_ROUTES.map(({ path }) => path);
 
 /** Standalone documents load no application scripts. */
 const ROUTE_RULES = Object.fromEntries(
-  STANDALONE_DOCUMENTS.map((document) => [document.route, { noScripts: true }]),
+  STANDALONE_ROUTES.map(({ path }) => [path, { noScripts: true }]),
 );
 
 export default defineNuxtConfig({
@@ -143,22 +74,24 @@ export default defineNuxtConfig({
   hooks: {
     "pages:extend"(pages) {
       pages.splice(0, pages.length);
-      for (const page of PAGE_ROUTES) {
-        pages.push({
-          name: page.name,
-          path: page.path,
-          alias: [...page.aliases],
-          file: resolve(APP, "pages", page.component),
-          meta: { pageName: page.name },
-        });
-      }
-      for (const page of STANDALONE_ROUTES) {
-        pages.push({
-          name: page.name,
-          path: page.path,
-          alias: [],
-          file: resolve(APP, "standalone", "pages", page.component),
-        });
+      for (const route of SITE_ROUTES) {
+        if (route.kind === "page") {
+          pages.push({
+            name: route.name,
+            path: route.path,
+            alias: [...route.aliases],
+            file: resolve(APP, "pages", route.component),
+            meta: { pageName: route.name },
+          });
+        } else {
+          pages.push({
+            name: standaloneRouteName(route.path),
+            path: route.path,
+            alias: [],
+            file: resolve(APP, "standalone", "pages", route.component),
+            meta: { layout: "standalone" },
+          });
+        }
       }
     },
   },

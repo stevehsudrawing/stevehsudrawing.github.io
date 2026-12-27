@@ -13,7 +13,9 @@ import {
   SITE_NAME,
   TWITTER_CREATOR,
 } from "../../../configs/site-meta";
-import type { PageMetaEntry, PageName } from "../../../configs/site-meta";
+import { fullPagePath, routeFileName } from "../../../configs/routes";
+import type { PageName } from "../../../configs/routes";
+import type { PageMetaEntry } from "../../../configs/site-meta";
 import type { LinkButtonGroupData } from "../../types/app";
 import appleSplashDevices from "../../../configs/apple-splash-devices.json";
 import { getPageTitle } from "../../platform/page-title";
@@ -96,8 +98,14 @@ function websiteJsonLd(): string {
   });
 }
 
-/** Generate JSON-LD BreadcrumbList schema for a sub-page. */
-function breadcrumbJsonLd(meta: PageMetaEntry): string {
+/**
+ * Generate JSON-LD BreadcrumbList schema for a sub-page.
+ *
+ * @param meta - Page metadata entry for the breadcrumb name.
+ * @param pagePath - Canonical root-relative path of the page.
+ * @returns The serialized BreadcrumbList JSON-LD document.
+ */
+function breadcrumbJsonLd(meta: PageMetaEntry, pagePath: string): string {
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -107,7 +115,7 @@ function breadcrumbJsonLd(meta: PageMetaEntry): string {
         "@type": "ListItem",
         position: 2,
         name: meta.jsonLDPageName,
-        item: `${BASE_URL}${meta.pagePath}`,
+        item: `${BASE_URL}${pagePath}`,
       },
     ],
   });
@@ -116,11 +124,12 @@ function breadcrumbJsonLd(meta: PageMetaEntry): string {
 /**
  * Install the head tags for one page.
  *
- * @param pageName - The page's name from `configs/pages.ts` (e.g. "about").
+ * @param pageName - The page's name from `configs/routes.ts` (e.g. "about").
  */
 export function usePageHead(pageName: PageName): void {
   const meta = PAGE_META[pageName];
-  const url = `${BASE_URL}${meta.pagePath}`;
+  const pagePath = fullPagePath(pageName);
+  const url = `${BASE_URL}${pagePath}`;
   const { locale, t } = useI18n();
 
   // Common tags: icons, PWA meta, legacy image_src and the browser gate.
@@ -196,7 +205,7 @@ export function usePageHead(pageName: PageName): void {
     {
       rel: "alternate",
       type: "text/markdown",
-      href: `/${pageName}.html.md`,
+      href: `/${routeFileName(pagePath)}.md`,
     },
     externalLink({ rel: "describedby", href: "/llms.txt" }),
   ] as const;
@@ -247,7 +256,7 @@ export function usePageHead(pageName: PageName): void {
     meta.jsonLDType === "homepage"
       ? [homepageJsonLd(), websiteJsonLd()]
       : meta.jsonLDType === "breadcrumb"
-        ? [breadcrumbJsonLd(meta)]
+        ? [breadcrumbJsonLd(meta, pagePath)]
         : [];
 
   useHead(() => ({

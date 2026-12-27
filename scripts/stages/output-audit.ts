@@ -10,26 +10,26 @@ import { lstat, readdir, readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { BASE_URL, PAGE_META } from "../../configs/site-meta.ts";
 import {
+  FULL_PAGE_ROUTES,
+  PAGE_NAMES,
+  STANDALONE_ROUTES,
+  fullPagePath,
+  routeFileName,
+} from "../../configs/routes.ts";
+import type { PageName, StandaloneRoute } from "../../configs/routes.ts";
+import {
   COPYRIGHT_NOTICE_REFRESH,
   WORLDVIEW_REDIRECT_SCRIPT,
   WORLDVIEW_REFRESH,
 } from "../../configs/standalone-redirects.ts";
-import { STANDALONE_DOCUMENTS } from "../../configs/standalone-documents.ts";
-import type { StandaloneDocument } from "../../configs/standalone-documents.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
 import { compileLegacyCss } from "../lib/legacy-css.ts";
 import { assertCleanOriginOutput } from "./origin-documents.ts";
 
 /** Prerendered application documents in the page inventory. */
-const APPLICATION_DOCUMENTS = [
-  "index.html",
-  "about.html",
-  "artworks-and-videos.html",
-  "gallery.html",
-  "blogs-and-sponsor.html",
-  "chatting.html",
-  "softwares.html",
-] as const;
+const APPLICATION_DOCUMENTS: readonly string[] = FULL_PAGE_ROUTES.map(
+  ({ path }) => routeFileName(path),
+);
 
 /** Exact markup fragment emitted by the prototype stub pages. */
 const PROTOTYPE_STUB_SIGNATURE = '<div class="container py-5"><h1>';
@@ -128,47 +128,29 @@ interface WorkerAssetResult {
  * Compute the sitemap locations from page metadata without using the sitemap
  * generator's own eligibility or serialization helpers.
  *
- * @param pages - Page metadata entries to classify.
+ * @param pages - Page metadata keyed by full-page name.
  * @param baseUrl - Canonical site origin without a trailing slash.
  * @returns Absolute locations for pages advertising `index` without `noindex`
  *   and carrying both `changefreq` and `priority`.
  */
 export function expectedSitemapLocations(
-  pages: readonly PageMetaEntry[],
+  pages: Readonly<Record<PageName, PageMetaEntry>>,
   baseUrl: string,
 ): string[] {
   const origin = baseUrl.replace(/\/+$/, "");
-  return pages
-    .filter((page) => {
-      const directives = page.robots
-        .toLowerCase()
-        .split(/[,\s]+/)
-        .filter(Boolean);
-      return (
-        directives.includes("index") &&
-        !directives.includes("noindex") &&
-        page.changefreq !== undefined &&
-        page.priority !== undefined
-      );
-    })
-    .map((page) => {
-      const route = page.pagePath.startsWith("/")
-        ? page.pagePath
-        : `/${page.pagePath}`;
-      return `${origin}${route}`;
-    });
-}
-
-/**
- * Convert one PAGE_META route to its physical application document name.
- *
- * @param route - Declared page path.
- * @returns The output file name, or null for an unsupported route shape.
- */
-function applicationDocumentForRoute(route: string): string | null {
-  if (route === "/") return "index.html";
-  const match = /^\/([a-z0-9-]+\.html)$/.exec(route);
-  return match ? match[1] : null;
+  return PAGE_NAMES.filter((name) => {
+    const page = pages[name];
+    const directives = page.robots
+      .toLowerCase()
+      .split(/[,\s]+/)
+      .filter(Boolean);
+    return (
+      directives.includes("index") &&
+      !directives.includes("noindex") &&
+      page.changefreq !== undefined &&
+      page.priority !== undefined
+    );
+  }).map((name) => `${origin}${fullPagePath(name)}`);
 }
 
 /**
@@ -486,18 +468,18 @@ function auditRedirectMetadata(
  * permits only its external refresh; the worldview redirect permits exactly
  * one page-owned inline script, serialized before its fallback refresh.
  *
- * @param document - Manifest entry for the emitted document.
+ * @param document - Standalone route entry for the emitted document.
  * @param html - Complete emitted HTML document.
  * @param legacyCss - Compressed legacy stylesheet compiled from source.
  * @param report - Collector for independent violations.
  */
 function auditStandaloneMarkup(
-  document: StandaloneDocument,
+  document: StandaloneRoute,
   html: string,
   legacyCss: string,
   report: (message: string) => void,
 ): void {
-  const documentName = document.fileName;
+  const documentName = routeFileName(document.path);
   if (!/^\s*<!doctype html>/i.test(html)) {
     report(
       `standalone document ${documentName} must open with a <!doctype html> declaration`,
@@ -572,7 +554,7 @@ function auditStandaloneMarkup(
     );
   }
 
-  if (document.kind === "error") {
+  if (document.role === "error") {
     if (scan.openingScripts > 0 || scan.closingScripts > 0) {
       report(
         `standalone error document ${documentName} must not contain a <script> element`,
@@ -586,7 +568,7 @@ function auditStandaloneMarkup(
     return;
   }
 
-  if (document.kind !== "redirect") return;
+  if (document.role !== "redirect") return;
   auditRedirectMetadata(documentName, scan, report);
   const expectedRefresh =
     documentName === "copyright-notice.html"
@@ -991,14 +973,14 @@ async function auditWorkerAssets(
  *
  * @param xml - Emitted `sitemap.xml` text.
  * @param report - Collector for independent violations.
- * @param pages - Metadata entries used as the audit input.
+ * @param pages - Metadata keyed by full-page name used as the audit input.
  * @param baseUrl - Canonical site origin used as the audit input.
  * @returns Number of distinct emitted locations found.
  */
 function auditSitemapCoverage(
   xml: string,
   report: (message: string) => void,
-  pages: readonly PageMetaEntry[],
+  pages: Readonly<Record<PageName, PageMetaEntry>>,
   baseUrl: string,
 ): number {
   const expected = expectedSitemapLocations(pages, baseUrl);
@@ -1085,24 +1067,6 @@ export async function auditStaticOutput({
     );
   }
 
-  const manifest = new Set<string>(APPLICATION_DOCUMENTS);
-  const mappedDocuments = Object.values(PAGE_META).map((entry) =>
-    applicationDocumentForRoute(entry.pagePath),
-  );
-  const mappedSet = new Set(
-    mappedDocuments.filter((name): name is string => name !== null),
-  );
-  if (
-    mappedDocuments.some((name) => name === null) ||
-    mappedDocuments.length !== APPLICATION_DOCUMENTS.length ||
-    mappedSet.size !== manifest.size ||
-    [...manifest].some((name) => !mappedSet.has(name))
-  ) {
-    report(
-      `PAGE_META routes must map exactly to the application manifest: ${APPLICATION_DOCUMENTS.join(", ")}`,
-    );
-  }
-
   const applicationHtml = new Map<string, string>();
   for (const documentName of APPLICATION_DOCUMENTS) {
     const html = await requireTextFile(
@@ -1118,10 +1082,11 @@ export async function auditStaticOutput({
 
   let verifiedStandalone = 0;
   const compiledLegacyCss = compileLegacyCss(root);
-  for (const document of STANDALONE_DOCUMENTS) {
+  for (const document of STANDALONE_ROUTES) {
+    const documentName = routeFileName(document.path);
     const html = await requireTextFile(
       outputDir,
-      document.fileName,
+      documentName,
       "standalone document",
       report,
     );
@@ -1183,12 +1148,7 @@ export async function auditStaticOutput({
   const sitemapLocations =
     sitemapXml === null
       ? 0
-      : auditSitemapCoverage(
-          sitemapXml,
-          report,
-          Object.values(PAGE_META),
-          BASE_URL,
-        );
+      : auditSitemapCoverage(sitemapXml, report, PAGE_META, BASE_URL);
 
   const worker = await requireTextFile(
     outputDir,

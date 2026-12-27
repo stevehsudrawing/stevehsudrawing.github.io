@@ -1,6 +1,4 @@
 <script setup lang="ts">
-definePageMeta({ layout: "standalone" });
-
 import StandaloneDocument from "../components/StandaloneDocument.vue";
 import { useStandaloneHead } from "../composables/useStandaloneHead";
 

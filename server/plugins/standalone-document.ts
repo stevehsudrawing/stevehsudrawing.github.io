@@ -16,10 +16,10 @@
  */
 import { useServerHooks } from "nuxt/server";
 
-import { STANDALONE_DOCUMENTS } from "../../configs/standalone-documents";
+import { STANDALONE_ROUTES } from "../../configs/routes";
 
 const STANDALONE_ROUTE_SET = new Set<string>(
-  STANDALONE_DOCUMENTS.map(({ route }) => route),
+  STANDALONE_ROUTES.map(({ path }) => path),
 );
 
 /** Vite development styles and Nuxt navigation hints point outside the document. */

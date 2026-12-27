@@ -21,6 +21,12 @@ import {
   ARTICLES_SUB_SITE_ROOT,
   ARTICLES_SUB_SITE_SITEMAP,
 } from "../../configs/sub-sites.ts";
+import {
+  PAGE_NAMES,
+  fullPagePath,
+  routeFileName,
+} from "../../configs/routes.ts";
+import type { PageName } from "../../configs/routes.ts";
 import { BASE_URL, PAGE_META, SITE_NAME } from "../../configs/site-meta.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
 
@@ -113,8 +119,8 @@ function loadSingleton<T>(file: string): T[] | null {
  * @param pageName - Page name (e.g. "gallery"); the index page is "index".
  * @returns The absolute page URL (no trailing slash).
  */
-function pageUrl(pageName: string): string {
-  return `${BASE_URL}${pageName === "index" ? "/" : `/${pageName}.html`}`;
+function pageUrl(pageName: PageName): string {
+  return `${BASE_URL}${fullPagePath(pageName)}`;
 }
 
 /**
@@ -161,8 +167,8 @@ function loadPictureRegistry(): RegistryPictureEntry[] | null {
  * @param pageName - Page name (e.g. "about").
  * @returns The markdown snapshot file name.
  */
-function markdownFileName(pageName: string): string {
-  return `${pageName}.html.md`;
+function markdownFileName(pageName: PageName): string {
+  return `${routeFileName(fullPagePath(pageName))}.md`;
 }
 
 /** Hand-written intro prose for the generated llms.txt (H1 and summary). */
@@ -209,7 +215,7 @@ const LLMS_TXT_STATIC_SECTIONS = `## Project
  * @param meta - Page metadata entry.
  * @returns The human-readable page name; the index page uses the site name.
  */
-function pageDisplayName(pageName: string, meta: PageMetaEntry): string {
+function pageDisplayName(pageName: PageName, meta: PageMetaEntry): string {
   return pageName === "index" ? SITE_NAME : (meta.jsonLDPageName ?? pageName);
 }
 
@@ -221,10 +227,11 @@ function pageDisplayName(pageName: string, meta: PageMetaEntry): string {
  * @returns The Core Pages markdown section.
  */
 function corePagesSection(
-  pages: Readonly<Record<string, PageMetaEntry>>,
+  pages: Readonly<Record<PageName, PageMetaEntry>>,
 ): string {
   const lines = ["## Core Pages", ""];
-  for (const [pageName, meta] of Object.entries(pages)) {
+  for (const pageName of PAGE_NAMES) {
+    const meta = pages[pageName];
     if (meta.tier !== "full") continue;
     lines.push(
       `- [${pageDisplayName(pageName, meta)}](${BASE_URL}/${markdownFileName(pageName)}): ${meta.description}`,
@@ -240,7 +247,7 @@ function corePagesSection(
  * @returns The complete UTF-8 markdown text.
  */
 export function generateLlmsTxt(
-  pages: Readonly<Record<string, PageMetaEntry>> = PAGE_META,
+  pages: Readonly<Record<PageName, PageMetaEntry>> = PAGE_META,
 ): string {
   return [
     LLMS_TXT_INTRO,
@@ -264,7 +271,7 @@ export function generateLlmsTxt(
  */
 function renderCardGroups(
   groups: LinkCardGroupData[],
-  pageName: string,
+  pageName: PageName,
 ): string {
   const base = pageUrl(pageName);
   const parts: string[] = [];
@@ -361,7 +368,7 @@ function renderPictureGroups(
  * @param pageName - Page name (e.g. "about").
  * @returns The markdown body, or an empty string when the page has no content.
  */
-function pageBody(pageName: string): string {
+function pageBody(pageName: PageName): string {
   const parts: string[] = [];
 
   const cards = loadLinkCardGroups(pageName);
@@ -407,7 +414,7 @@ function pageHeader(meta: PageMetaEntry): string {
  * @param meta - Page metadata entry.
  * @returns The complete markdown file content.
  */
-function generatePageMarkdown(pageName: string, meta: PageMetaEntry): string {
+function generatePageMarkdown(pageName: PageName, meta: PageMetaEntry): string {
   return `${pageHeader(meta)}\n${pageBody(pageName)}\n`;
 }
 
@@ -451,7 +458,8 @@ export async function emitLlmsTxt({
   });
 
   let snapshots = 0;
-  for (const [pageName, meta] of Object.entries(PAGE_META)) {
+  for (const pageName of PAGE_NAMES) {
+    const meta = PAGE_META[pageName];
     if (meta.tier !== "full") continue;
     await writeFile(
       resolve(outputDir, markdownFileName(pageName)),
