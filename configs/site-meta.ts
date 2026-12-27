@@ -27,6 +27,12 @@ export const ARTWORK_COPYRIGHT_NOTICE_URL = `https://github.com/${GITHUB_REPO}/b
 /** Absolute URL of the Open Graph / Twitter Card share image (1200x630). */
 export const OG_IMAGE = `${BASE_URL}/images/png/banner.png`;
 
+/** Natural pixel width of the Open Graph / Twitter Card share image. */
+export const OG_IMAGE_WIDTH = 1200;
+
+/** Natural pixel height of the Open Graph / Twitter Card share image. */
+export const OG_IMAGE_HEIGHT = 630;
+
 /** Twitter/X handle for `twitter:creator` meta tag. */
 export const TWITTER_CREATOR = "@stevehsudrawing";
 
@@ -56,6 +62,23 @@ export const SITE_ICON_LINKS = [
     rel: "mask-icon",
     href: "/images/svg/favicons/safari-pinned-tab.svg",
     color: "#222",
+  },
+] as const;
+
+/**
+ * Shared adaptive browser-chrome colors, in head order. Standalone documents
+ * only follow the OS color scheme; full pages keep the same theme-color pair.
+ */
+export const SITE_THEME_COLOR_META = [
+  {
+    name: "theme-color",
+    content: "#222",
+    media: "(prefers-color-scheme: dark)",
+  },
+  {
+    name: "theme-color",
+    content: "#ffffff",
+    media: "(prefers-color-scheme: light)",
   },
 ] as const;
 

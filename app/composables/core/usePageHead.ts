@@ -8,10 +8,13 @@ import { LANGUAGE_LIST } from "../../../configs/language-list";
 import {
   BASE_URL,
   OG_IMAGE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   PAGE_META,
   SITE_AUTHOR,
   SITE_ICON_LINKS,
   SITE_NAME,
+  SITE_THEME_COLOR_META,
   TWITTER_CREATOR,
 } from "../../../configs/site-meta";
 import { fullPagePath, routeFileName } from "../../../configs/routes";
@@ -167,19 +170,6 @@ export function usePageHead(pageName: PageName): void {
     })),
   ] as const;
 
-  const fullMeta = [
-    {
-      name: "theme-color",
-      content: "#222",
-      media: "(prefers-color-scheme: dark)",
-    },
-    {
-      name: "theme-color",
-      content: "#ffffff",
-      media: "(prefers-color-scheme: light)",
-    },
-  ];
-
   // llms.txt discovery links (full pages only in the original plugin).
   const llmsLinks = [
     {
@@ -204,8 +194,8 @@ export function usePageHead(pageName: PageName): void {
     { property: "og:title", content: meta.title },
     { property: "og:description", content: meta.description },
     { property: "og:image", content: OG_IMAGE },
-    { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
+    { property: "og:image:width", content: OG_IMAGE_WIDTH },
+    { property: "og:image:height", content: OG_IMAGE_HEIGHT },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:locale", content: "en_US" },
     { property: "og:locale:alternate", content: "zh_Hans_CN" },
@@ -242,7 +232,13 @@ export function usePageHead(pageName: PageName): void {
   useHead(() => ({
     title: getPageTitle(t, pageName),
     htmlAttrs: { lang: locale.value },
-    meta: [...commonMeta, ...fullMeta, ...seoMeta, ...ogMeta, ...twitterMeta],
+    meta: [
+      ...commonMeta,
+      ...SITE_THEME_COLOR_META,
+      ...seoMeta,
+      ...ogMeta,
+      ...twitterMeta,
+    ],
     link: [
       ...commonLinks,
       ...fullLinks,

@@ -8,8 +8,12 @@
 import {
   BASE_URL,
   OG_IMAGE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  SITE_AUTHOR,
   SITE_ICON_LINKS,
   SITE_NAME,
+  SITE_THEME_COLOR_META,
   TWITTER_CREATOR,
 } from "../../../configs/site-meta";
 
@@ -49,15 +53,15 @@ export function useStandaloneHead({
     title: fullTitle,
     meta: [
       { name: "description", content: description },
-      { name: "author", content: "Steve Hsu" },
+      { name: "author", content: SITE_AUTHOR },
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: documentUrl },
       { property: "og:title", content: fullTitle },
       { property: "og:description", content: description },
       { property: "og:image", content: OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
+      { property: "og:image:width", content: OG_IMAGE_WIDTH },
+      { property: "og:image:height", content: OG_IMAGE_HEIGHT },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,7 +69,7 @@ export function useStandaloneHead({
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: OG_IMAGE },
       { name: "twitter:creator", content: TWITTER_CREATOR },
-      { name: "theme-color", content: "#ffffff" },
+      ...SITE_THEME_COLOR_META,
     ],
     link: [{ rel: "canonical", href: documentUrl }, ...SITE_ICON_LINKS],
   });
@@ -88,9 +92,9 @@ export function useStandaloneRedirectHead({
     title: standaloneDocumentTitle(title),
     meta: [
       { name: "description", content: description },
-      { name: "author", content: "Steve Hsu" },
+      { name: "author", content: SITE_AUTHOR },
       { name: "robots", content: "noindex, follow" },
-      { name: "theme-color", content: "#ffffff" },
+      ...SITE_THEME_COLOR_META,
     ],
     link: [...SITE_ICON_LINKS],
   });
