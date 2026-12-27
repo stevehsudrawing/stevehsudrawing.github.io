@@ -30,6 +30,35 @@ export const OG_IMAGE = `${BASE_URL}/images/png/banner.png`;
 /** Twitter/X handle for `twitter:creator` meta tag. */
 export const TWITTER_CREATOR = "@stevehsudrawing";
 
+/**
+ * Shared browser-icon link attributes for full and standalone documents, in
+ * head order. Full pages append their legacy `image_src` link after these.
+ */
+export const SITE_ICON_LINKS = [
+  {
+    rel: "icon",
+    href: "/images/svg/favicons/small.svg",
+    type: "image/svg+xml",
+  },
+  {
+    rel: "icon",
+    href: "/images/png/favicons/general.png",
+    type: "image/png",
+    sizes: "96x96",
+  },
+  { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+  {
+    rel: "apple-touch-icon",
+    sizes: "180x180",
+    href: "/images/png/favicons/apple-touch-icon.png",
+  },
+  {
+    rel: "mask-icon",
+    href: "/images/svg/favicons/safari-pinned-tab.svg",
+    color: "#222",
+  },
+] as const;
+
 /** Page tier classification that controls which entry script and head tags are used. */
 export type PageTier = "full" | "none";
 

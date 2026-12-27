@@ -10,6 +10,7 @@ import {
   OG_IMAGE,
   PAGE_META,
   SITE_AUTHOR,
+  SITE_ICON_LINKS,
   SITE_NAME,
   TWITTER_CREATOR,
 } from "../../../configs/site-meta";
@@ -145,28 +146,7 @@ export function usePageHead(pageName: PageName): void {
   ];
 
   const commonLinks = [
-    {
-      rel: "icon",
-      href: "/images/svg/favicons/small.svg",
-      type: "image/svg+xml",
-    },
-    {
-      rel: "icon",
-      href: "/images/png/favicons/general.png",
-      type: "image/png",
-      sizes: "96x96",
-    },
-    { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-    {
-      rel: "apple-touch-icon",
-      sizes: "180x180",
-      href: "/images/png/favicons/apple-touch-icon.png",
-    },
-    {
-      rel: "mask-icon",
-      href: "/images/svg/favicons/safari-pinned-tab.svg",
-      color: "#222",
-    },
+    ...SITE_ICON_LINKS,
     // The legacy image_src link carries its URL in `content`, not `href`.
     externalLink({ rel: "image_src", content: OG_IMAGE }),
   ] as const;

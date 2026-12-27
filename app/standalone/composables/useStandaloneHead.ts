@@ -8,35 +8,10 @@
 import {
   BASE_URL,
   OG_IMAGE,
+  SITE_ICON_LINKS,
   SITE_NAME,
   TWITTER_CREATOR,
 } from "../../../configs/site-meta";
-
-/** Shared favicon and browser icon declarations for standalone documents. */
-const STANDALONE_ICONS = [
-  {
-    rel: "icon",
-    href: "/images/svg/favicons/small.svg",
-    type: "image/svg+xml",
-  },
-  {
-    rel: "icon",
-    href: "/images/png/favicons/general.png",
-    type: "image/png",
-    sizes: "96x96",
-  },
-  { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-  {
-    rel: "apple-touch-icon",
-    sizes: "180x180",
-    href: "/images/png/favicons/apple-touch-icon.png",
-  },
-  {
-    rel: "mask-icon",
-    href: "/images/svg/favicons/safari-pinned-tab.svg",
-    color: "#222",
-  },
-] as const;
 
 /** Visible title and description owned by one standalone document page. */
 export interface StandaloneHeadInput {
@@ -92,7 +67,7 @@ export function useStandaloneHead({
       { name: "twitter:creator", content: TWITTER_CREATOR },
       { name: "theme-color", content: "#ffffff" },
     ],
-    link: [{ rel: "canonical", href: documentUrl }, ...STANDALONE_ICONS],
+    link: [{ rel: "canonical", href: documentUrl }, ...SITE_ICON_LINKS],
   });
 }
 
@@ -117,6 +92,6 @@ export function useStandaloneRedirectHead({
       { name: "robots", content: "noindex, follow" },
       { name: "theme-color", content: "#ffffff" },
     ],
-    link: [...STANDALONE_ICONS],
+    link: [...SITE_ICON_LINKS],
   });
 }
