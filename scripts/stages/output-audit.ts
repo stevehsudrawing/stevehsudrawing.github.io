@@ -9,6 +9,11 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { BASE_URL, PAGE_META } from "../../configs/site-meta.ts";
+import {
+  COPYRIGHT_NOTICE_REFRESH,
+  WORLDVIEW_REDIRECT_SCRIPT,
+  WORLDVIEW_REFRESH,
+} from "../../configs/standalone-redirects.ts";
 import { STANDALONE_DOCUMENTS } from "../../configs/standalone-documents.ts";
 import type { StandaloneDocument } from "../../configs/standalone-documents.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
@@ -41,6 +46,13 @@ const SINGLE_DIRECTORY_PREFIX = /^\/([A-Za-z0-9._-]+)\/$/;
 
 /** Vite's emitted asset hash segment. */
 const ASSET_HASH_SEGMENT = /^[A-Za-z0-9_-]{8}$/;
+
+/** JavaScript MIME types accepted for the one page-owned inline script. */
+const PLAIN_JAVASCRIPT_TYPES = new Set([
+  "",
+  "text/javascript",
+  "application/javascript",
+]);
 
 /** Inputs shared with the other output stages. */
 interface AuditStaticOutputOptions {
@@ -314,16 +326,165 @@ function hasStylesheetLink(html: string): boolean {
   });
 }
 
+/** One script element found in a standalone document. */
+interface OutputScript {
+  /** Decoded attributes keyed by lowercase name. */
+  attributes: ReadonlyMap<string, string>;
+  /** Raw inline script text. */
+  text: string;
+  /** Serialized position in the comment-free document. */
+  start: number;
+}
+
+/** One refresh meta found in a standalone document. */
+interface OutputRefreshMeta {
+  /** Decoded `content` attribute, or null when absent. */
+  content: string | null;
+  /** Serialized position in the comment-free document. */
+  start: number;
+}
+
+/** Script and refresh observations shared by the standalone kind checks. */
+interface StandaloneTagScan {
+  /** Document with HTML comments removed for markup scanning. */
+  markup: string;
+  /** Complete paired script elements in serialized order. */
+  scripts: OutputScript[];
+  /** Refresh metas in serialized order. */
+  refreshMetas: OutputRefreshMeta[];
+  /** Number of opening script tags, paired or not. */
+  openingScripts: number;
+  /** Number of closing script tags, paired or not. */
+  closingScripts: number;
+}
+
 /**
- * Assert that a standalone document has complete HTML framing and, for an
- * error document, the negative standalone contract.
+ * Remove HTML comments before scanning executable or metadata markup.
  *
- * Error documents may not reference application assets, embed scripts, carry
- * the Nuxt payload or link a stylesheet. Exactly one inline style must equal
- * the compressed legacy stylesheet compiled from source, without its leading
- * byte-order mark: the mark identifies a linked resource's encoding, whereas
- * inside a `<style>` element it would join the first selector and drop the
- * rule.
+ * @param html - Complete emitted document.
+ * @returns The document without comment blocks.
+ */
+function stripHtmlComments(html: string): string {
+  return html.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+/**
+ * Parse one tag's attribute list into decoded values keyed by lowercase name.
+ *
+ * @param raw - Attribute text without the element name or angle brackets.
+ * @returns Decoded attributes in source order.
+ */
+function parseTagAttributes(raw: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  const attributePattern =
+    /([A-Za-z_:][A-Za-z0-9_:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  for (const attribute of raw.matchAll(attributePattern)) {
+    const value = attribute[2] ?? attribute[3] ?? attribute[4] ?? "";
+    attributes.set(attribute[1].toLowerCase(), decodeAttribute(value));
+  }
+  return attributes;
+}
+
+/**
+ * Read the effective HTTP-equivalent value of a meta tag.
+ *
+ * @param attributes - Decoded tag attributes.
+ * @returns Lowercase directive value, or null when absent.
+ */
+function metaHttpEquiv(attributes: ReadonlyMap<string, string>): string | null {
+  const value = attributes.get("http-equiv") ?? attributes.get("httpequiv");
+  return value === undefined ? null : value.trim().toLowerCase();
+}
+
+/**
+ * Collect scripts, opening and closing tags, and refresh metas.
+ *
+ * @param html - Complete emitted document.
+ * @returns The scan used by all standalone document kinds.
+ */
+function scanStandaloneTags(html: string): StandaloneTagScan {
+  const markup = stripHtmlComments(html);
+  const scripts = [
+    ...markup.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
+  ].map((match) => ({
+    attributes: parseTagAttributes(match[1]),
+    text: match[2],
+    start: match.index ?? -1,
+  }));
+  const refreshMetas: OutputRefreshMeta[] = [];
+  for (const match of markup.matchAll(/<meta\b([^>]*)>/gi)) {
+    const attributes = parseTagAttributes(match[1]);
+    if (metaHttpEquiv(attributes) !== "refresh") continue;
+    refreshMetas.push({
+      content: attributes.get("content") ?? null,
+      start: match.index ?? -1,
+    });
+  }
+  return {
+    markup,
+    scripts,
+    refreshMetas,
+    openingScripts: [...markup.matchAll(/<script\b[^>]*>/gi)].length,
+    closingScripts: [...markup.matchAll(/<\/script\s*>/gi)].length,
+  };
+}
+
+/**
+ * Reject discovery metadata that belongs only to error documents.
+ *
+ * @param documentName - Emitted redirect document name.
+ * @param scan - Script and markup observations for the document.
+ * @param report - Collector for independent violations.
+ */
+function auditRedirectMetadata(
+  documentName: string,
+  scan: StandaloneTagScan,
+  report: (message: string) => void,
+): void {
+  for (const match of scan.markup.matchAll(/<link\b([^>]*)>/gi)) {
+    const attributes = parseTagAttributes(match[1]);
+    const rel = (attributes.get("rel") ?? "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (rel.includes("canonical")) {
+      report(
+        `standalone redirect document ${documentName} must not advertise canonical metadata`,
+      );
+    }
+  }
+  for (const match of scan.markup.matchAll(/<meta\b([^>]*)>/gi)) {
+    const attributes = parseTagAttributes(match[1]);
+    for (const key of ["name", "property"]) {
+      const value = (attributes.get(key) ?? "").trim().toLowerCase();
+      if (value.startsWith("og:") || value.startsWith("twitter:")) {
+        report(
+          `standalone redirect document ${documentName} must not contain Open Graph or Twitter Card metadata`,
+        );
+      }
+    }
+  }
+  for (const script of scan.scripts) {
+    const type = (script.attributes.get("type") ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    if (type === "application/ld+json") {
+      report(
+        `standalone redirect document ${documentName} must not contain JSON-LD metadata`,
+      );
+    }
+  }
+}
+
+/**
+ * Assert that a standalone document has complete HTML framing, one inline
+ * legacy stylesheet and the executable and refresh contract of its kind.
+ *
+ * Every document rejects application assets, payloads, wrappers and linked
+ * styles. Error documents allow no scripts or refreshes; the copyright notice
+ * permits only its external refresh; the worldview redirect permits exactly
+ * one page-owned inline script, serialized before its fallback refresh.
  *
  * @param document - Manifest entry for the emitted document.
  * @param html - Complete emitted HTML document.
@@ -354,56 +515,144 @@ function auditStandaloneMarkup(
   if (!/<body\b[^>]*>[\s\S]*?<\/body>/i.test(html)) {
     report(`standalone document ${documentName} must contain <body>...</body>`);
   }
-  if (document.kind !== "error") return;
 
+  const scan = scanStandaloneTags(html);
   if (html.includes("/_nuxt/")) {
     report(
-      `standalone error document ${documentName} must not reference /_nuxt/ assets`,
-    );
-  }
-  if (/<script\b/i.test(html)) {
-    report(
-      `standalone error document ${documentName} must not contain a <script> element`,
+      `standalone document ${documentName} must not reference /_nuxt/ assets`,
     );
   }
   if (html.includes("__NUXT__")) {
     report(
-      `standalone error document ${documentName} must not contain a __NUXT__ payload`,
+      `standalone document ${documentName} must not contain a __NUXT__ payload`,
     );
   }
-  if (hasStylesheetLink(html)) {
+  if (hasStylesheetLink(scan.markup)) {
     report(
-      `standalone error document ${documentName} must not contain a stylesheet <link> element`,
+      `standalone document ${documentName} must not contain a stylesheet <link> element`,
     );
   }
-  if (/<div\b[^>]*\bid="app"/i.test(html)) {
+  if (/<div\b[^>]*\bid="app"/i.test(scan.markup)) {
     report(
-      `standalone error document ${documentName} must not contain Nuxt's application root wrapper`,
+      `standalone document ${documentName} must not contain Nuxt's application root wrapper`,
     );
   }
-  if (/<div\b[^>]*\bid="teleports"/i.test(html)) {
+  if (/<div\b[^>]*\bid="teleports"/i.test(scan.markup)) {
     report(
-      `standalone error document ${documentName} must not contain Nuxt's teleport wrapper`,
+      `standalone document ${documentName} must not contain Nuxt's teleport wrapper`,
     );
   }
 
   const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)];
   if (styles.length !== 1) {
     report(
-      `standalone error document ${documentName} must contain exactly one <style> element, found ${styles.length}`,
+      `standalone document ${documentName} must contain exactly one <style> element, found ${styles.length}`,
+    );
+  } else {
+    const inlineStyle = normalizeLineEndings(styles[0][1]);
+    const compiledStyle = normalizeLineEndings(legacyCss).replace(
+      /^\uFEFF/,
+      "",
+    );
+    if (inlineStyle !== compiledStyle) {
+      report(
+        `standalone document ${documentName} inline <style> content must equal the compiled legacy stylesheet without its leading byte-order mark`,
+      );
+    }
+    if (inlineStyle.includes("\uFEFF")) {
+      report(
+        `standalone document ${documentName} inline <style> content must not contain a byte-order mark`,
+      );
+    }
+  }
+
+  if (scan.openingScripts !== scan.closingScripts) {
+    report(
+      `standalone document ${documentName} has malformed <script> tags: ${scan.openingScripts} opening and ${scan.closingScripts} closing`,
+    );
+  }
+
+  if (document.kind === "error") {
+    if (scan.openingScripts > 0 || scan.closingScripts > 0) {
+      report(
+        `standalone error document ${documentName} must not contain a <script> element`,
+      );
+    }
+    if (scan.refreshMetas.length > 0) {
+      report(
+        `standalone error document ${documentName} must not contain a redirect refresh meta`,
+      );
+    }
+    return;
+  }
+
+  if (document.kind !== "redirect") return;
+  auditRedirectMetadata(documentName, scan, report);
+  const expectedRefresh =
+    documentName === "copyright-notice.html"
+      ? COPYRIGHT_NOTICE_REFRESH
+      : documentName === "worldview.html"
+        ? WORLDVIEW_REFRESH
+        : null;
+  if (expectedRefresh === null) {
+    report(
+      `standalone redirect document ${documentName} has no audit contract for its file name`,
     );
     return;
   }
-  const inlineStyle = normalizeLineEndings(styles[0][1]);
-  const compiledStyle = normalizeLineEndings(legacyCss).replace(/^\uFEFF/, "");
-  if (inlineStyle !== compiledStyle) {
+  if (scan.refreshMetas.length !== 1) {
     report(
-      `standalone error document ${documentName} inline <style> content must equal the compiled legacy stylesheet without its leading byte-order mark`,
+      `standalone redirect document ${documentName} must contain exactly one redirect refresh meta, found ${scan.refreshMetas.length}`,
+    );
+  } else if (scan.refreshMetas[0].content !== expectedRefresh) {
+    report(
+      `standalone redirect document ${documentName} refresh meta content must equal ${JSON.stringify(expectedRefresh)}`,
     );
   }
-  if (inlineStyle.includes("\uFEFF")) {
+
+  if (documentName === "copyright-notice.html") {
+    if (scan.openingScripts > 0 || scan.closingScripts > 0) {
+      report(
+        `standalone redirect document ${documentName} must not contain a <script> element`,
+      );
+    }
+    return;
+  }
+
+  if (scan.scripts.length !== 1) {
     report(
-      `standalone error document ${documentName} inline <style> content must not contain a byte-order mark`,
+      `standalone redirect document ${documentName} must contain exactly one inline <script> element, found ${scan.scripts.length}`,
+    );
+    return;
+  }
+  const script = scan.scripts[0];
+  if (script.attributes.has("src")) {
+    report(
+      `standalone redirect document ${documentName} inline <script> must not carry a src attribute`,
+    );
+  }
+  const scriptType = (script.attributes.get("type") ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (!PLAIN_JAVASCRIPT_TYPES.has(scriptType)) {
+    report(
+      `standalone redirect document ${documentName} inline <script> must be plain JavaScript, not type ${JSON.stringify(script.attributes.get("type"))}`,
+    );
+  }
+  const scriptText = normalizeLineEndings(script.text).trim();
+  const expectedScript = normalizeLineEndings(WORLDVIEW_REDIRECT_SCRIPT).trim();
+  if (scriptText !== expectedScript) {
+    report(
+      `standalone redirect document ${documentName} inline <script> text must equal WORLDVIEW_REDIRECT_SCRIPT`,
+    );
+  }
+  if (
+    scan.refreshMetas.length === 1 &&
+    script.start > scan.refreshMetas[0].start
+  ) {
+    report(
+      `standalone redirect document ${documentName} must serialize its inline <script> before the redirect refresh meta`,
     );
   }
 }
@@ -868,7 +1117,7 @@ export async function auditStaticOutput({
   }
 
   let verifiedStandalone = 0;
-  const compiledLegacyCss = compileLegacyCss(root, "compressed");
+  const compiledLegacyCss = compileLegacyCss(root);
   for (const document of STANDALONE_DOCUMENTS) {
     const html = await requireTextFile(
       outputDir,
@@ -912,7 +1161,16 @@ export async function auditStaticOutput({
     report,
   );
 
-  await requireTextFile(outputDir, "legacy/base.css", "required file", report);
+  try {
+    await lstat(resolve(outputDir, "legacy", "base.css"));
+    report(
+      "retired legacy/base.css must not be emitted into the generated output",
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      report("cannot confirm that retired legacy/base.css is absent");
+    }
+  }
   await requireTextFile(outputDir, "robots.txt", "required file", report);
 
   const sitemapXml = await requireTextFile(
@@ -956,6 +1214,6 @@ export async function auditStaticOutput({
   }
 
   console.log(
-    `output-audit: verified ${applicationHtml.size} application documents, ${verifiedStandalone} standalone documents, ${metadataLinksVerified} metadata links across ${metadataTargets.size} targets, legacy/base.css, robots.txt, sw.js (${workerResult?.prefix ?? "unknown prefix"}, ${workerResult?.javaScriptFiles ?? 0} hashed JS, ${workerResult?.styleFiles ?? 0} hashed CSS), sitemap.xml (${sitemapLocations} locations), ${emittedHtmlFiles} emitted HTML files, and ${originGuardedFiles} origin-guarded text files`,
+    `output-audit: verified ${applicationHtml.size} application documents, ${verifiedStandalone} standalone documents, ${metadataLinksVerified} metadata links across ${metadataTargets.size} targets, robots.txt, sw.js (${workerResult?.prefix ?? "unknown prefix"}, ${workerResult?.javaScriptFiles ?? 0} hashed JS, ${workerResult?.styleFiles ?? 0} hashed CSS), sitemap.xml (${sitemapLocations} locations), ${emittedHtmlFiles} emitted HTML files, and ${originGuardedFiles} origin-guarded text files`,
   );
 }

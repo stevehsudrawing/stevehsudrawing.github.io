@@ -1,8 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: "standalone" });
 
-import ErrorDocument from "../components/ErrorDocument.vue";
+import StandaloneDocument from "../components/StandaloneDocument.vue";
 import { useStandaloneHead } from "../composables/useStandaloneHead";
+import { ARTWORK_COPYRIGHT_NOTICE_URL } from "../../../configs/site-meta";
 
 useStandaloneHead({
   title: "HTTP 403",
@@ -12,7 +13,7 @@ useStandaloneHead({
 </script>
 
 <template>
-  <ErrorDocument
+  <StandaloneDocument
     sticker="wrong"
     sticker-alt="A chibi sticker of Steve Hsu (什五), eyes closed, holding a sign with a red X."
     heading="HTTP 403"
@@ -22,12 +23,10 @@ useStandaloneHead({
     <p>This artwork is for on-site preview only.</p>
     <p class="opacity-75">
       See the
-      <a
-        class="external-link"
-        href="https://github.com/stevehsudrawing/stevehsudrawing.github.io/blob/main/public/images/README.md"
+      <a class="external-link" :href="ARTWORK_COPYRIGHT_NOTICE_URL"
         >copyright notice</a
       >
       for details.
     </p>
-  </ErrorDocument>
+  </StandaloneDocument>
 </template>

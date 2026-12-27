@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ErrorDocument from "./ErrorDocument.vue";
+import StandaloneDocument from "./StandaloneDocument.vue";
 import { useStandaloneHead } from "../composables/useStandaloneHead";
 
 useStandaloneHead({
@@ -10,7 +10,7 @@ useStandaloneHead({
 </script>
 
 <template>
-  <ErrorDocument
+  <StandaloneDocument
     sticker="observing"
     sticker-alt="A sticker of Kato peeking through a magnifying glass."
     heading="HTTP 404"
@@ -21,5 +21,5 @@ useStandaloneHead({
     <p class="opacity-75">
       Please check whether the URL has been entered correctly.
     </p>
-  </ErrorDocument>
+  </StandaloneDocument>
 </template>

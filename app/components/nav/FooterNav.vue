@@ -5,7 +5,11 @@
 -->
 <script setup lang="ts">
 import { useChangelogModal } from "../../composables/modals/useChangelogModal";
-import { BASE_URL, GITHUB_REPO } from "../../../configs/site-meta.js";
+import {
+  ARTWORK_COPYRIGHT_NOTICE_URL,
+  BASE_URL,
+  GITHUB_REPO,
+} from "../../../configs/site-meta.js";
 import QRCodeButton from "../buttons/QRCodeButton.vue";
 import MaterialSymbol from "../icons/MaterialSymbol.vue";
 import TypeAwareLink from "../links/TypeAwareLink.vue";
@@ -46,7 +50,7 @@ const { openChangelogModal } = useChangelogModal();
           </TypeAwareLink>
           <TypeAwareLink
             type="external"
-            :href="`https://github.com/${GITHUB_REPO}/blob/main/public/images/README.md`"
+            :href="ARTWORK_COPYRIGHT_NOTICE_URL"
             class="link"
             no-qr-code
           >

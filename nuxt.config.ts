@@ -12,7 +12,6 @@ import { BootstrapVueNextResolver } from "bootstrap-vue-next";
 import { STANDALONE_DOCUMENTS } from "./configs/standalone-documents";
 import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
 import { legacyCssInlinePlugin } from "./scripts/vite-plugins/legacy-css-inline";
-import { legacyCssPlugin } from "./scripts/vite-plugins/legacy-css-dev";
 import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -71,6 +70,8 @@ const STANDALONE_COMPONENTS = {
   "error-javascript-disabled.html": "JavaScriptDisabledPage.vue",
   "error-offline.html": "OfflinePage.vue",
   "error-unsupported-browser.html": "UnsupportedBrowserPage.vue",
+  "copyright-notice.html": "CopyrightNoticePage.vue",
+  "worldview.html": "WorldviewPage.vue",
 } as const satisfies Record<
   (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
   string
@@ -83,6 +84,8 @@ const STANDALONE_ROUTE_NAMES = {
   "error-javascript-disabled.html": "standalone-javascript-disabled",
   "error-offline.html": "standalone-offline",
   "error-unsupported-browser.html": "standalone-unsupported-browser",
+  "copyright-notice.html": "standalone-copyright-notice",
+  "worldview.html": "standalone-worldview",
 } as const satisfies Record<
   (typeof STANDALONE_DOCUMENTS)[number]["fileName"],
   string
@@ -212,7 +215,6 @@ export default defineNuxtConfig({
         resolvers: [BootstrapVueNextResolver()],
       }),
       iconSubsetPlugin(),
-      legacyCssPlugin(),
       originDocumentsDevPlugin(),
       legacyCssInlinePlugin(ROOT),
     ],

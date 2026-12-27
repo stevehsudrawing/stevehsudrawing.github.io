@@ -36,4 +36,14 @@ export const STANDALONE_DOCUMENTS = [
     route: "/error-unsupported-browser.html",
     kind: "error",
   },
+  {
+    fileName: "copyright-notice.html",
+    route: "/copyright-notice.html",
+    kind: "redirect",
+  },
+  {
+    fileName: "worldview.html",
+    route: "/worldview.html",
+    kind: "redirect",
+  },
 ] as const satisfies readonly StandaloneDocument[];

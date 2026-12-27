@@ -10,10 +10,9 @@
  * The sub-site builds with `base: "/articles"` and `trailingSlash: "always"`,
  * so its canonical URLs end in a slash — link the directory form.
  *
- * Three files cannot import this module and therefore repeat the root:
- * `public/worldview.html` (a static page), `configs/link-cards/
- * blogs-and-sponsor.json` and `configs/link-button-groups/index.json`
- * (data).  Keep them in step by hand.
+ * Two JSON data files cannot import this module and therefore repeat the root:
+ * `configs/link-cards/blogs-and-sponsor.json` and `configs/link-button-groups/
+ * index.json`.  Keep them in step by hand.
  */
 
 import type { Lang } from "../app/types/app.ts";

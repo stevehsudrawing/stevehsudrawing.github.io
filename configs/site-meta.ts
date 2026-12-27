@@ -21,6 +21,9 @@ export const GITHUB_USERNAME = "stevehsudrawing";
 /** Site GitHub repository (owner/repo). */
 export const GITHUB_REPO = "stevehsudrawing/stevehsudrawing.github.io";
 
+/** GitHub-rendered notice for the restricted artwork in `public/images/`. */
+export const ARTWORK_COPYRIGHT_NOTICE_URL = `https://github.com/${GITHUB_REPO}/blob/main/public/images/README.md`;
+
 /** Absolute URL of the Open Graph / Twitter Card share image (1200x630). */
 export const OG_IMAGE = `${BASE_URL}/images/png/banner.png`;
 

@@ -1,7 +1,8 @@
 <!--
-  app/standalone/components/ErrorDocument.vue — the shared visible document
-  for the five standalone error pages. It uses only native elements and the
-  legacy classes, with no script, style block or full-application component.
+  app/standalone/components/StandaloneDocument.vue — the shared visible
+  document frame for every standalone page. It uses only native elements and
+  the legacy classes, with no script, style block or full-application
+  component.
 -->
 <script setup lang="ts">
 import { SITE_NAME } from "../../../configs/site-meta";
@@ -12,7 +13,7 @@ type StickerFormat = "avif" | "webp" | "png";
 /** Theme variants of the sticker. */
 type StickerTheme = "light" | "dark";
 
-/** Props for one error document's visible structure and copy. */
+/** Props for one standalone document's visible structure and copy. */
 interface Props {
   /** Sticker slug under the theme/format asset directories. */
   sticker: string;
@@ -26,10 +27,13 @@ interface Props {
   actionHref: string;
   /** Whether the primary action carries the legacy `mb-2` spacing. */
   spacedAction?: boolean;
+  /** Whether the primary action is an external link. */
+  externalAction?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   spacedAction: false,
+  externalAction: false,
 });
 
 /**
@@ -81,8 +85,11 @@ function stickerPath(format: StickerFormat, theme: StickerTheme): string {
           </div>
           <slot name="detail" />
           <a
-            class="btn btn-primary internal-link"
-            :class="{ 'mb-2': spacedAction }"
+            class="btn btn-primary"
+            :class="[
+              externalAction ? 'external-link' : 'internal-link',
+              { 'mb-2': spacedAction },
+            ]"
             :href="actionHref"
             >{{ actionLabel }}</a
           >

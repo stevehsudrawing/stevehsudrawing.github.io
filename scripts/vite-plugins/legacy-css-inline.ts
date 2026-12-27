@@ -43,7 +43,7 @@ export function legacyCssInlinePlugin(root: string): VitePlugin {
 
     load(id) {
       if (id !== RESOLVED_VIRTUAL_ID) return;
-      const css = compileLegacyCss(root, "compressed").replace(/^\uFEFF/, "");
+      const css = compileLegacyCss(root).replace(/^\uFEFF/, "");
       return `export default ${JSON.stringify(css)};`;
     },
 

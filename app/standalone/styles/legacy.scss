@@ -3,11 +3,9 @@
    ========================================================================== */
 /*
  * The normal layout's sheets serve the Vue application. This one belongs to
- * the standalone documents that still have to render when nothing else does:
- * the error pages, the copyright notice and the worldview draft. Its shared
- * compiler in scripts/lib/legacy-css.ts feeds the standalone layout's inline
- * style, the generated /legacy/base.css still linked by the two redirects, and
- * the development middleware.
+ * the seven standalone documents that still have to render when nothing else
+ * does. Its shared compiler in scripts/lib/legacy-css.ts feeds the standalone
+ * layout's inline style through the build-time virtual module.
  *
  * No accent is written here: the palette below is the site's own map, and a
  * value is typed once. The output carries no custom properties, because the

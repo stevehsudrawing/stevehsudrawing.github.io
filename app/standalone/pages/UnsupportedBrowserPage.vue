@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: "standalone" });
 
-import ErrorDocument from "../components/ErrorDocument.vue";
+import StandaloneDocument from "../components/StandaloneDocument.vue";
 import { useStandaloneHead } from "../composables/useStandaloneHead";
 
 useStandaloneHead({
@@ -12,7 +12,7 @@ useStandaloneHead({
 </script>
 
 <template>
-  <ErrorDocument
+  <StandaloneDocument
     sticker="sad"
     sticker-alt="A chibi sticker of Kato holding a broken heart."
     heading="Unsupported Browser"
@@ -96,5 +96,5 @@ useStandaloneHead({
         If your browser has been changed, click the button above.
       </p>
     </template>
-  </ErrorDocument>
+  </StandaloneDocument>
 </template>

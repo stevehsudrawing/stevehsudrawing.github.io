@@ -10,7 +10,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emitLegacyCss } from "./stages/legacy-css.mjs";
 import { emitLlmsTxt } from "./stages/llms-txt.ts";
 import { emitOriginDocuments } from "./stages/origin-documents.ts";
 import { auditStaticOutput } from "./stages/output-audit.ts";
@@ -28,7 +27,6 @@ const NUXT_CLI = resolve(ROOT, "node_modules", "nuxt", "bin", "nuxt.mjs");
  * the final read-only audit inspects the tree after that guard has finished.
  */
 export const OUTPUT_STAGES = [
-  emitLegacyCss,
   injectSwScope,
   emitSitemap,
   emitLlmsTxt,

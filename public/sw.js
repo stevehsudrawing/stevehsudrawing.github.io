@@ -29,7 +29,7 @@
  * `shlh-*` caches are deleted on activate.
  */
 
-const CACHE_VERSION = "2026.12.27.02";
+const CACHE_VERSION = "2026.12.27.03";
 const HTML_CACHE = `shlh-html-${CACHE_VERSION}`;
 const STATIC_CACHE = `shlh-static-${CACHE_VERSION}`;
 
@@ -52,7 +52,6 @@ const BLOCK_MATCHERS = BLOCK_PATTERNS.map((glob) => globToRegExp(glob));
 const PRECACHE = [
   "/403.html",
   "/error-offline.html",
-  "/legacy/base.css",
   "/legacy/env-detection.js",
   "/images/svg/icons/steve-hsu.svg",
   "/images/avif/stickers/light/wrong.avif",
