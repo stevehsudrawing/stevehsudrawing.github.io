@@ -23,7 +23,6 @@ import {
   WORLDVIEW_REFRESH,
 } from "../../configs/standalone-redirects.ts";
 import type { PageMetaEntry } from "../../configs/site-meta.ts";
-import { compileLegacyCss } from "../lib/legacy-css.ts";
 import { assertCleanOriginOutput } from "./origin-documents.ts";
 
 /** Prerendered application documents in the page inventory. */
@@ -53,6 +52,41 @@ const PLAIN_JAVASCRIPT_TYPES = new Set([
   "text/javascript",
   "application/javascript",
 ]);
+
+/** Application-only CSS constructs the standalone legacy sheet must not emit. */
+const FORBIDDEN_LEGACY_STYLE_CONSTRUCTS: readonly {
+  description: string;
+  pattern: RegExp;
+}[] = [
+  {
+    description: "a CSS custom-property declaration",
+    pattern: /--[A-Za-z0-9_-]+\s*:/,
+  },
+  { description: "an @font-face block", pattern: /@font-face\b/i },
+  { description: "an @import rule", pattern: /@import\b/i },
+  { description: "a url(...) reference", pattern: /url\s*\(/i },
+];
+
+/** Whitespace-independent signatures of the compiled legacy stylesheet. */
+const LEGACY_STYLE_SIGNATURES: readonly string[] = [
+  ".centered-container",
+  ".error-panel",
+  ".error-body",
+  ".btn-primary",
+  ".footer",
+  ".notice-container",
+  "prefers-color-scheme:dark",
+  "prefers-contrast:more",
+  "min-width:768px",
+];
+
+/** First compiled standalone stylesheet observed during one audit. */
+interface StandaloneStyleBaseline {
+  /** Normalized inline CSS shared by every standalone document. */
+  text: string | null;
+  /** Emitted file name that established the shared CSS, or null before one. */
+  documentName: string | null;
+}
 
 /** Inputs shared with the other output stages. */
 interface AuditStaticOutputOptions {
@@ -281,13 +315,23 @@ function auditApplicationMarkup(
 }
 
 /**
- * Normalize the line endings of emitted HTML and compiled CSS for comparison.
+ * Normalize the line endings of emitted HTML and CSS for comparison.
  *
  * @param text - Text to normalize.
  * @returns Text with CRLF and lone CR line endings converted to LF.
  */
 function normalizeLineEndings(text: string): string {
   return text.replace(/\r\n?/g, "\n");
+}
+
+/**
+ * Remove whitespace from compiled CSS before checking its legacy signatures.
+ *
+ * @param css - Compiled inline CSS text.
+ * @returns CSS text with all whitespace removed.
+ */
+function flattenCss(css: string): string {
+  return css.replace(/\s+/g, "");
 }
 
 /**
@@ -460,8 +504,9 @@ function auditRedirectMetadata(
 }
 
 /**
- * Assert that a standalone document has complete HTML framing, one inline
- * legacy stylesheet and the executable and refresh contract of its kind.
+ * Assert that a standalone document has complete HTML framing, one Vite-compiled
+ * legacy stylesheet matching the shared baseline and the executable and refresh
+ * contract of its kind.
  *
  * Every document rejects application assets, payloads, wrappers and linked
  * styles. Error documents allow no scripts or refreshes; the copyright notice
@@ -470,13 +515,13 @@ function auditRedirectMetadata(
  *
  * @param document - Standalone route entry for the emitted document.
  * @param html - Complete emitted HTML document.
- * @param legacyCss - Compressed legacy stylesheet compiled from source.
+ * @param styleBaseline - First inline stylesheet observed in this audit.
  * @param report - Collector for independent violations.
  */
 function auditStandaloneMarkup(
   document: StandaloneRoute,
   html: string,
-  legacyCss: string,
+  styleBaseline: StandaloneStyleBaseline,
   report: (message: string) => void,
 ): void {
   const documentName = routeFileName(document.path);
@@ -532,19 +577,39 @@ function auditStandaloneMarkup(
     );
   } else {
     const inlineStyle = normalizeLineEndings(styles[0][1]);
-    const compiledStyle = normalizeLineEndings(legacyCss).replace(
-      /^\uFEFF/,
-      "",
-    );
-    if (inlineStyle !== compiledStyle) {
-      report(
-        `standalone document ${documentName} inline <style> content must equal the compiled legacy stylesheet without its leading byte-order mark`,
-      );
-    }
     if (inlineStyle.includes("\uFEFF")) {
       report(
         `standalone document ${documentName} inline <style> content must not contain a byte-order mark`,
       );
+    }
+    if (inlineStyle.trim().length === 0) {
+      report(
+        `standalone document ${documentName} inline <style> content must not be empty`,
+      );
+    } else {
+      if (styleBaseline.text === null) {
+        styleBaseline.text = inlineStyle;
+        styleBaseline.documentName = documentName;
+      } else if (inlineStyle !== styleBaseline.text) {
+        report(
+          `standalone document ${documentName} inline <style> content must equal the shared legacy stylesheet emitted in ${styleBaseline.documentName}`,
+        );
+      }
+      for (const construct of FORBIDDEN_LEGACY_STYLE_CONSTRUCTS) {
+        if (construct.pattern.test(inlineStyle)) {
+          report(
+            `standalone document ${documentName} inline <style> content must not contain ${construct.description}`,
+          );
+        }
+      }
+      const flattenedStyle = flattenCss(inlineStyle);
+      for (const signature of LEGACY_STYLE_SIGNATURES) {
+        if (!flattenedStyle.includes(signature)) {
+          report(
+            `standalone document ${documentName} inline <style> content is missing legacy signature ${JSON.stringify(signature)}`,
+          );
+        }
+      }
     }
   }
 
@@ -1081,7 +1146,10 @@ export async function auditStaticOutput({
   }
 
   let verifiedStandalone = 0;
-  const compiledLegacyCss = compileLegacyCss(root);
+  const standaloneStyleBaseline: StandaloneStyleBaseline = {
+    text: null,
+    documentName: null,
+  };
   for (const document of STANDALONE_ROUTES) {
     const documentName = routeFileName(document.path);
     const html = await requireTextFile(
@@ -1092,7 +1160,7 @@ export async function auditStaticOutput({
     );
     if (html === null) continue;
     verifiedStandalone += 1;
-    auditStandaloneMarkup(document, html, compiledLegacyCss, report);
+    auditStandaloneMarkup(document, html, standaloneStyleBaseline, report);
   }
 
   let emittedHtmlFiles = 0;

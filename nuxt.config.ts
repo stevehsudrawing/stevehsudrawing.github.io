@@ -15,7 +15,6 @@ import {
   routeFileName,
 } from "./configs/routes";
 import { iconSubsetPlugin } from "./scripts/vite-plugins/icon-subset";
-import { legacyCssInlinePlugin } from "./scripts/vite-plugins/legacy-css-inline";
 import { originDocumentsDevPlugin } from "./scripts/vite-plugins/origin-documents-dev";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -149,7 +148,6 @@ export default defineNuxtConfig({
       }),
       iconSubsetPlugin(),
       originDocumentsDevPlugin(),
-      legacyCssInlinePlugin(ROOT),
     ],
   },
 });
