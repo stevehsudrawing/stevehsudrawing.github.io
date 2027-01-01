@@ -24,12 +24,19 @@
  * the block and the offline support are strictly progressive
  * enhancements.
  *
- * CACHE_VERSION: the release's date version (`yyyy.MM.dd.NN`), bumped only
- * when a release changes hashed assets or this worker's logic — stale
- * `shlh-*` caches are deleted on activate.
+ * CACHE_VERSION: the base64url SHA-256 of this worker's cached surface —
+ * the emitted worker template, its `PRECACHE` files, every emitted HTML
+ * document and every emitted file under `_nuxt/` except `_nuxt/builds/`.
+ * `scripts/stages/sw-version.mjs` computes it at build time and injects it
+ * into the emitted worker; the source template keeps the placeholder
+ * below. Per-build values Nuxt re-emits on every build (`buildId`,
+ * `prerenderedAt`) are normalized out of the HTML before hashing, so the
+ * name moves only when the cached content does. Any change to the cached
+ * content changes the cache names, so stale `shlh-*` caches are deleted
+ * on activate.
  */
 
-const CACHE_VERSION = "2026.12.29.01";
+const CACHE_VERSION = /* @__SW_CACHE_VERSION__ */ "";
 const HTML_CACHE = `shlh-html-${CACHE_VERSION}`;
 const STATIC_CACHE = `shlh-static-${CACHE_VERSION}`;
 

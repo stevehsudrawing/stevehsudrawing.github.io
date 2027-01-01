@@ -15,6 +15,7 @@ import { emitOriginDocuments } from "./stages/origin-documents.ts";
 import { auditStaticOutput } from "./stages/output-audit.ts";
 import { emitSitemap } from "./stages/sitemap.ts";
 import { injectSwScope } from "./stages/sw-scope.mjs";
+import { injectSwCacheVersion } from "./stages/sw-version.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT_DIR = resolve(ROOT, ".output", "public");
@@ -30,6 +31,7 @@ export const OUTPUT_STAGES = [
   injectSwScope,
   emitSitemap,
   emitLlmsTxt,
+  injectSwCacheVersion,
   emitOriginDocuments,
   auditStaticOutput,
 ];

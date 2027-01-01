@@ -3,8 +3,8 @@
  *
  * The stage runs after every writer and inspects only emitted files. It fails
  * the build when required documents, real page markup, metadata targets,
- * origins, hashed worker assets or sitemap coverage no longer agree with the
- * site's output contract.
+ * origins, hashed worker assets, the worker's cache version or sitemap
+ * coverage no longer agree with the site's output contract.
  */
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
@@ -35,6 +35,16 @@ const PROTOTYPE_STUB_SIGNATURE = '<div class="container py-5"><h1>';
 
 /** Empty scope placeholder that a successful injection must replace. */
 const UNRESOLVED_SW_SCOPE = "/* @__SW_SCOPE_PATTERNS__ */ []";
+
+/** Empty cache-version placeholder that the version stage must replace. */
+const UNRESOLVED_SW_CACHE_VERSION = '/* @__SW_CACHE_VERSION__ */ ""';
+
+/** Resolved worker cache-version declaration, capturing its quoted value. */
+const SW_CACHE_VERSION_DECLARATION =
+  /const CACHE_VERSION = \/\* @__SW_CACHE_VERSION__ \*\/ "([^"]*)";/g;
+
+/** Base64url SHA-256 digest shape of the injected cache version. */
+const SW_CACHE_VERSION_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 
 /** Cache-first worker branch, capturing its quoted asset path prefix. */
 const CACHE_FIRST_ASSET_BRANCH =
@@ -948,6 +958,26 @@ async function auditWorkerAssets(
   if (worker.includes(UNRESOLVED_SW_SCOPE)) {
     report(
       `emitted sw.js still contains the unresolved worker-scope placeholder ${UNRESOLVED_SW_SCOPE}`,
+    );
+  }
+
+  const unresolvedCacheVersion = worker.includes(UNRESOLVED_SW_CACHE_VERSION);
+  if (unresolvedCacheVersion) {
+    report(
+      `emitted sw.js still contains the unresolved cache-version placeholder ${UNRESOLVED_SW_CACHE_VERSION}`,
+    );
+  }
+  const cacheVersions = [...worker.matchAll(SW_CACHE_VERSION_DECLARATION)];
+  if (cacheVersions.length !== 1) {
+    report(
+      `emitted sw.js must contain exactly one resolved cache-version declaration, found ${cacheVersions.length}`,
+    );
+  } else if (
+    !unresolvedCacheVersion &&
+    !SW_CACHE_VERSION_SHAPE.test(cacheVersions[0][1])
+  ) {
+    report(
+      `emitted sw.js cache version ${JSON.stringify(cacheVersions[0][1])} is not a 43-character base64url digest`,
     );
   }
 
