@@ -1,7 +1,6 @@
 {
   "name": "stevehsudrawing-link-hub",
   "private": true,
-  "version": "2027.01.02.01",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "scripts": {
