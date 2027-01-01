@@ -376,13 +376,7 @@ img[data-img-failed] {
 
 /* ==== Root wrapper (controls + failure badge context) ==== */
 
-/* Always present — the positioning context for the corner
-   controls and the failure badge. */
-.feature-aware-picture {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-}
+/* The wrapper's base rule lives in the unscoped block below. */
 
 /* Full-area layer: keeps every control anchored to the image corners
    whatever element the popover trigger renders in between. */
@@ -512,5 +506,24 @@ html.user-input-keyboard .picture-overlay-btn {
   .img-loading-placeholder:not([data-img-loaded]):not([data-img-failed]) {
     animation: none;
   }
+}
+</style>
+
+<style>
+/* ==== Wrapper base defaults (unscoped, low specificity) ==== */
+
+/* Always present — the positioning context for the corner controls and
+   the failure badge. Deliberately unscoped at single-class specificity
+   (0,1,0): consumer layout rules such as an absolutely positioned box
+   (0,2,0) win regardless of stylesheet order. The scoped block would
+   compile to .feature-aware-picture[data-v-…] (0,2,0), tying with
+   `.hero-cover-box > .feature-aware-picture` and `.carousel-stage >
+   .feature-aware-picture`; in the production build the scoped rule came
+   last and overrode `position: absolute` with `relative`, collapsing the
+   absolutely-positioned children to a 0×0 box. */
+.feature-aware-picture {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
 }
 </style>
